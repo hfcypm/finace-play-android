@@ -2,6 +2,8 @@ package com.finaceplay.android.core.common;
 
 import static org.junit.Assert.assertEquals;
 
+import com.google.gson.JsonParser;
+
 import org.junit.Test;
 
 /** Format 纯函数单测（与 Web format.ts 输出子集一致）。 */
@@ -35,6 +37,15 @@ public final class FormatTest {
         assertEquals("2.00 万", Format.fmtMoney(2e4));
         assertEquals("-3.00 万亿", Format.fmtMoney(-3e12));
         assertEquals("999.00", Format.fmtMoney(999));
+    }
+
+    @Test
+    public void numUnwrapsJsonElement() {
+        // mapper 层常把 JsonElement 直接喂给 Format.num（K线 open/close 等），必须能拆包
+        assertEquals(11.5, Format.num(JsonParser.parseString("11.5"), Double.NaN), 0.0);
+        assertEquals(42.0, Format.num(JsonParser.parseString("\"42\""), Double.NaN), 0.0);
+        assertEquals(Double.NaN, Format.num(JsonParser.parseString("null"), Double.NaN), 0.0);
+        assertEquals(Double.NaN, Format.num(JsonParser.parseString("\"abc\""), Double.NaN), 0.0);
     }
 
     @Test

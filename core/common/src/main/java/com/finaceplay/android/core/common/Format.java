@@ -1,5 +1,8 @@
 package com.finaceplay.android.core.common;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -14,11 +17,29 @@ public final class Format {
     }
 
     public static boolean isNum(Object v) {
-        return v instanceof Number && Double.isFinite(((Number) v).doubleValue());
+        if (v instanceof Number) return Double.isFinite(((Number) v).doubleValue());
+        if (v instanceof JsonElement je && je.isJsonPrimitive()) {
+            JsonPrimitive prim = je.getAsJsonPrimitive();
+            if (prim.isNumber()) return Double.isFinite(prim.getAsDouble());
+            if (prim.isString()) {
+                String t = prim.getAsString().trim();
+                if (t.isEmpty()) return false;
+                try {
+                    return Double.isFinite(Double.parseDouble(t));
+                } catch (NumberFormatException ignored) {
+                    return false;
+                }
+            }
+        }
+        return false;
     }
 
     public static double num(Object v, double fallback) {
-        if (isNum(v)) return ((Number) v).doubleValue();
+        if (isNum(v)) {
+            if (v instanceof Number) return ((Number) v).doubleValue();
+            JsonPrimitive prim = ((JsonElement) v).getAsJsonPrimitive();
+            return prim.isNumber() ? prim.getAsDouble() : Double.parseDouble(prim.getAsString().trim());
+        }
         if (v instanceof String s && !s.trim().isEmpty()) {
             try {
                 double d = Double.parseDouble(s.trim());
