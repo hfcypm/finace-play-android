@@ -1,0 +1,71 @@
+package com.finaceplay.android.core.common;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import com.google.gson.JsonParser;
+
+import org.junit.Test;
+
+/** Fields JSON 容错读取、EndpointCatalog 清单与 CachePolicy 策略单测。 */
+public final class FieldsAndPolicyTest {
+    @Test
+    public void pickPrefersFirstPresentKey() {
+        var obj = JsonParser.parseString("{\"a\":\"\",\"b\":\"B\"}").getAsJsonObject();
+        assertEquals("B", Fields.pickStr(obj, new String[]{"a", "b"}));
+        assertEquals("FB", Fields.pickStr(obj, new String[]{"zzz"}, "FB"));
+    }
+
+    @Test
+    public void envelopeDataUnwrap() {
+        var raw = JsonParser.parseString("{\"code\":0,\"data\":{\"x\":1}}");
+        assertEquals(1.0, Fields.numOf(Fields.get(Fields.data(raw), "x")), 0.0);
+        var arr = JsonParser.parseString("{\"code\":0,\"data\":[1,2,3]}");
+        assertEquals(3, Fields.rows(Fields.data(arr)).size());
+    }
+
+    @Test
+    public void nullableNumKeepsNull() {
+        assertNull(Fields.nullableNum(JsonParser.parseString("null")));
+        assertEquals(Double.valueOf(2.5), Fields.nullableNum(JsonParser.parseString("2.5")));
+    }
+
+    @Test
+    public void catalogCountsMatchWeb() {
+        assertEquals(130, EndpointCatalog.ENDPOINTS.size());
+        assertEquals(8, EndpointCatalog.DOMAINS.size());
+        long restricted = EndpointCatalog.ENDPOINTS.stream().filter(e -> e.restricted).count();
+        assertEquals(13, restricted);
+        assertTrue(EndpointCatalog.BY_PATH.containsKey("/api/a-share/prices/snapshot"));
+    }
+
+    @Test
+    public void cachePolicyTiers() {
+        assertEquals(12L * 3600_000L, CachePolicy.cacheMs("/api/a-share/calendar/trading-days"));
+        assertEquals(3600_000L, CachePolicy.cacheMs("/api/fund/profile"));
+        assertEquals(300_000L, CachePolicy.cacheMs("/api/fund/performance/nav"));
+        assertEquals(15_000L, CachePolicy.cacheMs("/api/a-share/prices/snapshot"));
+    }
+
+    @Test
+    public void refreshIntervalOutsideMarketIsThrottled() {
+        // 2026-12-27 04:00 (GMT+8) 周日凌晨：A 股轮询应降频且不超过 15 分钟上限
+        long sunday4am = CalendarDomain.dateToShanghaiMs("2026-12-27") + 4L * 3600_000L;
+        long interval = CachePolicy.refreshInterval("/api/a-share/prices/snapshot", 15_000, sunday4am);
+        assertTrue(interval >= 15_000);
+        assertTrue(interval <= 15 * 60_000L);
+        // 非 A 股路径直通
+        assertEquals(15_000L, CachePolicy.refreshInterval("/api/news/flash/list", 15_000, sunday4am));
+        assertEquals(-1L, CachePolicy.refreshInterval("/api/news/flash/list", 0, sunday4am));
+    }
+
+    @Test
+    public void calendarBasics() {
+        assertTrue(CalendarDomain.isoDate(0).matches("\\d{4}-\\d{2}-\\d{2}"));
+        assertTrue(CalendarDomain.isoDate(-1).compareTo(CalendarDomain.isoDate(0)) < 0);
+        String weekday = CalendarDomain.weekday(CalendarDomain.recentWeekday());
+        assertTrue(!"日".equals(weekday) && !"六".equals(weekday));
+        assertEquals(8, CalendarDomain.reportOptions(8).size());
+    }
+}

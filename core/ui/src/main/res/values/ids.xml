@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="toolbar" type="id" />
+    <item name="fp_section_title" type="id" />
+    <item name="fp_section_badge" type="id" />
+    <item name="fp_section_progress" type="id" />
+    <item name="fp_section_error" type="id" />
+    <item name="fp_clock_text" type="id" />
+    <item name="fp_ticker_recycler" type="id" />
+</resources>

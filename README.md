@@ -1,1 +1,60 @@
 # finace-play-android
+
+Android port of [hfcypm/fiance-play](https://github.com/hfcypm/fiance-play) — a personal finance
+data terminal (A-share / index / fund / futures / options / HK IPO / news / specials).
+
+The whole product surface of the Web app is reproduced 1:1 in native Android:
+
+- **Pages**: dashboard, market board (~1000/page) & watchlist, stock detail (7 tabs:
+  quote/fund-flow/valuation/financials/news/high-frequency/anomaly), indices & index detail,
+  funds (10 tabs incl. holdings, allocation, managers, diagnostics, strategy backtest),
+  futures & options (+detail), specials (11 tabs: limit pools, ladder, dragon-tiger, hot
+  ranks, abnormal, auction, chip shape, turnover prediction), news center (7×24 flash with
+  seq-cursor paging, topics, events, notices + PDF), A-share & HK IPO, data dump
+  (presigned links), API browser (130 endpoints), settings.
+- **Data layer**: same 130 GET endpoints, same envelope (`{code,message,data,request_id}`),
+  same proxy admission rules (param whitelist, 300/min budget, 45–50s timeout, retry ×1),
+  same cache tiers (12h / 1h / 5min / 15s) and market-session polling throttle.
+- **No fake data**: missing values render as `--`; restricted endpoints (`code 2004`) surface
+  the real error state instead of placeholder numbers.
+- **Preferences 1:1 with Web localStorage semantics**: theme (`terminal_theme`, dark default),
+  font scale (`terminal_font_size`: 0.9/1.0/1.1/1.2), watchlist (`terminal_watchlist`).
+  The API key is session-only (memory), exactly like the Web client.
+
+## Tech / architecture
+
+Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
+[android-play-java](https://github.com/hfcypm/android-play-java):
+
+| Module | Role |
+|---|---|
+| `:app` | Application, launcher shell, manifest (all activities registered here) |
+| `:core:common` | Endpoint catalog (130), formatting, errors, cache policy, calendar |
+| `:core:model` | 1:1 response normalizers per domain |
+| `:core:network` | `FinanceApiClient` (envelope/admission/budget/retry), OkHttp transport |
+| `:core:data` | Per-domain repositories returning `LiveState`, board paginator, notice-PDF client, `AppServices` locator |
+| `:core:datastore` | `FinancePrefs` (theme/font/watchlist/base-url/RPM) |
+| `:core:designsystem` | Colors/themes/dimens/drawables |
+| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router` |
+| `:feature:*` | dashboard / market / stock / indices / fund / derivatives / specials / news / meta |
+
+`./gradlew verifyArchitecture` enforces the module boundaries above.
+
+## Build
+
+Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
+
+```bash
+./gradlew :app:assembleDebug   # debug APK
+./gradlew testDebugUnitTest :core:common:test :core:model:test
+./gradlew :app:lintDebug
+```
+
+CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint and
+`assembleDebug` on every push/PR.
+
+## Configuration
+
+Server base URL and requests-per-minute are persisted in Settings (`/settings` equivalent);
+the API client key is kept in memory only for the current process. Default base URL is
+`https://your-api-host.example.com` — point it at your own `fiance-play` deployment.

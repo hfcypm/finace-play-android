@@ -1,0 +1,7 @@
+plugins {
+    alias(libs.plugins.finace.jvm.library)
+}
+
+dependencies {
+    api libs.gson
+}

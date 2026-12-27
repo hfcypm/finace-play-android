@@ -1,0 +1,15 @@
+plugins {
+    alias(libs.plugins.finace.android.library.viewbinding)
+}
+
+android {
+    namespace = "com.finaceplay.android.core.designsystem"
+}
+
+dependencies {
+    api project(":core:common")
+    implementation libs.androidx.core
+    implementation libs.androidx.appcompat
+    implementation libs.google.material
+    implementation libs.androidx.recyclerview
+}

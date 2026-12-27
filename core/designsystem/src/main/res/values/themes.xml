@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FinacePlay" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fp_accent</item>
+        <item name="colorOnPrimary">@color/fp_white</item>
+        <item name="colorSecondary">@color/fp_accent_2</item>
+        <item name="colorError">@color/fp_error</item>
+        <item name="colorSurface">@color/fp_card</item>
+        <item name="colorOnSurface">@color/fp_text_primary</item>
+        <item name="colorSurfaceVariant">@color/fp_chip_bg</item>
+        <item name="colorOnSurfaceVariant">@color/fp_text_secondary</item>
+        <item name="colorOutline">@color/fp_line_strong</item>
+        <item name="android:windowBackground">@color/fp_bg</item>
+        <item name="android:textColorPrimary">@color/fp_text_primary</item>
+        <item name="android:textColorSecondary">@color/fp_text_secondary</item>
+        <item name="android:statusBarColor">@color/fp_bg</item>
+        <item name="android:navigationBarColor">@color/fp_bg</item>
+    </style>
+
+    <style name="Fp.Text.Title">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Fp.Text.SectionTitle">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Fp.Text.Body">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="Fp.Text.Secondary">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="Fp.Text.Caption">
+        <item name="android:textColor">@color/fp_text_tertiary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Fp.Text.Mono">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="Fp.Text.Badge">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Fp.Text.Up">
+        <item name="android:textColor">@color/fp_up</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Fp.Text.Down">
+        <item name="android:textColor">@color/fp_down</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Fp.Card">
+        <item name="cornerRadius">12dp</item>
+        <item name="cardBackgroundColor">@color/fp_card</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeColor">@color/fp_line</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+    <style name="Fp.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:textColor">@color/fp_white</item>
+        <item name="backgroundTint">@color/fp_accent</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+    <style name="Fp.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+</resources>

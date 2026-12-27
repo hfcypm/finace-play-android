@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fp_bg"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/fp_card"
+        app:title="自选股"
+        app:titleTextColor="@color/fp_text_primary" />
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh_layout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp"><TextView
+            android:id="@+id/tv_watchlist_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="自选列表与文本框同步（localStorage 键 terminal_watchlist）"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_watchlist_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="12sp" />
+<Button
+            android:id="@+id/btn_watchlist_clear"
+            style="@style/Fp.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="清空自选"
+            android:textSize="14sp" /></LinearLayout>
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/list_watchlist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>

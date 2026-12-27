@@ -1,0 +1,7 @@
+plugins {
+    alias(libs.plugins.finace.android.feature)
+}
+
+android {
+    namespace = "com.finaceplay.android.feature.market"
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Finace Play palette: mirrors fiance-play globals.css (dark default #04060b, light #f4f6fb) -->
+    <color name="fp_bg">#F4F6FB</color>
+    <color name="fp_card">#FFFFFF</color>
+    <color name="fp_card_pressed">#F1F5F9</color>
+    <color name="fp_line">#E2E8F0</color>
+    <color name="fp_line_strong">#CBD5E1</color>
+    <color name="fp_text_primary">#0F172A</color>
+    <color name="fp_text_secondary">#64748B</color>
+    <color name="fp_text_tertiary">#94A3B8</color>
+    <color name="fp_accent">#0891B2</color>
+    <color name="fp_accent_2">#6366F1</color>
+    <color name="fp_up">#F43F5E</color>
+    <color name="fp_down">#059669</color>
+    <color name="fp_gold">#D97706</color>
+    <color name="fp_error">#DC2626</color>
+    <color name="fp_chip_bg">#F1F5F9</color>
+    <color name="fp_banner_gold_bg">#FEF3C7</color>
+    <color name="fp_banner_red_bg">#FEE2E2</color>
+    <color name="fp_banner_green_bg">#D1FAE5</color>
+    <color name="fp_scrim">#660F172A</color>
+    <color name="fp_white">#FFFFFF</color>
+    <color name="fp_black">#000000</color>
+    <color name="fp_transparent">#00000000</color>
+</resources>

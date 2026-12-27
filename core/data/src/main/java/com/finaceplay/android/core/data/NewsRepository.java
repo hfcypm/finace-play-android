@@ -1,0 +1,92 @@
+package com.finaceplay.android.core.data;
+
+import com.finaceplay.android.core.common.CalendarDomain;
+import com.finaceplay.android.core.common.LiveState;
+import com.finaceplay.android.core.model.NewsMappers;
+import com.finaceplay.android.core.model.NewsModels;
+import com.finaceplay.android.core.network.FinanceApiClient;
+
+import java.util.List;
+
+/** news 域仓库（对应 modules/news/queries.ts + useFlashFeed.ts）。 */
+public final class NewsRepository extends BaseRepository {
+    public static final int FLASH_TAG_ALL = 21103;
+    public static final int FLASH_PAGE_SIZE = 20;
+
+    public NewsRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
+        super(client, store, board);
+    }
+
+    public void flash(int tagId, LiveState.Callback<List<NewsModels.NewsItem>> cb, boolean force) {
+        query("/api/news/flash/list", params("tag_id", tagId, "seq", "0"), List.of(),
+            NewsMappers::normalizeNewsFlash, cb, force);
+    }
+
+    /** 增量刷新：以最新记录 seq + create_time_ms 拉取新快讯（15s 节奏由 UI 调用方控制）。 */
+    public void flashRefresh(int tagId, String seq, long createTimeMs,
+                             LiveState.Callback<List<NewsModels.NewsItem>> cb) {
+        once(() -> {
+            FinanceApiClient.ProxyResult res = client.getCheckedResult("/api/news/flash/refresh",
+                params("tag_id", tagId, "seq", seq, "create_time_ms", createTimeMs));
+            return NewsMappers.normalizeNewsFlash(res.raw);
+        }, cb);
+    }
+
+    public void flashMore(int tagId, String cursorSeq,
+                          LiveState.Callback<List<NewsModels.NewsItem>> cb) {
+        once(() -> {
+            FinanceApiClient.ProxyResult res = client.getCheckedResult("/api/news/flash/list",
+                params("tag_id", tagId, "seq", cursorSeq));
+            return NewsMappers.normalizeNewsFlash(res.raw);
+        }, cb);
+    }
+
+    public void notices(String code, LiveState.Callback<List<NewsModels.NoticeRow>> cb, boolean force) {
+        query("/api/news/notice/list", params("thscode", code, "ctime", "0", "limit", 30), List.of(),
+            NewsMappers::normalizeNotices, cb, force);
+    }
+
+    public void topics(LiveState.Callback<List<NewsModels.TopicRow>> cb, boolean force) {
+        query("/api/news/topic/hot-list", params("limit", 10), List.of(),
+            NewsMappers::normalizeTopics, cb, force);
+    }
+
+    public void anomalyAnalysis(String beginDate, String endDate,
+                                LiveState.Callback<List<NewsModels.AnomalyItem>> cb, boolean force) {
+        query("/api/news/anomaly/analysis",
+            params("begin_date", beginDate == null || beginDate.isEmpty() ? CalendarDomain.isoDate(-3) : beginDate,
+                "end_date", endDate == null || endDate.isEmpty() ? CalendarDomain.isoDate(0) : endDate),
+            List.of(), NewsMappers::normalizeNewsAnomaly, cb, force);
+    }
+
+    public void events(LiveState.Callback<List<NewsModels.EventRow>> cb, boolean force) {
+        query("/api/news/events/search", params("size", 20), List.of(),
+            NewsMappers::normalizeEvents, cb, force);
+    }
+
+    public void article(String encodedSeq, LiveState.Callback<NewsModels.Article> cb, boolean force) {
+        NewsModels.Article empty = new NewsModels.Article();
+        if (encodedSeq == null || encodedSeq.isEmpty()) {
+            cb.onResult(LiveState.idle(empty));
+            return;
+        }
+        query("/api/news/article/detail",
+            params("client_type", "WEB", "encoded_seq", encodedSeq), empty,
+            NewsMappers::normalizeArticle, cb, force);
+    }
+
+    /** 北京时间日期键（对应 useFlashFeed dayKeyOf） */
+    public static String dayKeyOf(Long ms) {
+        if (ms == null) return "unknown";
+        return com.finaceplay.android.core.common.Format.fmtDate(ms);
+    }
+
+    public static String dayHeaderTag(Long ms, String todayKey, String yesterdayKey) {
+        if (ms == null) return "时间未知";
+        String key = dayKeyOf(ms);
+        String md = key.length() > 5 ? key.substring(5) : key;
+        if (key.equals(todayKey)) return "今天 · " + md;
+        if (key.equals(yesterdayKey)) return "昨天 · " + md;
+        return md;
+    }
+}

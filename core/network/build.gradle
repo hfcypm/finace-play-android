@@ -1,0 +1,9 @@
+plugins {
+    alias(libs.plugins.finace.jvm.library)
+}
+
+dependencies {
+    api project(":core:common")
+    api libs.okhttp
+    testImplementation libs.okhttp.mockwebserver
+}
