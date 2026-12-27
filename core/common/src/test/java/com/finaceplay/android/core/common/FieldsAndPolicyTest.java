@@ -49,6 +49,26 @@ public final class FieldsAndPolicyTest {
     }
 
     @Test
+    public void catalogCacheTierMetadataAndFallback() {
+        // 登记端点可查到类型化档位（查表路径）
+        assertEquals(EndpointCatalog.CacheTier.LONG_12H, EndpointCatalog.tierOf("/api/meta/tickers/list"));
+        assertEquals(EndpointCatalog.CacheTier.HOUR_1H, EndpointCatalog.tierOf("/api/fund/profile/detail"));
+        assertEquals(EndpointCatalog.CacheTier.FIVE_MIN, EndpointCatalog.tierOf("/api/a-share/prices/historical"));
+        assertEquals(EndpointCatalog.CacheTier.REALTIME_15S, EndpointCatalog.tierOf("/api/a-share/prices/snapshot"));
+        // 130 条登记逐条：档位非空且 cacheMs 与档位 TTL 一致
+        assertEquals(130, EndpointCatalog.ENDPOINTS.size());
+        for (EndpointCatalog.EndpointInfo e : EndpointCatalog.ENDPOINTS) {
+            assertTrue(e.path, e.cacheTier != null);
+            assertEquals(e.path, e.cacheTier.ttlMs, CachePolicy.cacheMs(e.path));
+        }
+        // 未登记路径 tierOf 为 null，cacheMs 仍走旧版路径分类回退（行为与拆分前等价）
+        assertNull(EndpointCatalog.tierOf("/api/a-share/financials/some-new-report"));
+        assertEquals(3600_000L, CachePolicy.cacheMs("/api/a-share/financials/some-new-report"));
+        assertEquals(12L * 3600_000L, CachePolicy.cacheMs("/api/meta/calendar/whatever"));
+        assertEquals(15_000L, CachePolicy.cacheMs("/api/totally/unknown/path"));
+    }
+
+    @Test
     public void refreshIntervalOutsideMarketIsThrottled() {
         // 2026-12-27 04:00 (GMT+8) 周日凌晨：A 股轮询应降频且不超过 15 分钟上限
         long sunday4am = CalendarDomain.dateToShanghaiMs("2026-12-27") + 4L * 3600_000L;

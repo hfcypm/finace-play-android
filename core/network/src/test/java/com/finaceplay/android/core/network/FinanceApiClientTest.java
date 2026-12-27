@@ -32,7 +32,7 @@ public final class FinanceApiClientTest {
         server = new MockWebServer();
         server.start();
         ApiSession.setBaseUrl(server.url("/").toString());
-        client = new FinanceApiClient(new OkHttpTransport(), new FinanceApiClient.RequestBudget(300));
+        client = new FinanceApiClient(new OkHttpTransport(), new RequestBudget(300));
     }
 
     @After
