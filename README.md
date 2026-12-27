@@ -53,6 +53,13 @@ Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
 CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint and
 `assembleDebug` on every push/PR.
 
+All builds sign with the fixed debug keystore committed at `keystore/debug.keystore`
+(public debug-only key, passwords `android`) so CI artifacts always carry the same
+signature and can overwrite-install each other. Switching from the old ephemeral CI
+debug keys requires a one-time uninstall of the previously installed build; after that,
+installs overwrite cleanly. Replace with your own release keystore before publishing —
+never commit a real release key.
+
 ## Configuration
 
 Server base URL and requests-per-minute are persisted in Settings (`/settings` equivalent);
