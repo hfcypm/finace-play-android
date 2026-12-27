@@ -56,7 +56,12 @@ public final class SectionView {
     }
 
     public SectionView setSimpleBadge(String text) {
-        if (badge != null) badge.setText(text == null || text.isEmpty() ? Format.Dash : text);
+        if (badge != null) {
+            badge.setText(text == null || text.isEmpty() ? Format.Dash : text);
+            badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge);
+            badge.setTextColor(badge.getContext().getColor(
+                com.finaceplay.android.core.designsystem.R.color.fp_text_secondary));
+        }
         return this;
     }
 

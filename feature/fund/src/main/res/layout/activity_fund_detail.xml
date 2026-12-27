@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fp_bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/fp_card"
+        android:layout_height="64dp"
+        android:background="@drawable/fp_bg_topbar"
         app:title="基金详情"
         app:titleTextColor="@color/fp_text_primary" />
 
@@ -35,10 +35,10 @@
         android:id="@+id/card_fund_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -382,7 +382,7 @@
             android:id="@+id/chip_fund_tabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/tab_fund_overview"
@@ -441,10 +441,10 @@
         android:id="@+id/card_fund_profile"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -505,10 +505,10 @@
         android:id="@+id/card_fund_news"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -569,10 +569,10 @@
         android:id="@+id/card_fund_nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -632,7 +632,7 @@
             android:id="@+id/chip_nav_range"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_range_week"
@@ -695,10 +695,10 @@
         android:id="@+id/card_fund_returns"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -759,10 +759,10 @@
         android:id="@+id/card_fund_drawdowns"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -823,10 +823,10 @@
         android:id="@+id/card_fund_rsi"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -894,10 +894,10 @@
         android:id="@+id/card_fund_ind_hist"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp" >
+        android:padding="20dp" >
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -960,10 +960,10 @@
         android:id="@+id/card_etf_quote"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1024,10 +1024,10 @@
         android:id="@+id/card_etf_kline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1095,10 +1095,10 @@
         android:id="@+id/card_etf_compare"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1156,12 +1156,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="逗号分隔代码，如 510300.SH,159915.SZ"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_etf_compare"
             style="@style/Fp.Button.Primary"
@@ -1180,10 +1180,10 @@
         android:id="@+id/card_stock_holdings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1245,10 +1245,10 @@
         android:id="@+id/card_bond_holdings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1310,10 +1310,10 @@
         android:id="@+id/card_alloc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1387,10 +1387,10 @@
         android:id="@+id/card_alloc_history"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1450,10 +1450,10 @@
         android:id="@+id/card_industry"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1514,10 +1514,10 @@
         android:id="@+id/card_holders"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1578,10 +1578,10 @@
         android:id="@+id/card_holder_structure"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1642,10 +1642,10 @@
         android:id="@+id/card_dividends"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1706,10 +1706,10 @@
         android:id="@+id/card_managers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1770,10 +1770,10 @@
         android:id="@+id/card_manager_experience"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1836,10 +1836,10 @@
         android:id="@+id/card_manager_style"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1902,10 +1902,10 @@
         android:id="@+id/card_manager_perf"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1965,10 +1965,10 @@
         android:id="@+id/card_manager_detail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2029,10 +2029,10 @@
         android:id="@+id/card_fin_tables"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2092,7 +2092,7 @@
             android:id="@+id/chip_fin_kind"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_fin_income"
@@ -2123,10 +2123,10 @@
         android:id="@+id/card_diagnostics"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2187,10 +2187,10 @@
         android:id="@+id/card_backtest_form"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2248,12 +2248,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="回测指标，如 rsi 或 macd（留空取首个可用指标）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <EditText
             android:id="@+id/et_bt_op"
             android:layout_width="match_parent"
@@ -2262,12 +2262,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="运算与阈值，如小于 30 请填 lt30"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Spinner
             android:id="@+id/sp_bt_indicator"
             android:layout_width="match_parent"
@@ -2294,12 +2294,12 @@
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_input"
             android:inputType="numberDecimal"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -2322,12 +2322,12 @@
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_input"
             android:inputType="numberDecimal"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
         </LinearLayout>
 
         <Spinner
@@ -2350,12 +2350,12 @@
                 android:background="@drawable/fp_bg_input"
                 android:hint="最大买入次数，如 5"
                 android:inputType="number"
-                android:minHeight="48dp"
+                android:minHeight="40dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:textColor="@color/fp_text_primary"
                 android:textColorHint="@color/fp_text_tertiary"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/et_bt_amount"
@@ -2366,12 +2366,12 @@
                 android:background="@drawable/fp_bg_input"
                 android:hint="每次买入金额（元），如 100"
                 android:inputType="number"
-                android:minHeight="48dp"
+                android:minHeight="40dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:textColor="@color/fp_text_primary"
                 android:textColorHint="@color/fp_text_tertiary"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <EditText
@@ -2382,12 +2382,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="开始日期 yyyy-MM-dd（留空近 1 年）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <EditText
             android:id="@+id/et_bt_end"
             android:layout_width="match_parent"
@@ -2396,12 +2396,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="结束日期 yyyy-MM-dd（留空今天）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_bt_run"
             style="@style/Fp.Button.Primary"
@@ -2423,10 +2423,10 @@
         android:id="@+id/card_backtest_chart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2486,10 +2486,10 @@
         android:id="@+id/card_backtest_trades"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"

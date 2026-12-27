@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="fp_page_padding">16dp</dimen>
-    <dimen name="fp_card_padding">14dp</dimen>
-    <dimen name="fp_section_spacing">12dp</dimen>
-    <dimen name="fp_toolbar_height">56dp</dimen>
+    <dimen name="fp_card_padding">20dp</dimen>
+    <dimen name="fp_section_spacing">16dp</dimen>
+    <dimen name="fp_toolbar_height">64dp</dimen>
     <dimen name="fp_chart_height">180dp</dimen>
     <dimen name="fp_sparkline_height">36dp</dimen>
     <dimen name="fp_list_row_min_height">52dp</dimen>

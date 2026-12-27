@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fp_bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/fp_card"
+        android:layout_height="64dp"
+        android:background="@drawable/fp_bg_topbar"
         app:title="行情中心"
         app:titleTextColor="@color/fp_text_primary" />
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh_layout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
@@ -23,12 +23,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="搜索代码或名称，如 600519 或 茅台"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -39,7 +39,7 @@
             android:id="@+id/chip_market_scope"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_scope_all"
@@ -60,7 +60,7 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
-<com.google.android.material.chip.ChipGroup android:id="@+id/chip_industry" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" />
+<com.google.android.material.chip.ChipGroup android:id="@+id/chip_industry" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true"  android:background="@drawable/fp_bg_tabs" android:padding="4dp" />
 </HorizontalScrollView>
 <TextView
             android:id="@+id/tv_market_status"

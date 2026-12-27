@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fp_bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/fp_card"
+        android:layout_height="64dp"
+        android:background="@drawable/fp_bg_topbar"
         app:title="期货"
         app:titleTextColor="@color/fp_text_primary" />
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh_layout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
@@ -25,7 +25,7 @@
             android:id="@+id/chip_futures_page"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_fpage_contracts"
@@ -65,7 +65,7 @@
             android:id="@+id/chip_futures_mode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_fmode_main"
@@ -103,12 +103,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="筛选品种或代码，如 RB / 螺纹钢"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
 <com.google.android.material.chip.ChipGroup android:id="@+id/chip_plates" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" />
 </HorizontalScrollView>
@@ -124,7 +124,7 @@
 <TextView android:id="@+id/futures_error_top" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="12sp" android:visibility="gone" />
 </LinearLayout>
 <androidx.recyclerview.widget.RecyclerView android:id="@+id/list_futures" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" />
-<LinearLayout android:id="@+id/container_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="20dp">
 <EditText
             android:id="@+id/et_futures_date"
             android:layout_width="match_parent"
@@ -133,12 +133,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="持仓日期 yyyy-MM-dd（留空最近工作日）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_futures_date_load"
             style="@style/Fp.Button.Primary"
@@ -156,7 +156,7 @@
             android:textColor="@color/fp_text_secondary"
             android:textSize="12sp" />
 </LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/list_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
-<LinearLayout android:id="@+id/container_futures_company" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_company" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="20dp">
 <Spinner
             android:id="@+id/sp_fut_company_filter"
             android:layout_width="match_parent"
@@ -169,12 +169,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="品种代码（1-5 个，逗号分隔，如 RB,HC）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <EditText
             android:id="@+id/et_company_date"
             android:layout_width="match_parent"
@@ -183,12 +183,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="日期 yyyy-MM-dd（留空最近工作日）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_company_load"
             style="@style/Fp.Button.Primary"
@@ -206,7 +206,7 @@
             android:textColor="@color/fp_text_secondary"
             android:textSize="12sp" />
 </LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/list_company_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
-<LinearLayout android:id="@+id/container_futures_varieties" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_varieties" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="20dp">
 <EditText
             android:id="@+id/et_varieties_date"
             android:layout_width="match_parent"
@@ -214,12 +214,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="交易日 yyyy-MM-dd（留空仅展示品种基础资料）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_varieties_load"
             style="@style/Fp.Button.Secondary"
@@ -245,7 +245,7 @@
         android:layout_margin="8dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"

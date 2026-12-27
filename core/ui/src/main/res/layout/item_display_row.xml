@@ -7,9 +7,9 @@
     android:minHeight="@dimen/fp_list_row_min_height"
     android:orientation="vertical"
     android:paddingStart="12dp"
-    android:paddingTop="9dp"
+    android:paddingTop="10dp"
     android:paddingEnd="12dp"
-    android:paddingBottom="9dp">
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,17 +29,18 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:fontWeight="500"
                 android:textColor="@color/fp_text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/row_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/fp_text_secondary"
+                android:textColor="@color/fp_text_tertiary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -48,15 +49,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:fontFeatureSettings="tnum"
+            android:fontWeight="600"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/row_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="3dp"
         android:ellipsize="end"
         android:maxLines="2"
         android:textColor="@color/fp_text_tertiary"
@@ -65,6 +67,6 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/fp_bg_divider" />
 </LinearLayout>

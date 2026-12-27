@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fp_bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/fp_card"
+        android:layout_height="64dp"
+        android:background="@drawable/fp_bg_topbar"
         app:title="期货合约详情"
         app:titleTextColor="@color/fp_text_primary" />
 
@@ -35,10 +35,10 @@
         android:id="@+id/card_fut_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -280,10 +280,10 @@
         android:id="@+id/card_fut_kline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -351,10 +351,10 @@
         android:id="@+id/card_fut_intraday"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -414,10 +414,10 @@
         android:id="@+id/card_fut_basis"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -485,10 +485,10 @@
         android:id="@+id/card_fut_warehouse"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -554,10 +554,10 @@
         android:id="@+id/card_fut_positions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -618,10 +618,10 @@
         android:id="@+id/card_fut_hist"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -696,10 +696,10 @@
         android:id="@+id/card_fut_company"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -760,10 +760,10 @@
         android:id="@+id/card_fut_timeline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -824,10 +824,10 @@
         android:id="@+id/card_fut_session"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -888,10 +888,10 @@
         android:id="@+id/card_fut_f10"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"

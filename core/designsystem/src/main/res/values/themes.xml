@@ -10,7 +10,9 @@
         <item name="colorSurfaceVariant">@color/fp_chip_bg</item>
         <item name="colorOnSurfaceVariant">@color/fp_text_secondary</item>
         <item name="colorOutline">@color/fp_line_strong</item>
-        <item name="android:windowBackground">@color/fp_bg</item>
+        <item name="android:windowBackground">@drawable/fp_bg_app</item>
+        <item name="chipStyle">@style/Widget.Fp.SegmentedChip</item>
+        <item name="titleTextAppearance">@style/Fp.ToolbarTitle</item>
         <item name="android:textColorPrimary">@color/fp_text_primary</item>
         <item name="android:textColorSecondary">@color/fp_text_secondary</item>
         <item name="android:statusBarColor">@color/fp_bg</item>
@@ -45,8 +47,28 @@
     </style>
     <style name="Fp.Text.Badge" parent="">
         <item name="android:textColor">@color/fp_text_secondary</item>
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <style name="Fp.ToolbarTitle" parent="">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Web Tabs：分段选择器（选中 accent 15% 底 + accent 字 + 内描边，未选中透明底 mute 字） -->
+    <style name="Widget.Fp.SegmentedChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@drawable/fp_chip_segmented</item>
+        <item name="chipStrokeColor">@color/fp_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textColor">@color/fp_chip_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="chipPaddingStart">14dp</item>
+        <item name="chipPaddingEnd">14dp</item>
     </style>
     <style name="Fp.Text.Up" parent="">
         <item name="android:textColor">@color/fp_up</item>
@@ -60,19 +82,32 @@
     </style>
 
     <style name="Fp.Card" parent="">
-        <item name="cornerRadius">12dp</item>
+        <item name="cornerRadius">16dp</item>
         <item name="cardBackgroundColor">@color/fp_card</item>
         <item name="cardElevation">1dp</item>
         <item name="strokeColor">@color/fp_line</item>
         <item name="strokeWidth">1dp</item>
     </style>
     <style name="Fp.Button.Primary" parent="Widget.Material3.Button">
-        <item name="android:textColor">@color/fp_white</item>
-        <item name="backgroundTint">@color/fp_accent</item>
-        <item name="cornerRadius">10dp</item>
+        <item name="android:background">@drawable/fp_bg_accent_gradient</item>
+        <item name="android:textColor">@color/fp_bg</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontWeight">600</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="cornerRadius">12dp</item>
     </style>
     <style name="Fp.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:background">@drawable/fp_bg_btn_secondary</item>
         <item name="android:textColor">@color/fp_text_secondary</item>
-        <item name="cornerRadius">10dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="strokeColor">@android:color/transparent</item>
+        <item name="cornerRadius">8dp</item>
     </style>
 </resources>
