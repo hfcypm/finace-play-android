@@ -38,7 +38,10 @@ jobs:
       - name: Diagnose resource linking and binding generation
         shell: bash
         run: |
-          ./gradlew :app:processDebugResources :feature:fund:processDebugUnitTestResources --continue 2>&1 | tee gradle-diag.log || true
+          ./gradlew :app:processDebugResources :feature:fund:processDebugUnitTestResources :feature:dashboard:dataBindingGenBaseClassesDebug :feature:stock:dataBindingGenBaseClassesDebug --continue 2>&1 | tee gradle-diag.log || true
+          grep -A4 "What went wrong" gradle-diag.log | head -n 40 | while IFS= read -r line; do
+            echo "::error title=WhatWentWrong::$line"
+          done || true
           grep -E ": error:|error: resource|Duplicate|not found" gradle-diag.log | head -n 20 | while IFS= read -r line; do
             echo "::error title=ResourceDiag::$line"
           done || true

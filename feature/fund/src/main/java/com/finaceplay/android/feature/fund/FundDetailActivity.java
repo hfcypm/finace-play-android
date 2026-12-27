@@ -441,12 +441,13 @@ public final class FundDetailActivity extends FinanceActivity {
             return;
         }
         int rangeDays = 365;
-        services().fund().klineBatch(codes, rangeDays, state -> {
+        final List<String> etfCodes = codes;
+        services().fund().klineBatch(etfCodes, rangeDays, state -> {
             Map<String, List<MarketModels.SeriesPoint>> data = state.data == null ? Map.of() : state.data;
             int[] palette = new int[]{Ui.accentColor(this), Ui.upColor(this), Ui.downColor(this), Ui.goldColor(this), Ui.accent2Color(this)};
             List<LineChartView.Series> series = new ArrayList<>();
             int i = 0;
-            for (String c : codes) {
+            for (String c : etfCodes) {
                 List<MarketModels.SeriesPoint> pts = data.get(c);
                 if (pts != null && !pts.isEmpty()) series.add(new LineChartView.Series(pts, palette[i % palette.length], c));
                 i++;
