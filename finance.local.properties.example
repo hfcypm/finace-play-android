@@ -1,0 +1,12 @@
+# 本地开发密钥示例（复制为 finance.local.properties 后填写；该文件已 gitignore，绝不提交）
+#
+# app/build.gradle 在构建时读取 finance.local.properties 并注入 BuildConfig；
+# FinacePlayApplication 启动时把它们灌入内存会话（ApiSession）——与 Web 端
+# 会话密钥语义一致：进程退出即失效，Settings 页可随时覆盖/清除。
+# CI 与他人构建没有此文件时为空（走 Settings 页配置）。
+
+# 上游 API 客户端密钥（请求头 x-api-key）
+finance.api.key=your-client-api-key-here
+
+# 可选：API 服务地址（不填则用 Settings 页保存的地址 / 默认占位地址）
+# finance.base.url=https://your-api-host.example.com

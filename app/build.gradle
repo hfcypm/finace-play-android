@@ -1,0 +1,94 @@
+plugins {
+    alias(libs.plugins.finace.android.application)
+}
+
+// 本地密钥（gitignored 的 finance.local.properties，绝不提交）：构建时注入 BuildConfig，
+// 运行时仅灌入内存会话（ApiSession)，与 Web 会话密钥语义一致。CI/他人构建无此文件时为空。
+def localSecrets = new Properties()
+def localSecretsFile = rootProject.file("finance.local.properties")
+if (localSecretsFile.exists()) {
+    localSecretsFile.withInputStream { localSecrets.load(it) }
+}
+def localApiKey = (localSecrets.getProperty("finance.api.key", "") ?: "").trim()
+def localBaseUrl = (localSecrets.getProperty("finance.base.url", "") ?: "").trim()
+def buildConfigString = { String v -> "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
+
+android {
+    namespace = "com.finaceplay.android"
+
+    defaultConfig {
+        applicationId = "com.finaceplay.android"
+        buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
+        buildConfigField("String", "FINANCE_BASE_URL", buildConfigString(localBaseUrl))
+        versionCode = 1
+        versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+        disable += [
+            "AndroidGradlePluginVersion",
+            "GradleDependency",
+            "NewerVersionAvailable",
+            "OldTargetApi",
+            "UnusedResources",
+            "VectorPath",
+            "ContentDescription",
+            "SetTextI18n",
+            "HardcodedText",
+            "ClickableViewAccessibility",
+            "SmallSp",
+            "UnknownNullness",
+            "ObsoleteSdkInt",
+            "NotifyDataSetChanged",
+            "InflateParams",
+        ]
+    }
+}
+
+dependencies {
+    implementation project(":core:common")
+    implementation project(":core:model")
+    implementation project(":core:datastore")
+    implementation project(":core:network")
+    implementation project(":core:data")
+    implementation project(":core:designsystem")
+    implementation project(":core:ui")
+
+    implementation project(":feature:dashboard")
+    implementation project(":feature:market")
+    implementation project(":feature:stock")
+    implementation project(":feature:indices")
+    implementation project(":feature:fund")
+    implementation project(":feature:derivatives")
+    implementation project(":feature:specials")
+    implementation project(":feature:news")
+    implementation project(":feature:meta")
+
+    implementation libs.androidx.core
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.activity
+    implementation libs.androidx.fragment
+    implementation libs.androidx.lifecycle.runtime
+    implementation libs.androidx.lifecycle.viewmodel
+    implementation libs.google.material
+    implementation libs.gson
+
+    testImplementation libs.junit4
+}

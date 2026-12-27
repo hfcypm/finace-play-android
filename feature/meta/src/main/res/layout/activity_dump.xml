@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fp_bg"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/fp_card"
+        app:title="数据导出"
+        app:titleTextColor="@color/fp_text_primary" />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/refresh_layout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+            android:id="@+id/tv_dump_warning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="预签名链接有效期很短（通常约 5 分钟），不要持久化或缓存；每次下载前重新获取。Parquet 日期为毫秒时间戳（Asia/Shanghai），价格 CNY。"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<LinearLayout
+        android:id="@+id/card_dump_dailyk"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="10 年全量日 K"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/tv_dailyk_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="全市场 A 股未复权日线，适合批量回测与离线分析"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_dailyk_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="a_share_daily_k_1d_none_10y · 最近约 10 年全量"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<TextView
+            android:id="@+id/tv_dailyk_cols"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="列：thscode · currency/interval/adjusted · date_ms · open/high/low/close_price · volume/turnover"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_dailyk_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="GET /api/dump/market-dumps/daily-k/download-url"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<Button
+            android:id="@+id/btn_dump_dailyk"
+            style="@style/Fp.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="获取下载链接"
+            android:textSize="14sp" />
+<TextView
+            android:id="@+id/tv_dump_dailyk_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_dump_dailyk10d"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="最近 10 交易日日 K"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/tv_dailyk10d_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="轻量增量窗口，适合每日收盘后更新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_dailyk10d_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="a_share_daily_k_1d_none_10d · 最近 10 个交易日"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<TextView
+            android:id="@+id/tv_dailyk10d_cols"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="列同全量日 K"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_dailyk10d_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="GET /api/dump/market-dumps/daily-k-10d/download-url"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<Button
+            android:id="@+id/btn_dump_dailyk10d"
+            style="@style/Fp.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="获取下载链接"
+            android:textSize="14sp" />
+<TextView
+            android:id="@+id/tv_dump_dailyk10d_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_dump_factors"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="复权因子全量"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/tv_factors_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="全历史除权除息事件流，用于自行计算前/后复权价格"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_factors_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="a_share_adjustment_factors_event_none_all · 全量事件"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<TextView
+            android:id="@+id/tv_factors_cols"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="列：thscode/ticker · ex_date_ms · dividend_per_share · per_share_bonus/allotment · currency"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+<TextView
+            android:id="@+id/tv_factors_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="GET /api/dump/market-dumps/adjustment-factors/download-url"
+            android:textColor="@color/fp_text_tertiary"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+<Button
+            android:id="@+id/btn_dump_factors"
+            style="@style/Fp.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="获取下载链接"
+            android:textSize="14sp" />
+<TextView
+            android:id="@+id/tv_dump_factors_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>

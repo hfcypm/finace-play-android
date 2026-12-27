@@ -1,0 +1,65 @@
+package com.finaceplay.android.core.common;
+
+/**
+ * 请求错误分类（1:1 移植自 fiance-play src/core/http/errors.ts）。
+ * UI 不再靠中文关键词猜测错误类型：credentials / restricted / quota / rate /
+ * timeout / network / contract / request；retryable 仅 network、timeout、rate。
+ */
+public class ApiError extends Exception {
+    public enum Kind { CREDENTIALS, RESTRICTED, QUOTA, RATE, TIMEOUT, NETWORK, CONTRACT, REQUEST }
+
+    public final Kind kind;
+    public final Integer code;
+    public final String requestId;
+
+    public ApiError(Kind kind, String message) {
+        this(kind, message, null, null);
+    }
+
+    public ApiError(Kind kind, String message, Integer code, String requestId) {
+        super(message);
+        this.kind = kind;
+        this.code = code;
+        this.requestId = requestId;
+    }
+
+    public boolean isRetryable() {
+        return kind == Kind.NETWORK || kind == Kind.TIMEOUT || kind == Kind.RATE;
+    }
+
+    public static ApiError classify(Integer code, String message, int status, String id) {
+        String msg = message == null ? "" : message.trim();
+        java.util.function.BiFunction<Kind, String, ApiError> err =
+            (kind, detail) -> new ApiError(kind, detail, code, id);
+        if (msg.matches("(?s).*daily_limited.*") || msg.contains("今日调用额度")) {
+            return err.apply(Kind.QUOTA, "已达到接口今日调用额度上限，请明日再试");
+        }
+        if (code != null && code == 2004 || msg.matches("(?s).*AI\\s*客户端专用.*") || status == 403) {
+            return err.apply(Kind.RESTRICTED, "当前 API Key 未开通该接口权限");
+        }
+        if (code != null && (code == 2001 || code == 2003) || status == 401 || msg.matches("(?s).*api_key.*")) {
+            return err.apply(Kind.CREDENTIALS, "API Key 无效或缺失，请检查服务端或设置页密钥配置");
+        }
+        if (code != null && code == 4001 || status == 429 || msg.contains("rate_limited")) {
+            return err.apply(Kind.RATE, "触发接口频率限制，请稍后重试");
+        }
+        if (code != null && code == 3001) {
+            return err.apply(Kind.REQUEST, "标的不存在或合约已到期：" + msg);
+        }
+        if (status == 504 || msg.contains("timeout")) {
+            return err.apply(Kind.TIMEOUT, "行情服务响应超时");
+        }
+        if (status >= 500 && (code == null || code == -1)) {
+            return err.apply(Kind.NETWORK, "行情服务暂不可用，请稍后重试");
+        }
+        return err.apply(Kind.REQUEST, msg.isEmpty() ? "接口请求失败" : msg);
+    }
+
+    public static ApiError classify(Integer code, String message) {
+        return classify(code, message, 0, null);
+    }
+
+    public static String friendly(Integer code, String message) {
+        return classify(code, message).getMessage();
+    }
+}

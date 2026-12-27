@@ -1,0 +1,131 @@
+package com.finaceplay.android.feature.news;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.FileProvider;
+
+import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.Ui;
+import com.finaceplay.android.feature.news.databinding.ActivityNoticeBinding;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+/**
+ * 公告页（对应 Web 公告详情）：标题 + 「在浏览器打开 PDF 原文」。
+ * Android 端通过白名单校验（NoticePdfClient）下载 PDF 后用系统查看器打开；
+ * 若环境不支持则降级到浏览器直开（仍受 Android 浏览器自身跳转约束）。
+ * 注意：与 Web 端一致，下载需经 news.10jqka.com.cn / notice.10jqka.com.cn / static.cninfo.com.cn 白名单与 %PDF 魔数校验，
+ * 非法链接直接拒绝并提示。
+ */
+public final class NoticeActivity extends FinanceActivity {
+    private ActivityNoticeBinding binding;
+    private String seq = "";
+    private String pageTitle = "";
+    private String pageUrl = "";
+    private volatile boolean downloading = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityNoticeBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        setupToolbar(extraTitle().isEmpty() ? "公告" : extraTitle());
+
+        seq = getIntent().getStringExtra("seq");
+        if (seq == null) seq = "";
+        pageTitle = getIntent().getStringExtra("title");
+        if (pageTitle == null) pageTitle = "";
+        pageUrl = getIntent().getStringExtra("url");
+        if (pageUrl == null) pageUrl = "";
+
+        if (!pageTitle.isEmpty()) binding.tvNoticeTitle.setText(pageTitle);
+        binding.tvNoticeMeta.setText("公告序号 " + (seq.isEmpty() ? "--" : seq));
+        binding.viewerNotice.setVisibility(pageUrl.isEmpty() ? View.GONE : View.VISIBLE);
+
+        binding.btnNoticeOpen.setOnClickListener(v -> openOriginal());
+        binding.btnNoticeDownload.setOnClickListener(v -> downloadAndOpen());
+        binding.btnNoticeWeb.setOnClickListener(v -> {
+            if (!pageUrl.isEmpty()) Ui.openUrl(this, pageUrl);
+            else Ui.toast(this, "原文链接不可用");
+        });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (downloading) {
+                    Ui.toast(NoticeActivity.this, "正在下载公告，请稍候");
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
+    }
+
+    private void openOriginal() {
+        if (pageUrl.isEmpty()) {
+            Ui.toast(this, "原文链接不可用");
+            return;
+        }
+        Ui.openUrl(this, pageUrl);
+    }
+
+    private void downloadAndOpen() {
+        if (pageUrl.isEmpty()) {
+            Ui.toast(this, "原文链接不可用");
+            return;
+        }
+        if (downloading) return;
+        downloading = true;
+        binding.btnNoticeDownload.setEnabled(false);
+        binding.btnNoticeDownload.setText("下载中…");
+        new Thread(() -> {
+            try {
+                byte[] pdf = services().noticePdf().fetchPdf(pageUrl);
+                runOnUiThread(() -> {
+                    downloading = false;
+                    binding.btnNoticeDownload.setEnabled(true);
+                    binding.btnNoticeDownload.setText("下载 PDF 并打开");
+                    if (pdf == null) {
+                        Ui.toast(this, "PDF 下载失败（链接校验未通过或网络异常），已改在浏览器打开");
+                        Ui.openUrl(this, pageUrl);
+                        return;
+                    }
+                    openPdfBytes(pdf);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    downloading = false;
+                    binding.btnNoticeDownload.setEnabled(true);
+                    binding.btnNoticeDownload.setText("下载 PDF 并打开");
+                    Ui.toast(this, "下载异常：" + e.getMessage());
+                });
+            }
+        }, "notice-pdf").start();
+    }
+
+    private void openPdfBytes(byte[] pdf) {
+        try {
+            File dir = new File(getCacheDir(), "notices");
+            if (!dir.exists()) dir.mkdirs();
+            String name = "notice-" + System.currentTimeMillis() + ".pdf";
+            File out = new File(dir, name);
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                fos.write(pdf);
+            }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", out);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/pdf");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            Ui.toast(this, "打开 PDF 失败，已在浏览器打开原文");
+            Ui.openUrl(this, pageUrl);
+        }
+    }
+}

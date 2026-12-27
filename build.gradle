@@ -1,0 +1,48 @@
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+}
+
+// Direct project dependencies only. Keep production edges separate from test fixtures.
+// Mirrors android-play-java `verifyArchitecture`: features may only depend on the
+// declared core surface, never on other features or on datastore/network directly;
+// cross-feature navigation goes through the FinanceNavigator interface in core:ui.
+final Set<String> featureCore = [
+    ':core:common', ':core:model', ':core:data', ':core:datastore', ':core:designsystem', ':core:ui'
+] as Set
+final Map<String, Set<String>> coreEdges = [
+    ':core:common': [],
+    ':core:model': [':core:common'],
+    ':core:network': [':core:common'],
+    ':core:datastore': [':core:common'],
+    ':core:data': [':core:common', ':core:model', ':core:network'],
+    ':core:designsystem': [':core:common'],
+    ':core:ui': [':core:common', ':core:model', ':core:designsystem', ':core:data']
+].collectEntries { path, edges -> [(path): edges as Set] }
+tasks.register('verifyArchitecture') {
+    group = 'verification'
+    description = 'Rejects forbidden direct Gradle project dependencies across architecture layers.'
+    final List<String> violations = []
+    rootProject.subprojects.each { module ->
+        String origin = module.path
+        module.configurations.each { configuration ->
+            configuration.dependencies.withType(ProjectDependency).each { dependency ->
+                String target = dependency.path
+                boolean allowed = origin == ':app' ? (coreEdges.containsKey(target) || target.startsWith(':feature:')) :
+                    origin.startsWith(':feature:') ? featureCore.contains(target) :
+                    (coreEdges[origin]?.contains(target) ?: false)
+                if (origin != target && !allowed) {
+                    violations.add("${origin} [${configuration.name}] -> ${target}".toString())
+                }
+            }
+        }
+    }
+    inputs.property('boundaryViolations', violations.unique().sort())
+    doLast { task ->
+        List<String> forbidden = task.inputs.properties.boundaryViolations
+        if (!forbidden.isEmpty()) {
+            throw new GradleException('Forbidden project dependencies:\n - ' + forbidden.join('\n - '))
+        }
+        task.logger.lifecycle('Architecture boundaries verified.')
+    }
+}

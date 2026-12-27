@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fp_bg"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/fp_card"
+        app:title="行情中心"
+        app:titleTextColor="@color/fp_text_primary" />
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh_layout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:paddingStart="16dp" android:paddingTop="10dp" android:paddingEnd="16dp" android:paddingBottom="10dp">
+<EditText
+            android:id="@+id/et_market_search"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/fp_bg_input"
+            android:hint="搜索代码或名称，如 600519 或 茅台"
+            android:inputType="text"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/fp_text_primary"
+            android:textColorHint="@color/fp_text_tertiary"
+            android:textSize="14sp" />
+<HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_market_scope"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleSelection="true">
+            
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_scope_all"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="全市场"
+                android:checked="true" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_scope_watch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="自选" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_scope_compare"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="对比走势" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+<HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
+<com.google.android.material.chip.ChipGroup android:id="@+id/chip_industry" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" />
+</HorizontalScrollView>
+<TextView
+            android:id="@+id/tv_market_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="全市场行情加载中…（分页聚合 1000/页）"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+</LinearLayout>
+<LinearLayout android:id="@+id/container_compare" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:padding="16dp" android:visibility="gone"><TextView
+            android:id="@+id/tv_compare_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="多股走势对比（起点归一化 100 · 长按行情行选择，最多 4 只）"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="12sp" />
+<com.finaceplay.android.core.ui.LineChartView
+            android:id="@+id/chart_compare"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:layout_marginTop="10dp" />
+<TextView
+            android:id="@+id/tv_compare_selected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="尚未选择标的"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+<Button
+            android:id="@+id/btn_clear_compare"
+            style="@style/Fp.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="清空已选"
+            android:textSize="14sp" /></LinearLayout>
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/list_market" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>
