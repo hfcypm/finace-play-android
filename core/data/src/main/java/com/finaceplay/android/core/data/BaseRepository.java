@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 仓库基类（对应 Web modules/*/queries.ts 的 useLive 封装）：
+ * 仓库基类（对应 Web 各模块 queries.ts 的 useLive 封装）：
  * 缓存键 = path + 排序查询串 + rangeDays；rangeDays 时间窗口在发请求时才计算（不进键的滚动部分）；
  * staleMs 按 CachePolicy.cacheMs(path)；mapper 接收完整响应信封 raw（与 TS select: res => map(res.raw) 一致）。
  */
