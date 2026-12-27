@@ -18,28 +18,19 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import com.finaceplay.android.core.common.CachePolicy;
-import com.finaceplay.android.core.common.CalendarDomain;
 import com.finaceplay.android.core.common.RouteKeys;
 import com.finaceplay.android.core.data.AppServices;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.TimeZone;
 
 /**
  * feature 页面基类：初始化进程服务、应用字号偏好（attachBaseContext 按 terminal_font_size 缩放）、
- * 工具栏与轮询/时钟调度。主题切换由 :app Application 按 terminal_theme 设置 AppCompat day-night 模式。
+ * 工具栏；轮询/时钟由 PollingController 按生命周期调度。主题切换由 :app Application 按 terminal_theme 设置 AppCompat day-night 模式。
  */
 public abstract class FinanceActivity extends AppCompatActivity {
     protected final FinanceNavigator navigator = RouterNavigator.INSTANCE;
     protected final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private final List<Runnable> pollTasks = new ArrayList<>();
-    private boolean destroyed;
+    private PollingController polling;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -129,49 +120,29 @@ public abstract class FinanceActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    /** 按 CachePolicy 节流规则周期刷新（A 股非交易时段自动降频）。 */
+    private PollingController polling() {
+        if (polling == null) {
+            polling = new PollingController(this, mainHandler);
+        }
+        return polling;
+    }
+
+    /** 按 CachePolicy 节流规则周期刷新（A 股非交易时段自动降频）；页面退到后台自动暂停，回前台恢复。 */
     protected void startPolling(Runnable task, long intervalMs, String path) {
         if (task == null || intervalMs <= 0) return;
-        pollTasks.add(task);
-        Runnable[] self = new Runnable[1];
-        self[0] = () -> {
-            if (destroyed) return;
-            if (!isFinishing() && !isDestroyed()) {
-                try {
-                    task.run();
-                } catch (Exception ignored) {
-                    // 面板级错误由各查询的 LiveState 呈现
-                }
-            }
-            if (!destroyed) {
-                long next = CachePolicy.refreshInterval(path, intervalMs);
-                if (next > 0) mainHandler.postDelayed(self[0], next);
-            }
-        };
-        long first = CachePolicy.refreshInterval(path, intervalMs);
-        if (first > 0) mainHandler.postDelayed(self[0], first);
+        polling().start(task, intervalMs, path);
     }
 
     protected void startClock(TextView textView) {
         if (textView == null) return;
-        Runnable[] tick = new Runnable[1];
-        tick[0] = () -> {
-            if (destroyed) return;
-            long now = System.currentTimeMillis();
-            SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA);
-            f.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-            String phase = CalendarDomain.marketPhase(now, null).label;
-            String wd = CalendarDomain.weekday(CalendarDomain.shanghaiDate(now));
-            textView.setText(f.format(new Date(now)) + " 北京时间 · 周" + wd + " · " + phase);
-            mainHandler.postDelayed(tick[0], 1000);
-        };
-        tick[0].run();
+        polling().startClock(textView);
     }
 
     @Override
     protected void onDestroy() {
-        destroyed = true;
-        mainHandler.removeCallbacksAndMessages(null);
+        if (polling != null) {
+            polling.destroy();
+        }
         super.onDestroy();
     }
 
