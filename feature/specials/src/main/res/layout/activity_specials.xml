@@ -117,7 +117,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -129,7 +129,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -144,7 +144,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -152,7 +152,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -183,7 +183,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -195,7 +195,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -210,7 +210,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -218,7 +218,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -247,7 +247,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -259,7 +259,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -274,7 +274,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -282,7 +282,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -311,7 +311,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -323,7 +323,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -338,7 +338,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -346,7 +346,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -375,7 +375,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -387,7 +387,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -402,7 +402,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -410,7 +410,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -439,7 +439,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -451,7 +451,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -466,7 +466,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -474,7 +474,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -533,7 +533,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -545,7 +545,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -560,7 +560,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -568,7 +568,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -613,7 +613,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -625,7 +625,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -640,7 +640,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -648,7 +648,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -677,7 +677,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -689,7 +689,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -704,7 +704,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -712,7 +712,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -748,7 +748,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -760,7 +760,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -775,7 +775,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -783,7 +783,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -812,7 +812,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -824,7 +824,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -839,7 +839,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -847,7 +847,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -876,7 +876,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -888,7 +888,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -903,7 +903,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -911,7 +911,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -940,7 +940,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -952,7 +952,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -967,7 +967,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -975,7 +975,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -1004,7 +1004,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -1016,7 +1016,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -1031,7 +1031,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -1039,7 +1039,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -1076,7 +1076,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -1088,7 +1088,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -1103,7 +1103,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -1111,7 +1111,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -1162,7 +1162,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -1174,7 +1174,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -1189,7 +1189,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -1197,7 +1197,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -1234,7 +1234,7 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/fp_section_title"
+            android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -1246,7 +1246,7 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/fp_section_badge"
+            android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/fp_bg_badge"
@@ -1261,7 +1261,7 @@
     </LinearLayout>
         
         <ProgressBar
-            android:id="@+id/fp_section_progress"
+            android:tag="fp_section_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -1269,7 +1269,7 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/fp_section_error"
+            android:tag="fp_section_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"

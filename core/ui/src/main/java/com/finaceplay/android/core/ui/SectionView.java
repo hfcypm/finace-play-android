@@ -19,10 +19,13 @@ public final class SectionView {
 
     public SectionView(View root) {
         this.root = root;
-        title = root.findViewById(R.id.fp_section_title);
-        badge = root.findViewById(R.id.fp_section_badge);
-        progress = root.findViewById(R.id.fp_section_progress);
-        error = root.findViewById(R.id.fp_section_error);
+        // Section internals are located by tag (not id): layouts repeat the same
+        // closed set of markers per card, and duplicate ids are rejected by the
+        // view-binding compiler. Scoping by subtree keeps each card independent.
+        title = root.findViewWithTag("fp_section_title");
+        badge = root.findViewWithTag("fp_section_badge");
+        progress = root.findViewWithTag("fp_section_progress");
+        error = root.findViewWithTag("fp_section_error");
     }
 
     public View root() { return root; }

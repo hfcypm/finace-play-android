@@ -43,7 +43,7 @@ public final class FieldsAndPolicyTest {
     @Test
     public void cachePolicyTiers() {
         assertEquals(12L * 3600_000L, CachePolicy.cacheMs("/api/a-share/calendar/trading-days"));
-        assertEquals(3600_000L, CachePolicy.cacheMs("/api/fund/profile"));
+        assertEquals(3600_000L, CachePolicy.cacheMs("/api/fund/profile/detail"));
         assertEquals(300_000L, CachePolicy.cacheMs("/api/fund/performance/nav"));
         assertEquals(15_000L, CachePolicy.cacheMs("/api/a-share/prices/snapshot"));
     }

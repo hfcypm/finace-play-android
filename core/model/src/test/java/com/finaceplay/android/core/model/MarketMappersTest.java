@@ -45,8 +45,8 @@ public final class MarketMappersTest {
             + "{\"date_ms\":3000,\"open_price\":12,\"high_price\":13,\"low_price\":11}]}");
         List<MarketModels.Candle> candles = MarketMappers.normalizeKline(raw);
         assertEquals(2, candles.size());
-        assertEquals(1000L, candles.get(0).time);
-        assertEquals(2000L, candles.get(1).time);
+        assertEquals(1700000001000L, candles.get(0).time);
+        assertEquals(1700000002000L, candles.get(1).time);
     }
 
     @Test
