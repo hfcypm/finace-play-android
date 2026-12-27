@@ -47,7 +47,7 @@ public final class OptionsActivity extends FinanceActivity {
             @Override public void afterTextChanged(Editable s) { }
         });
 
-        binding.refreshLayout.setOnRefreshListener(() -> load(false));
+        binding.refreshLayout.setOnRefreshListener(() -> loadContracts(true));
         loadVarieties();
         loadContracts(false);
     }
