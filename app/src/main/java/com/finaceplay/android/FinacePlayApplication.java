@@ -7,6 +7,7 @@ import android.os.Looper;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.finaceplay.android.core.common.ApiSession;
+import com.finaceplay.android.core.common.EmbeddedKey;
 import com.finaceplay.android.core.data.AppServices;
 import com.finaceplay.android.core.datastore.FinancePrefs;
 
@@ -31,6 +32,12 @@ public final class FinacePlayApplication extends Application {
         }
         if (BuildConfig.FINANCE_API_KEY != null && !BuildConfig.FINANCE_API_KEY.isEmpty()) {
             ApiSession.setApiKey(BuildConfig.FINANCE_API_KEY);
+        } else {
+            // 无本地文件注入时（CI 构建）解内嵌密文：仓库只存密文，明文仅在进程内存中。
+            String embeddedKey = EmbeddedKey.embeddedApiKey();
+            if (embeddedKey != null && !embeddedKey.isEmpty()) {
+                ApiSession.setApiKey(embeddedKey);
+            }
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
