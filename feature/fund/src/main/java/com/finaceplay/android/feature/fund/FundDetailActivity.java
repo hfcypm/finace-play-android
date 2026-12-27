@@ -883,11 +883,9 @@ public final class FundDetailActivity extends FinanceActivity {
             boolean has = bt != null && bt.strategyReturn != null;
             if (bt != null) {
                 binding.tvBtMetrics.setText("区间 " + dash(bt.startDate) + " ~ " + dash(bt.endDate)
-                    + " · 交易 " + Format.fmtNum(bt.tradeCount, 0) + " 笔
-"
+                    + " · 交易 " + Format.fmtNum(bt.tradeCount, 0) + " 笔\n"
                     + "策略收益 " + Format.fmtPct(bt.strategyReturn) + " · 基金收益 " + Format.fmtPct(bt.fundReturn)
-                    + " · 超额 " + Format.fmtPct(bt.excessReturn) + "
-"
+                    + " · 超额 " + Format.fmtPct(bt.excessReturn) + "\n"
                     + "最大回撤 " + Format.fmtPct(bt.maxDrawdown) + " · 胜率 " + Format.fmtPct(bt.winRate));
                 binding.chartBacktest.setSeries(List.of(new LineChartView.Series(bt.curve, Ui.accentColor(this), "策略累计收益%")));
                 List<DisplayRow> rows = new ArrayList<>();
