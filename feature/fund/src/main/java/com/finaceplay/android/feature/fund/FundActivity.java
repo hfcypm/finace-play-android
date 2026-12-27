@@ -1,6 +1,7 @@
 package com.finaceplay.android.feature.fund;
 
 import android.os.Bundle;
+import android.view.View;
 import android.text.Editable;
 import android.text.TextWatcher;
 
@@ -13,6 +14,8 @@ import com.finaceplay.android.core.model.MarketModels;
 import com.finaceplay.android.core.model.MetaModels;
 import com.finaceplay.android.core.ui.DisplayRow;
 import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.LineChartView;
+import com.finaceplay.android.core.ui.SectionView;
 import com.finaceplay.android.core.ui.RowAdapter;
 import com.finaceplay.android.core.ui.Ui;
 import com.finaceplay.android.feature.fund.databinding.ActivityFundBinding;
@@ -40,6 +43,7 @@ public final class FundActivity extends FinanceActivity {
     private final Map<String, FundModels.FundProfile> profiles = new HashMap<>();
     private final Map<String, FundModels.NavPoint> navLatest = new HashMap<>();
     private final List<DisplayRow> currentRows = new ArrayList<>();
+    private SectionView secEtfFlow;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -47,6 +51,7 @@ public final class FundActivity extends FinanceActivity {
         binding = ActivityFundBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         setupToolbar("公募基金");
+        secEtfFlow = SectionView.of(binding.cardFundEtfFlow);
 
         adapter = new RowAdapter((row, pos) -> {
             String code = row.code;
@@ -80,6 +85,7 @@ public final class FundActivity extends FinanceActivity {
             mode = id == binding.chipFundEtf.getId() ? "etf"
                 : id == binding.chipFundOffer.getId() ? "offer"
                 : id == binding.chipFundQuota.getId() ? "quota" : "featured";
+            binding.cardFundEtfFlow.setVisibility("etf".equals(mode) ? View.VISIBLE : View.GONE);
             load(false);
         });
 
@@ -89,11 +95,23 @@ public final class FundActivity extends FinanceActivity {
 
     private void load(boolean force) {
         switch (mode) {
-            case "etf": loadEtf(force); break;
+            case "etf": loadEtfFlow(force); loadEtf(force); break;
             case "offer": loadOfferings(force); break;
             case "quota": loadQuota(force); break;
             default: loadFeatured(force); break;
         }
+    }
+
+    /** 宽基 ETF 申购净流入历史（etf-flow/net-inflow-historical，受限接口），与 Web 基金列表页章节一致。 */
+    private void loadEtfFlow(boolean force) {
+        services().fund().etfFlow(state -> {
+            List<MarketModels.FlowPoint> pts = state.data == null ? List.of() : state.data;
+            List<MarketModels.SeriesPoint> series = new ArrayList<>();
+            for (MarketModels.FlowPoint p : pts) series.add(new MarketModels.SeriesPoint(p.time, p.main));
+            binding.chartFundEtfFlow.setSeries(List.of(
+                new LineChartView.Series(series, Ui.accentColor(this), "净流入")));
+            secEtfFlow.update(state, !pts.isEmpty(), binding.chartFundEtfFlow);
+        }, force);
     }
 
     private void loadFeatured(boolean force) {

@@ -53,11 +53,20 @@ Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
 CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint and
 `assembleDebug` on every push/PR.
 
+All builds sign with the fixed debug keystore committed at `keystore/debug.keystore`
+(public debug-only key, passwords `android`) so CI artifacts always carry the same
+signature and can overwrite-install each other. Switching from the old ephemeral CI
+debug keys requires a one-time uninstall of the previously installed build; after that,
+installs overwrite cleanly. Replace with your own release keystore before publishing —
+never commit a real release key.
+
 ## Configuration
 
 Server base URL and requests-per-minute are persisted in Settings (`/settings` equivalent);
-the API client key is kept in memory only for the current process. Default base URL is
-`https://your-api-host.example.com` — point it at your own `fiance-play` deployment.
+the API client key is kept in memory only for the current process. The built-in default base
+URL is the official public API host `https://fuyao.aicubes.cn` (wired in `ApiSession` and as
+the `app/build.gradle` fallback when `finance.local.properties` has no `finance.base.url`);
+override it via that local file or the Settings page if you use a different deployment.
 
 
 ## Local secrets (never committed)
@@ -66,4 +75,5 @@ Copy `finance.local.properties.example` to `finance.local.properties` (gitignore
 `finance.api.key` (and optionally `finance.base.url`). At build time the values are injected into
 `BuildConfig`; at startup `FinacePlayApplication` seeds them into the in-memory session only —
 mirroring the Web session-key semantics. CI and other checkouts build without the file (empty
-values) and configure key/base URL from the Settings page.
+key; base URL falls back to the built-in official default above) and configure the key from the
+Settings page.

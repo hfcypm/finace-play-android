@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fp_bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/fp_card"
+        android:layout_height="64dp"
+        android:background="@drawable/fp_bg_topbar"
         app:title="特色数据"
         app:titleTextColor="@color/fp_text_primary" />
 
@@ -41,7 +41,7 @@
             android:id="@+id/chip_specials_tabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/tab_spec_stats"
@@ -105,10 +105,10 @@
         android:id="@+id/card_limit_stats"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -171,10 +171,10 @@
         android:id="@+id/card_limitup_pool"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -235,10 +235,10 @@
         android:id="@+id/card_limitdown_pool"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -299,10 +299,10 @@
         android:id="@+id/card_limitbreak_pool"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -363,10 +363,10 @@
         android:id="@+id/card_ladder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -427,10 +427,10 @@
         android:id="@+id/card_dragon_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -490,7 +490,7 @@
             android:id="@+id/chip_dragon_type"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp">
             
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_dt_all"
@@ -521,10 +521,10 @@
         android:id="@+id/card_dept_hist"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -601,10 +601,10 @@
         android:id="@+id/card_hot_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -654,6 +654,37 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_hot_date"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/fp_bg_input"
+                android:hint="历史日期 yyyy-MM-dd（留空=当日榜，一年内）"
+                android:inputType="text"
+                android:minHeight="40dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/fp_text_primary"
+                android:textColorHint="@color/fp_text_tertiary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btn_hot_history_load"
+                style="@style/Fp.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="查询" />
+        </LinearLayout>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_hot_rank"
             android:layout_width="match_parent"
@@ -665,10 +696,10 @@
         android:id="@+id/card_hot_trend"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -736,10 +767,10 @@
         android:id="@+id/card_skyrocket"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -800,10 +831,10 @@
         android:id="@+id/card_abnormal_monitor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -864,10 +895,10 @@
         android:id="@+id/card_anomaly_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -928,10 +959,10 @@
         android:id="@+id/card_auction_benchmark"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -992,10 +1023,10 @@
         android:id="@+id/card_auction_opp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1064,10 +1095,10 @@
         android:id="@+id/card_dept_search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1125,12 +1156,12 @@
             android:background="@drawable/fp_bg_input"
             android:hint="营业部 ID（从龙虎榜跳转或手动输入）"
             android:inputType="text"
-            android:minHeight="48dp"
+            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 <Button
             android:id="@+id/btn_dept_load"
             style="@style/Fp.Button.Primary"
@@ -1150,10 +1181,10 @@
         android:id="@+id/card_chip_shape"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1222,10 +1253,10 @@
         android:id="@+id/card_turnover_pred"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"

@@ -241,7 +241,7 @@ public class FinanceApiClient {
             throw new ApiError(ApiError.Kind.REQUEST, "接口未登记或查询参数不合法", 400, null);
         }
         String base = ApiSession.getBaseUrl();
-        if (base == null || base.isEmpty() || base.contains("your-api-host.example.com")) {
+        if (base == null || base.isEmpty() || base.contains(ApiSession.PLACEHOLDER_HOST)) {
             throw new ApiError(ApiError.Kind.REQUEST, "未配置行情服务地址", 2002, null);
         }
         String url = buildUrl(path, params);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 启动图标背景：品牌青→靛渐变（accent #0891B2 → accent-2 #6366F1） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:endColor="#6366F1"
+        android:startColor="#0891B2"
+        android:type="linear" />
+</shape>

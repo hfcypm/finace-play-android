@@ -11,6 +11,9 @@ if (localSecretsFile.exists()) {
 }
 def localApiKey = (localSecrets.getProperty("finance.api.key", "") ?: "").trim()
 def localBaseUrl = (localSecrets.getProperty("finance.base.url", "") ?: "").trim()
+// 服务器地址为非敏感公开配置：本地未填时内置官方 API 基地址，避免未配置本地密钥文件的构建
+// 落到占位符而报“未配置行情服务地址”；finance.local.properties / 设置页仍可覆盖。
+if (localBaseUrl.isEmpty()) localBaseUrl = "https://fuyao.aicubes.cn"
 def buildConfigString = { String v -> "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
 
 android {
@@ -20,16 +23,32 @@ android {
         applicationId = "com.finaceplay.android"
         buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
         buildConfigField("String", "FINANCE_BASE_URL", buildConfigString(localBaseUrl))
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // 固定签名密钥：仓库内随附 keystore/debug.keystore（公开调试密钥，仅内部测试分发）。
+    // 不配此项时 Gradle 用本机自动生成的 debug 密钥，CI runner 每次构建签名都不同，
+    // 导致不同批次的 APK 无法覆盖安装（INSTALL_FAILED_UPDATE_INCOMPATIBLE）。
+    // 正式发布时须替换为自有 release 密钥，真实发布密钥切勿提交进仓库。
+    signingConfigs {
+        stable {
+            storeFile = rootProject.file("keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.stable
             minifyEnabled false
         }
         release {
+            signingConfig = signingConfigs.stable
             minifyEnabled false
             shrinkResources false
             proguardFiles(

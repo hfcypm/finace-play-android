@@ -6,11 +6,17 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.finaceplay.android.core.common.CachePolicy;
 import com.finaceplay.android.core.common.CalendarDomain;
@@ -60,6 +66,32 @@ public abstract class FinanceActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AppServices.init(r -> mainHandler.post(r));
+        applySystemBarInsets();
+    }
+
+    /**
+     * Edge-to-edge 系统栏占位：目标 SDK 35 起系统强制 edge-to-edge（状态栏透明且不预留高度），
+     * 必须手动消费系统栏 inset 给内容留高，否则顶栏会被状态栏(时钟/电量)遮挡。
+     * 同时按日/夜切换状态栏与导航栏图标明暗：浅背景用深色图标，深背景用浅色图标。
+     */
+    private void applySystemBarInsets() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        boolean night = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(!night);
+        controller.setAppearanceLightNavigationBars(!night);
+
+        View decor = getWindow().getDecorView();
+        View content = decor.findViewById(android.R.id.content);
+        View target = content != null ? content : decor;
+        ViewCompat.setOnApplyWindowInsetsListener(target, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(target);
     }
 
     protected AppServices services() {

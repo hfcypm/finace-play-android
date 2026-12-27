@@ -59,29 +59,35 @@ public final class Ui {
         Context c = badge.getContext();
         switch (state.status) {
             case LIVE:
-                badge.setText("● LIVE " + timeHms(state.updatedAt));
+                badge.setText("● 已获取 · " + timeHms(state.updatedAt));
                 badge.setTextColor(downColor(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge_live);
                 break;
             case LOADING:
-                badge.setText("加载中…");
+                badge.setText("努力加载中....");
                 badge.setTextColor(textTertiary(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge);
                 break;
             case STALE:
-                badge.setText("STALE " + timeHm(state.updatedAt));
+                badge.setText("刷新失败 · 上次成功 " + timeHm(state.updatedAt));
                 badge.setTextColor(goldColor(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge_gold);
                 break;
             case RESTRICTED:
-                badge.setText("无此接口权限");
+                badge.setText("权限受限");
                 badge.setTextColor(goldColor(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge_gold);
                 break;
             case ERROR:
-                badge.setText("请求失败");
-                badge.setTextColor(errorColor(c));
+                badge.setText("接口不可用");
+                badge.setTextColor(goldColor(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge_gold);
                 break;
             case IDLE:
             default:
-                badge.setText("待刷新");
+                badge.setText("未查询");
                 badge.setTextColor(textTertiary(c));
+                badge.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_badge);
                 break;
         }
     }
@@ -122,12 +128,16 @@ public final class Ui {
             }
             errorView.setVisibility(showError ? View.VISIBLE : View.GONE);
             if (showError) {
-                boolean gold = state.status == LiveState.Status.STALE
-                    || state.status == LiveState.Status.RESTRICTED;
-                errorView.setBackgroundResource(gold
-                    ? com.finaceplay.android.core.designsystem.R.drawable.fp_bg_banner_gold
-                    : com.finaceplay.android.core.designsystem.R.drawable.fp_bg_banner_red);
-                errorView.setTextColor(gold ? goldColor(errorView.getContext()) : errorColor(errorView.getContext()));
+                if (hasData) {
+                    // 已有数据时仅顶部金色横幅提示（对应 Web stale 横幅）
+                    errorView.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_banner_gold);
+                    errorView.setTextColor(goldColor(errorView.getContext()));
+                } else {
+                    // 无数据时为虚线框空状态（对应 Web LiveGate 空状态盒）
+                    errorView.setBackgroundResource(com.finaceplay.android.core.designsystem.R.drawable.fp_bg_error_box);
+                    errorView.setTextColor(state.status == LiveState.Status.RESTRICTED
+                        ? goldColor(errorView.getContext()) : textSecondary(errorView.getContext()));
+                }
             }
         }
     }

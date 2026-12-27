@@ -37,7 +37,15 @@ public class ApiError extends Exception {
         if (code != null && code == 2004 || msg.matches("(?s).*AI\\s*客户端专用.*") || status == 403) {
             return err.apply(Kind.RESTRICTED, "当前 API Key 未开通该接口权限");
         }
-        if (code != null && (code == 2001 || code == 2003) || status == 401 || msg.matches("(?s).*api_key.*")) {
+        // 新版文档：2001=未认证（缺失/无效密钥），2003=权限不足（无权调用该 capability）。
+        // 但线上实测缺密钥时返回 2003 + "Missing X-api-key"，故先按消息区分：含 api-key 字样视为凭证问题。
+        if (msg.matches("(?is).*api[-_ ]?key.*")) {
+            return err.apply(Kind.CREDENTIALS, "API Key 无效或缺失，请检查服务端或设置页密钥配置");
+        }
+        if (code != null && code == 2003) {
+            return err.apply(Kind.RESTRICTED, "当前 API Key 未开通该接口权限");
+        }
+        if (code != null && code == 2001 || status == 401) {
             return err.apply(Kind.CREDENTIALS, "API Key 无效或缺失，请检查服务端或设置页密钥配置");
         }
         if (code != null && code == 4001 || status == 429 || msg.contains("rate_limited")) {
@@ -45,6 +53,18 @@ public class ApiError extends Exception {
         }
         if (code != null && code == 3001) {
             return err.apply(Kind.REQUEST, "标的不存在或合约已到期：" + msg);
+        }
+        if (code != null && code == 3002) {
+            return err.apply(Kind.REQUEST, "数据未就绪，请稍后重试：" + msg);
+        }
+        if (code != null && code == 3004) {
+            return err.apply(Kind.REQUEST, "该标的类型不支持此功能：" + msg);
+        }
+        if (code != null && code == 5002) {
+            return err.apply(Kind.TIMEOUT, "上游服务响应超时，请稍后重试");
+        }
+        if (code != null && (code == 5001 || code == 5003)) {
+            return err.apply(Kind.NETWORK, "数据源服务暂时不可用，请稍后重试");
         }
         if (status == 504 || msg.contains("timeout")) {
             return err.apply(Kind.TIMEOUT, "行情服务响应超时");
