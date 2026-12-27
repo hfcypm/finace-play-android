@@ -67,8 +67,6 @@
         <item name="android:textColor">@color/fp_chip_text</item>
         <item name="android:textSize">13sp</item>
         <item name="android:minHeight">32dp</item>
-        <item name="chipPaddingStart">14dp</item>
-        <item name="chipPaddingEnd">14dp</item>
     </style>
     <style name="Fp.Text.Up" parent="">
         <item name="android:textColor">@color/fp_up</item>
