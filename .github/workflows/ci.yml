@@ -35,6 +35,14 @@ jobs:
       - name: Verify architecture boundaries
         run: ./gradlew verifyArchitecture
 
+      - name: Diagnose resource linking and binding generation
+        shell: bash
+        run: |
+          ./gradlew :app:processDebugResources :feature:fund:processDebugUnitTestResources --continue 2>&1 | tee gradle-diag.log || true
+          grep -E ": error:|error: resource|Duplicate|not found" gradle-diag.log | head -n 20 | while IFS= read -r line; do
+            echo "::error title=ResourceDiag::$line"
+          done
+
       - name: Run JVM unit tests
         shell: bash
         run: |

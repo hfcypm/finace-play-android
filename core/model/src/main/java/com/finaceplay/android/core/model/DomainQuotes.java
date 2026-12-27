@@ -66,7 +66,7 @@ public final class DomainQuotes {
         Double pct = read(o, "price_change_ratio_pct", "change_pct", "change_ratio_pct");
         q.changePct = pct != null ? pct
             : (delta != null && prevClose != null ? round(delta * 100 / prevClose) : null);
-        q.volume = volume == null ? null : Math.round(volume / 100.0);
+        q.volume = volume == null ? null : (double) Math.round(volume / 100.0);
         q.amount = read(o, "turnover", "amount");
         q.turnover = read(o, "turnover_ratio_pct", "turnover_ratio", "turnover_rate");
         Double amplitude = read(o, "price_amplitude_ratio_pct", "amplitude");
