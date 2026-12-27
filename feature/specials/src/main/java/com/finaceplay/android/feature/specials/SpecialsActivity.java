@@ -115,6 +115,8 @@ public final class SpecialsActivity extends FinanceActivity {
             dragonType = id == binding.chipDtOrg.getId() ? "org" : id == binding.chipDtHot.getId() ? "hot_money" : "all";
             loadDragon(false);
         });
+        binding.btnHotHistoryLoad.setOnClickListener(v -> loadHotHistory());
+
         binding.btnDeptLoad.setOnClickListener(v -> {
             String deptId = binding.etDeptId.getText() == null ? "" : binding.etDeptId.getText().toString().trim();
             if (deptId.isEmpty()) {
@@ -287,6 +289,26 @@ public final class SpecialsActivity extends FinanceActivity {
             adHot.setRows(rows);
             secHot.update(state, !rows.isEmpty(), binding.listHotRank);
         }, force);
+    }
+
+    /** 历史热股榜（按自然日查询，hot-stock-list-history）；日期留空回当日榜。 */
+    private void loadHotHistory() {
+        String date = binding.etHotDate.getText() == null ? "" : binding.etHotDate.getText().toString().trim();
+        if (date.isEmpty()) {
+            loadHot(true);
+            return;
+        }
+        if (!date.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            Ui.toast(this, "日期格式应为 yyyy-MM-dd（留空查询当日榜）");
+            return;
+        }
+        services().specials().hotListHistory(date, state -> {
+            List<SpecialsModels.HotRow> list = state.data == null ? List.of() : state.data;
+            List<DisplayRow> rows = new ArrayList<>();
+            for (SpecialsModels.HotRow h : list) rows.add(hotRow(h));
+            adHot.setRows(rows);
+            secHot.update(state, !rows.isEmpty(), binding.listHotRank);
+        }, true);
     }
 
     private void loadHotTrend(String thscode, String name) {

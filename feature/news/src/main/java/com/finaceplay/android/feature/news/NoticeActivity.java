@@ -8,7 +8,9 @@ import android.view.View;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.FileProvider;
 
+import com.finaceplay.android.core.model.NewsModels;
 import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.SectionView;
 import com.finaceplay.android.core.ui.Ui;
 import com.finaceplay.android.feature.news.databinding.ActivityNoticeBinding;
 
@@ -28,6 +30,7 @@ public final class NoticeActivity extends FinanceActivity {
     private String pageTitle = "";
     private String pageUrl = "";
     private volatile boolean downloading = false;
+    private SectionView secNoticeDetail;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +45,10 @@ public final class NoticeActivity extends FinanceActivity {
         if (pageTitle == null) pageTitle = "";
         pageUrl = getIntent().getStringExtra("url");
         if (pageUrl == null) pageUrl = "";
+
+        secNoticeDetail = SectionView.of(binding.cardNoticeDetail);
+        binding.cardNoticeDetail.setVisibility(seq.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!seq.isEmpty()) loadNoticeDetail();
 
         if (!pageTitle.isEmpty()) binding.tvNoticeTitle.setText(pageTitle);
         binding.tvNoticeMeta.setText("公告序号 " + (seq.isEmpty() ? "--" : seq));
@@ -64,6 +71,26 @@ public final class NoticeActivity extends FinanceActivity {
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });
+    }
+
+    /** 公告详情与解读（/api/news/notice/detail）：结构化 summary 条目 + 月度解读，与 Web 个股页解读面板一致。 */
+    private void loadNoticeDetail() {
+        services().stock().noticeDetail(seq, state -> {
+            NewsModels.NoticeDetail nd = state.data;
+            boolean has = nd != null && (!nd.items.isEmpty() || !nd.interpretation.isEmpty() || !nd.reportPeriod.isEmpty());
+            if (has && nd != null) {
+                StringBuilder sb = new StringBuilder();
+                if (!nd.reportPeriod.isEmpty()) sb.append("报告期 ").append(nd.reportPeriod).append("\n\n");
+                for (NewsModels.NoticeItem it : nd.items) {
+                    if (!it.title.isEmpty()) sb.append(it.title).append("\n");
+                    if (!it.content.isEmpty()) sb.append(it.content).append("\n\n");
+                }
+                if (!nd.interpretation.isEmpty()) sb.append(nd.interpretation);
+                binding.tvNoticeDigest.setText(sb.toString().trim());
+                if (!nd.title.isEmpty() && pageTitle.isEmpty()) binding.tvNoticeTitle.setText(nd.title);
+            }
+            secNoticeDetail.update(state, has, binding.tvNoticeDigest);
+        }, false);
     }
 
     private void openOriginal() {

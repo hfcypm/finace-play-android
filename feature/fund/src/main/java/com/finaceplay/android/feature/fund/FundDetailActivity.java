@@ -20,6 +20,7 @@ import com.finaceplay.android.core.ui.RowAdapter;
 import com.finaceplay.android.core.ui.SectionView;
 import com.finaceplay.android.core.ui.Ui;
 import com.finaceplay.android.feature.fund.databinding.ActivityFundDetailBinding;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
@@ -44,6 +45,9 @@ public final class FundDetailActivity extends FinanceActivity {
     private final Set<String> loadedTabs = new HashSet<>();
     private SectionView secHeader, secProfile, secNews, secNav, secReturns, secDrawdowns, secRsi;
     private SectionView secEtfQuote, secEtfKline, secEtfCompare, secStockHold, secBondHold;
+    private SectionView secIndHist;
+    private final java.util.List<String[]> btIndicators = new ArrayList<>();
+    private static final String[] BT_FREQS = {"WEEKLY", "MONTHLY"};
     private SectionView secAlloc, secAllocHist, secIndustry, secHolders, secHolderStruct, secDividends;
     private SectionView secManagers, secMgrExp, secMgrStyle, secMgrPerf, secMgrDetail, secFinTables, secDiag;
     private SectionView secBtForm, secBtChart, secBtTrades;
@@ -71,6 +75,7 @@ public final class FundDetailActivity extends FinanceActivity {
         secReturns = SectionView.of(binding.cardFundReturns);
         secDrawdowns = SectionView.of(binding.cardFundDrawdowns);
         secRsi = SectionView.of(binding.cardFundRsi);
+        secIndHist = SectionView.of(binding.cardFundIndHist);
         secEtfQuote = SectionView.of(binding.cardEtfQuote);
         secEtfKline = SectionView.of(binding.cardEtfKline);
         secEtfCompare = SectionView.of(binding.cardEtfCompare);
@@ -169,6 +174,19 @@ public final class FundDetailActivity extends FinanceActivity {
         });
         binding.tvFundCompanyLink.setOnClickListener(v -> loadCompany());
         binding.btnEtfCompare.setOnClickListener(v -> loadEtfCompare());
+        binding.spBtBuyOp.setAdapter(new ArrayAdapter<>(this,
+            com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, java.util.List.of(">")));
+        binding.spBtSellOp.setAdapter(new ArrayAdapter<>(this,
+            com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, java.util.List.of("<")));
+        binding.spBtFreq.setAdapter(new ArrayAdapter<>(this,
+            com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item,
+            java.util.List.of("每周 (WEEKLY)", "每月 (MONTHLY)")));
+        binding.spBtIndicator.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                selectBtIndicator(position);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
         binding.btnBtRun.setOnClickListener(v -> runBacktest());
         binding.chartEtfKline.setOnCandleSelected((candle, index) ->
             binding.tvEtfKlineNote.setText("K线 " + Ui.candleInfo(candle)));
@@ -229,6 +247,7 @@ public final class FundDetailActivity extends FinanceActivity {
         } else if (binding.secFundPerf.getVisibility() == View.VISIBLE) {
             if (force || loadedTabs.add("perf")) {
                 loadNav(force);
+                loadIndicatorsHistorical(force);
                 loadReturns(force);
                 loadDrawdowns(force);
                 loadRsi(force);
@@ -389,6 +408,31 @@ public final class FundDetailActivity extends FinanceActivity {
             }
             adDrawdowns.setRows(rows);
             secDrawdowns.update(state, !rows.isEmpty(), binding.listDrawdowns);
+        }, force);
+    }
+
+    /** 历史行情衍生指标（最新一期数值字段），与 Web 业绩 Tab 展示一致。 */
+    private void loadIndicatorsHistorical(boolean force) {
+        services().fund().indicatorsHistorical(code, state -> {
+            java.util.List<JsonElement> items = state.data;
+            boolean has = items != null && !items.isEmpty();
+            if (has) {
+                StringBuilder sb = new StringBuilder();
+                JsonElement latest = items.get(0);
+                if (latest != null && latest.isJsonObject()) {
+                    for (Map.Entry<String, JsonElement> e : latest.getAsJsonObject().entrySet()) {
+                        if ("thscode".equals(e.getKey())) continue;
+                        JsonElement v = e.getValue();
+                        if (v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isNumber()) {
+                            if (sb.length() > 0) sb.append("\n");
+                            sb.append(e.getKey()).append("：").append(Format.fmtNum(v.getAsDouble(), 4));
+                        }
+                    }
+                }
+                binding.tvFundIndHist.setText(sb.length() > 0 ? sb.toString() : "最新一期无数值指标");
+                has = sb.length() > 0;
+            }
+            secIndHist.update(state, has, binding.tvFundIndHist);
         }, force);
     }
 
@@ -757,32 +801,67 @@ public final class FundDetailActivity extends FinanceActivity {
         }, false);
     }
 
+    /** 回测指标列表填充下拉（指标 + 其支持操作符），与 Web BacktestPanel 一致：选中指标后联动买卖操作符默认值。 */
     private void loadBacktestIndicatorsHint() {
         services().fund().backtestIndicators(state -> {
-            // 指标列表加载后保持默认 rsi_pct；用户可在输入框覆盖
+            btIndicators.clear();
+            if (state.data != null) btIndicators.addAll(state.data);
+            if (!btIndicators.isEmpty()) {
+                java.util.List<String> labels = new ArrayList<>();
+                for (String[] it : btIndicators) labels.add(it[1] + " (" + it[0] + ")");
+                binding.spBtIndicator.setAdapter(new ArrayAdapter<>(this,
+                    com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, labels));
+                selectBtIndicator(0);
+            }
             secBtForm.setSimpleBadge(state.data == null ? "待配置" : state.data.size() + " 个指标");
         }, false);
+    }
+
+    private void selectBtIndicator(int position) {
+        if (position < 0 || position >= btIndicators.size()) return;
+        String[] it = btIndicators.get(position);
+        binding.etBtIndicator.setText(it[0]);
+        java.util.List<String> ops = new ArrayList<>();
+        for (String op : (it.length > 2 ? it[2] : ">,<").split("/")) {
+            if (!op.isEmpty()) ops.add(op);
+        }
+        if (ops.isEmpty()) ops.add(">");
+        binding.spBtBuyOp.setAdapter(new ArrayAdapter<>(this,
+            com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, ops));
+        binding.spBtSellOp.setAdapter(new ArrayAdapter<>(this,
+            com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, ops));
+        binding.spBtBuyOp.setSelection(0);
+        binding.spBtSellOp.setSelection(Math.min(1, ops.size() - 1));
+    }
+
+    private static String spinnerText(android.widget.Spinner sp, String fallback) {
+        Object sel = sp.getSelectedItem();
+        return sel == null ? fallback : sel.toString();
     }
 
     private void runBacktest() {
         String indText = binding.etBtIndicator.getText() == null ? "" : binding.etBtIndicator.getText().toString().trim();
         String indCode = indText.isEmpty() ? "rsi_pct" : indText;
-        String opText = binding.etBtOp.getText() == null ? "" : binding.etBtOp.getText().toString().trim();
-        String buyOp = ">";
-        String sellOp = "<";
-        double buyVal = 0.5;
-        double sellVal = 0.3;
+        String buyOp = spinnerText(binding.spBtBuyOp, ">");
+        String sellOp = spinnerText(binding.spBtSellOp, "<");
+        double buyVal;
+        double sellVal;
+        int maxTimes;
+        int perAmount;
         try {
-            String t = opText.replace("大于", ">").replace("小于", "<");
-            if (t.startsWith("gt")) { buyOp = ">"; buyVal = Double.parseDouble(t.substring(2)); }
-            else if (t.startsWith("lt")) { buyOp = "<"; buyVal = Double.parseDouble(t.substring(2)); }
-            else if (t.startsWith(">")) { buyOp = ">"; buyVal = Double.parseDouble(t.substring(1)); }
-            else if (t.startsWith("<")) { buyOp = "<"; buyVal = Double.parseDouble(t.substring(1)); }
-            sellOp = ">".equals(buyOp) ? "<" : ">";
-            sellVal = Math.max(0, buyVal * 0.6);
-        } catch (Exception ignored) {
-            buyOp = ">"; sellOp = "<"; buyVal = 0.5; sellVal = 0.3;
+            buyVal = Double.parseDouble(binding.etBtBuyVal.getText().toString().trim());
+            sellVal = Double.parseDouble(binding.etBtSellVal.getText().toString().trim());
+            maxTimes = Integer.parseInt(binding.etBtMaxTimes.getText().toString().trim());
+            perAmount = Integer.parseInt(binding.etBtAmount.getText().toString().trim());
+        } catch (Exception e) {
+            Ui.toast(this, "请填写有效的买卖条件，次数与金额必须为正整数");
+            return;
         }
+        if (!Double.isFinite(buyVal) || !Double.isFinite(sellVal) || maxTimes < 1 || perAmount <= 0) {
+            Ui.toast(this, "请填写有效的买卖条件，次数与金额必须为正整数");
+            return;
+        }
+        String freq = BT_FREQS[Math.max(0, Math.min(binding.spBtFreq.getSelectedItemPosition(), BT_FREQS.length - 1))];
         JsonObject buyJson = new JsonObject();
         buyJson.addProperty("indicator_code", indCode);
         buyJson.addProperty("operator", buyOp);
@@ -795,18 +874,20 @@ public final class FundDetailActivity extends FinanceActivity {
         params.put("thscode", code);
         params.put("buy_conditions", buyJson.toString());
         params.put("sell_conditions", sellJson.toString());
-        params.put("buy_frequency_type", "WEEKLY");
-        params.put("max_buy_times", 5);
-        params.put("per_buy_amount", 100);
+        params.put("buy_frequency_type", freq);
+        params.put("max_buy_times", maxTimes);
+        params.put("per_buy_amount", perAmount);
         binding.tvBtMetrics.setText("回测计算中（约 5~25 秒），请稍候…");
         services().fund().backtest(params, state -> {
             FundModels.BacktestData bt = state.data;
             boolean has = bt != null && bt.strategyReturn != null;
             if (bt != null) {
                 binding.tvBtMetrics.setText("区间 " + dash(bt.startDate) + " ~ " + dash(bt.endDate)
-                    + " · 交易 " + Format.fmtNum(bt.tradeCount, 0) + " 笔\n"
+                    + " · 交易 " + Format.fmtNum(bt.tradeCount, 0) + " 笔
+"
                     + "策略收益 " + Format.fmtPct(bt.strategyReturn) + " · 基金收益 " + Format.fmtPct(bt.fundReturn)
-                    + " · 超额 " + Format.fmtPct(bt.excessReturn) + "\n"
+                    + " · 超额 " + Format.fmtPct(bt.excessReturn) + "
+"
                     + "最大回撤 " + Format.fmtPct(bt.maxDrawdown) + " · 胜率 " + Format.fmtPct(bt.winRate));
                 binding.chartBacktest.setSeries(List.of(new LineChartView.Series(bt.curve, Ui.accentColor(this), "策略累计收益%")));
                 List<DisplayRow> rows = new ArrayList<>();

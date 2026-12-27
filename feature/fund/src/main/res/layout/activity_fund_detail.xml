@@ -889,7 +889,73 @@
             android:text=""
             android:textColor="@color/fp_text_secondary"
             android:textSize="12sp" />
-    </LinearLayout></LinearLayout>
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_fund_ind_hist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="14dp" >
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="历史行情衍生指标（最新一期）"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/tv_fund_ind_hist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+    </LinearLayout>
 <LinearLayout android:id="@+id/sec_fund_market" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"><LinearLayout
         android:id="@+id/card_etf_quote"
         android:layout_width="match_parent"
@@ -2202,7 +2268,113 @@
             android:textColor="@color/fp_text_primary"
             android:textColorHint="@color/fp_text_tertiary"
             android:textSize="14sp" />
-<EditText
+<Spinner
+            android:id="@+id/sp_bt_indicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/sp_bt_buy_op"
+                android:layout_width="90dp"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/et_bt_buy_val"
+                android:layout_marginStart="8dp"
+                android:hint="买入阈值，如 0.5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_input"
+            android:inputType="numberDecimal"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/fp_text_primary"
+            android:textColorHint="@color/fp_text_tertiary"
+            android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/sp_bt_sell_op"
+                android:layout_width="90dp"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/et_bt_sell_val"
+                android:layout_marginStart="8dp"
+                android:hint="卖出阈值，如 0.3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_input"
+            android:inputType="numberDecimal"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/fp_text_primary"
+            android:textColorHint="@color/fp_text_tertiary"
+            android:textSize="14sp" />
+        </LinearLayout>
+
+        <Spinner
+            android:id="@+id/sp_bt_freq"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_bt_max_times"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/fp_bg_input"
+                android:hint="最大买入次数，如 5"
+                android:inputType="number"
+                android:minHeight="48dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/fp_text_primary"
+                android:textColorHint="@color/fp_text_tertiary"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_bt_amount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/fp_bg_input"
+                android:hint="每次买入金额（元），如 100"
+                android:inputType="number"
+                android:minHeight="48dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/fp_text_primary"
+                android:textColorHint="@color/fp_text_tertiary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <EditText
             android:id="@+id/et_bt_start"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

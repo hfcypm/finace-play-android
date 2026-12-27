@@ -1,12 +1,16 @@
 package com.finaceplay.android.feature.derivatives;
 
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.finaceplay.android.core.common.CalendarDomain;
 import com.finaceplay.android.core.common.Format;
+import android.widget.ArrayAdapter;
+
+import com.finaceplay.android.core.data.DerivativesRepository;
 import com.finaceplay.android.core.datastore.FinancePrefs;
 import com.finaceplay.android.core.model.DerivativesModels;
 import com.finaceplay.android.core.model.MarketModels;
@@ -31,8 +35,9 @@ public final class FuturesDetailActivity extends FinanceActivity {
     private String code = "";
     private String displayName = "";
     private DerivativesModels.ContractInfo contract;
-    private SectionView secHeader, secKline, secIntraday, secBasis, secWarehouse, secPositions, secHist, secCompany, secSession, secF10;
-    private RowAdapter adPositions, adCompany, adSession, adWarehouse;
+    private SectionView secHeader, secKline, secIntraday, secBasis, secWarehouse, secPositions, secHist, secCompany, secSession, secTimeline, secF10;
+    private final List<DerivativesRepository.CompanyOption> companies = new ArrayList<>();
+    private RowAdapter adPositions, adCompany, adSession, adTimeline, adWarehouse;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -52,17 +57,30 @@ public final class FuturesDetailActivity extends FinanceActivity {
         secHist = SectionView.of(binding.cardFutHist);
         secCompany = SectionView.of(binding.cardFutCompany);
         secSession = SectionView.of(binding.cardFutSession);
+        secTimeline = SectionView.of(binding.cardFutTimeline);
         secF10 = SectionView.of(binding.cardFutF10);
 
         adPositions = new RowAdapter();
         adCompany = new RowAdapter();
         adSession = new RowAdapter();
+        adTimeline = new RowAdapter();
         adWarehouse = new RowAdapter();
 
         setupList(binding.listFutPositions, adPositions);
         setupList(binding.listFutCompany, adCompany);
         setupList(binding.listFutSession, adSession);
+        setupList(binding.listFutTimeline, adTimeline);
         setupList(binding.listWarehouse, adWarehouse);
+
+        binding.spFutCompanyHist.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (position <= 0 || position - 1 >= companies.size()) return;
+                DerivativesRepository.CompanyOption c = companies.get(position - 1);
+                binding.tvFutHistHint.setText("已选择期货公司：" + c.name);
+                loadCompanyHistorical(c.id, false);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
 
         binding.btnFutWatchlist.setOnClickListener(v -> {
             boolean added = FinancePrefs.toggleWatchlist(this, code);
@@ -180,7 +198,72 @@ public final class FuturesDetailActivity extends FinanceActivity {
             adPositions.setRows(rows);
             secPositions.update(state, !rows.isEmpty(), binding.listFutPositions);
         }, force);
-        services().derivatives().futuresContractHistorical(code, variety, "", CalendarDomain.isoDate(-90), state -> {
+        loadCompaniesHist(force);
+        if (!variety.isEmpty()) {
+            services().derivatives().futuresCompanyVarietyPositions(variety, date, state -> {
+                List<DerivativesModels.CompanyPositionRow> list = state.data == null ? List.of() : state.data;
+                List<DisplayRow> rows = new ArrayList<>();
+                for (DerivativesModels.CompanyPositionRow c : list) rows.add(FuturesActivity.companyRow(c));
+                adCompany.setRows(rows);
+                secCompany.update(state, !rows.isEmpty(), binding.listFutCompany);
+            }, force);
+        }
+        services().derivatives().futuresSessionTimeline(code, state -> {
+            DerivativesModels.SessionTimeline timeline = state.data;
+            List<DisplayRow> rows = new ArrayList<>();
+            if (timeline != null && timeline.sessions != null) {
+                for (DerivativesModels.SessionSlot s : timeline.sessions) {
+                    rows.add(new DisplayRow(s.label, s.kind, s.start + " - " + s.end, DisplayRow.Tone.ACCENT));
+                }
+            }
+            adTimeline.setRows(rows);
+            secTimeline.update(state, !rows.isEmpty(), binding.listFutTimeline);
+        }, force);
+        services().derivatives().futuresCalendar(code, state -> {
+            List<MetaModels.CalendarDay> days = state.data == null ? List.of() : state.data;
+            List<DisplayRow> rows = new ArrayList<>();
+            for (MetaModels.CalendarDay d : days) {
+                DisplayRow r = new DisplayRow(d.date + " 周" + CalendarDomain.weekday(d.date),
+                    d.isTrading ? "交易日" : "非交易日",
+                    d.session, d.isTrading ? DisplayRow.Tone.ACCENT : DisplayRow.Tone.FLAT);
+                if (!d.note.isEmpty()) r.footer = d.note;
+                rows.add(r);
+            }
+            adSession.setRows(rows);
+            secSession.update(state, !rows.isEmpty(), binding.listFutSession);
+        }, force);
+        // F10 为受限接口（AI 客户端专用权限），以 Web 列表页默认指标 ID 与近 180 天窗口加载，呈现真实权限状态
+        services().derivatives().futuresF10("2825232,2825233", CalendarDomain.isoDate(-180), CalendarDomain.isoDate(0), state -> {
+            List<DerivativesModels.F10Indicator> list = state.data;
+            boolean has = list != null && !list.isEmpty();
+            if (has) {
+                StringBuilder sb = new StringBuilder();
+                for (DerivativesModels.F10Indicator f : list) {
+                    if (sb.length() > 0) sb.append("\n");
+                    sb.append(f.indicatorId).append("：").append(f.observations.size()).append(" 个观测点");
+                }
+                binding.tvFutF10.setText(sb.toString());
+            }
+            secF10.update(state, has, binding.tvFutF10);
+        }, force);
+    }
+
+    /** 期货公司列表（company-list）填充选择器；选中公司后按其 ID 拉取多空历史（与 Web 详情页一致）。 */
+    private void loadCompaniesHist(boolean force) {
+        services().derivatives().futuresCompanies(state -> {
+            companies.clear();
+            if (state.data != null) companies.addAll(state.data);
+            List<String> labels = new ArrayList<>();
+            labels.add("请选择期货公司");
+            for (DerivativesRepository.CompanyOption c : companies) labels.add(c.name);
+            binding.spFutCompanyHist.setAdapter(new ArrayAdapter<>(this,
+                com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, labels));
+        }, force);
+    }
+
+    private void loadCompanyHistorical(String companyId, boolean force) {
+        String variety = contract == null ? "" : notDash(contract.variety);
+        services().derivatives().futuresContractHistorical(code, variety, companyId, CalendarDomain.isoDate(-90), state -> {
             DerivativesModels.ContractHistoryData data = state.data;
             boolean has = data != null && (!data.positions.isEmpty() || !data.averages.isEmpty());
             if (data != null) {
@@ -197,42 +280,6 @@ public final class FuturesDetailActivity extends FinanceActivity {
                     new LineChartView.Series(shorts, Ui.downColor(this), "空头持仓")));
             }
             secHist.update(state, has, binding.chartFutHist);
-        }, force);
-        if (!variety.isEmpty()) {
-            services().derivatives().futuresCompanyVarietyPositions(variety, date, state -> {
-                List<DerivativesModels.CompanyPositionRow> list = state.data == null ? List.of() : state.data;
-                List<DisplayRow> rows = new ArrayList<>();
-                for (DerivativesModels.CompanyPositionRow c : list) rows.add(FuturesActivity.companyRow(c));
-                adCompany.setRows(rows);
-                secCompany.update(state, !rows.isEmpty(), binding.listFutCompany);
-            }, force);
-        }
-        services().derivatives().futuresCalendar(code, state -> {
-            List<MetaModels.CalendarDay> days = state.data == null ? List.of() : state.data;
-            List<DisplayRow> rows = new ArrayList<>();
-            for (MetaModels.CalendarDay d : days) {
-                DisplayRow r = new DisplayRow(d.date + " 周" + CalendarDomain.weekday(d.date),
-                    d.isTrading ? "交易日" : "非交易日",
-                    d.session, d.isTrading ? DisplayRow.Tone.ACCENT : DisplayRow.Tone.FLAT);
-                if (!d.note.isEmpty()) r.footer = d.note;
-                rows.add(r);
-            }
-            adSession.setRows(rows);
-            secSession.update(state, !rows.isEmpty(), binding.listFutSession);
-        }, force);
-        // F10 受限接口仅在点击说明文本时不自动调用，避免无权限噪声；此处加载以呈现真实状态
-        services().derivatives().futuresF10("", CalendarDomain.isoDate(-30), CalendarDomain.isoDate(0), state -> {
-            List<DerivativesModels.F10Indicator> list = state.data;
-            boolean has = list != null && !list.isEmpty();
-            if (has) {
-                StringBuilder sb = new StringBuilder();
-                for (DerivativesModels.F10Indicator f : list) {
-                    if (sb.length() > 0) sb.append("\n");
-                    sb.append(f.indicatorId).append("：").append(f.observations.size()).append(" 个观测点");
-                }
-                binding.tvFutF10.setText(sb.toString());
-            }
-            secF10.update(state, has, binding.tvFutF10);
         }, force);
     }
 

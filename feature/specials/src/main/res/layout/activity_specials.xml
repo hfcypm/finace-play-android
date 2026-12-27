@@ -654,6 +654,37 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_hot_date"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/fp_bg_input"
+                android:hint="历史日期 yyyy-MM-dd（留空=当日榜，一年内）"
+                android:inputType="text"
+                android:minHeight="48dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/fp_text_primary"
+                android:textColorHint="@color/fp_text_tertiary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btn_hot_history_load"
+                style="@style/Fp.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="查询" />
+        </LinearLayout>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_hot_rank"
             android:layout_width="match_parent"

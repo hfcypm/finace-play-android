@@ -8,7 +8,11 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import android.widget.ArrayAdapter;
+
 import com.finaceplay.android.core.common.CalendarDomain;
+import com.finaceplay.android.core.data.DerivativesRepository;
+import com.finaceplay.android.core.ui.SectionView;
 import com.finaceplay.android.core.common.Format;
 import com.finaceplay.android.core.model.DerivativesMappers;
 import com.finaceplay.android.core.model.DerivativesModels;
@@ -31,7 +35,12 @@ import java.util.Set;
  */
 public final class FuturesActivity extends FinanceActivity {
     private ActivityFuturesBinding binding;
-    private RowAdapter adContracts, adPositions, adCompany, adBasis;
+    private RowAdapter adContracts, adPositions, adCompany, adBasis, adVarieties;
+    private SectionView secF10List;
+    private final List<DerivativesRepository.CompanyOption> companies = new ArrayList<>();
+    private final List<DerivativesModels.CompanyPositionRow> companyRows = new ArrayList<>();
+    private String companyDate = "";
+    private String selectedCompanyName = "";
     private DerivativesRepositoryMode mode = DerivativesRepositoryMode.MAIN;
     private final List<DerivativesModels.ContractInfo> contracts = new ArrayList<>();
     private final List<DerivativesMappers.VarietyPlate> plates = new ArrayList<>();
@@ -59,11 +68,18 @@ public final class FuturesActivity extends FinanceActivity {
         adBasis = new RowAdapter((row, pos) -> {
             if (row.tag instanceof DerivativesModels.BasisLatest b) navigator.openFutures(this, b.thscode, b.name);
         });
+        adVarieties = new RowAdapter((row, pos) -> {
+            if (row.tag instanceof DerivativesModels.VarietyInfo v && !v.thscode.isEmpty()) {
+                navigator.openFutures(this, v.thscode, v.name);
+            }
+        });
+        secF10List = SectionView.of(binding.cardFutF10List);
 
         setupList(binding.listFutures, adContracts);
         setupList(binding.listFuturesPositions, adPositions);
         setupList(binding.listCompanyPositions, adCompany);
         setupList(binding.listMainBasis, adBasis);
+        setupList(binding.listFuturesVarieties, adVarieties);
 
         binding.etFuturesFilter.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
@@ -78,15 +94,19 @@ public final class FuturesActivity extends FinanceActivity {
             boolean positionsPage = id == binding.chipFpagePositions.getId();
             boolean companyPage = id == binding.chipFpageCompany.getId();
             boolean basisPage = id == binding.chipFpageBasis.getId();
+            boolean varietiesPage = id == binding.chipFpageVarieties.getId();
             binding.listFutures.setVisibility(contractsPage ? View.VISIBLE : View.GONE);
             binding.containerFuturesPositions.setVisibility(positionsPage ? View.VISIBLE : View.GONE);
             binding.containerFuturesCompany.setVisibility(companyPage ? View.VISIBLE : View.GONE);
             binding.containerFuturesBasis.setVisibility(basisPage ? View.VISIBLE : View.GONE);
+            binding.containerFuturesVarieties.setVisibility(varietiesPage ? View.VISIBLE : View.GONE);
             binding.chipFuturesMode.setVisibility(contractsPage ? View.VISIBLE : View.GONE);
             if (positionsPage) loadPositions(false);
             else if (companyPage) {
+                loadCompanies();
                 // 公司持仓需输入品种后加载
-            } else if (basisPage) loadBasis(false);
+            } else if (varietiesPage) loadVarieties(false);
+            else if (basisPage) { loadBasis(false); loadF10List(false); }
             else loadContracts(false);
         });
         binding.chipFuturesMode.setOnCheckedStateChangeListener((group, ids) -> {
@@ -102,6 +122,14 @@ public final class FuturesActivity extends FinanceActivity {
 
         binding.btnFuturesDateLoad.setOnClickListener(v -> loadPositions(true));
         binding.btnCompanyLoad.setOnClickListener(v -> loadCompanyPositions());
+        binding.btnVarietiesLoad.setOnClickListener(v -> loadVarieties(true));
+        binding.spFutCompanyFilter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                selectedCompanyName = position <= 0 || position - 1 >= companies.size() ? "" : companies.get(position - 1).name;
+                applyCompanyFilter();
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
 
         binding.refreshLayout.setOnRefreshListener(() -> {
             loadContracts(true);
@@ -252,12 +280,11 @@ public final class FuturesActivity extends FinanceActivity {
         if (date.isEmpty()) date = CalendarDomain.recentWeekday();
         final String useDate = date;
         services().derivatives().futuresCompanyVarietyPositions(varieties.toUpperCase(), useDate, state -> {
-            List<DerivativesModels.CompanyPositionRow> list = state.data == null ? List.of() : state.data;
-            List<DisplayRow> rows = new ArrayList<>();
-            for (DerivativesModels.CompanyPositionRow c : list) rows.add(companyRow(c));
-            adCompany.setRows(rows);
-            binding.tvCompanyStatus.setText(state.error != null && rows.isEmpty() ? state.error
-                : useDate + " 公司品种持仓 · 共 " + rows.size() + " 行");
+            companyRows.clear();
+            if (state.data != null) companyRows.addAll(state.data);
+            companyDate = useDate;
+            applyCompanyFilter();
+            if (state.error != null && companyRows.isEmpty()) binding.tvCompanyStatus.setText(state.error);
         }, false);
     }
 
@@ -270,6 +297,76 @@ public final class FuturesActivity extends FinanceActivity {
             + " · 空 " + Format.fmtNum(c.shortPosition, 0) + "（" + Format.fmtNum(c.shortPositionChange, 0) + "）"
             + " · 成交 " + Format.fmtNum(c.volume, 0);
         return r;
+    }
+
+    /** 期货公司列表（company-list）填充筛选选择器，与 Web 列表页公司下拉一致。 */
+    private void loadCompanies() {
+        services().derivatives().futuresCompanies(state -> {
+            companies.clear();
+            if (state.data != null) companies.addAll(state.data);
+            List<String> labels = new ArrayList<>();
+            labels.add("全部公司");
+            for (DerivativesRepository.CompanyOption c : companies) labels.add(c.name);
+            binding.spFutCompanyFilter.setAdapter(new ArrayAdapter<>(this,
+                com.finaceplay.android.core.designsystem.R.layout.fp_spinner_item, labels));
+        }, false);
+    }
+
+    private void applyCompanyFilter() {
+        List<DisplayRow> rows = new ArrayList<>();
+        for (DerivativesModels.CompanyPositionRow c : companyRows) {
+            if (!selectedCompanyName.isEmpty() && !selectedCompanyName.equals(c.companyName)) continue;
+            rows.add(companyRow(c));
+        }
+        adCompany.setRows(rows);
+        if (!companyRows.isEmpty()) {
+            binding.tvCompanyStatus.setText(companyDate + " 公司品种持仓 · 共 " + rows.size() + " 行"
+                + (selectedCompanyName.isEmpty() ? "" : " · 公司：" + selectedCompanyName));
+        }
+    }
+
+    /** 品种资料 + 合并当日主力行情（varieties/list），与 Web 列表页品种区一致。 */
+    private void loadVarieties(boolean force) {
+        String date = binding.etVarietiesDate.getText() == null ? "" : binding.etVarietiesDate.getText().toString().trim();
+        services().derivatives().futuresVarietiesWithQuote(date, state -> {
+            List<DerivativesModels.VarietyInfo> list = state.data == null ? List.of() : state.data;
+            List<DisplayRow> rows = new ArrayList<>();
+            for (DerivativesModels.VarietyInfo v : list) rows.add(varietyRow(v));
+            adVarieties.setRows(rows);
+            binding.tvFuturesVarStatus.setText(state.status == com.finaceplay.android.core.common.LiveState.Status.LIVE
+                ? "期货品种 · 共 " + rows.size() + " 个" + (date.isEmpty() ? "（未合并行情）" : " · " + date + " 主力行情") + " · 更新 " + Ui.timeHms(state.updatedAt)
+                : (state.error != null ? state.error : "加载中…"));
+        }, force);
+    }
+
+    static DisplayRow varietyRow(DerivativesModels.VarietyInfo v) {
+        String title = v.name == null || v.name.isEmpty() ? v.code : v.name;
+        String sub = v.code
+            + (v.exchange == null || v.exchange.isEmpty() ? "" : " · " + v.exchange)
+            + (v.plate == null || v.plate.isEmpty() ? "" : " · " + v.plate);
+        DisplayRow r = new DisplayRow(title, sub,
+            v.last != 0 ? Format.fmtPrice(v.last) : Format.Dash, DisplayRow.toneOf(v.changePct));
+        r.tag = v;
+        r.code = v.thscode;
+        r.footer = "涨跌幅 " + Format.fmtPct(v.changePct);
+        return r;
+    }
+
+    /** 期货 F10 基本面（受限接口）：Web 列表页默认指标 ID 与近 180 天窗口，与详情页口径一致。 */
+    private void loadF10List(boolean force) {
+        services().derivatives().futuresF10("2825232,2825233", CalendarDomain.isoDate(-180), CalendarDomain.isoDate(0), state -> {
+            List<DerivativesModels.F10Indicator> list = state.data;
+            boolean has = list != null && !list.isEmpty();
+            if (has) {
+                StringBuilder sb = new StringBuilder();
+                for (DerivativesModels.F10Indicator f : list) {
+                    if (sb.length() > 0) sb.append("\n");
+                    sb.append(f.indicatorId).append("：").append(f.observations.size()).append(" 个观测点");
+                }
+                binding.tvFutF10List.setText(sb.toString());
+            }
+            secF10List.update(state, has, binding.tvFutF10List);
+        }, force);
     }
 
     private void loadBasis(boolean force) {
