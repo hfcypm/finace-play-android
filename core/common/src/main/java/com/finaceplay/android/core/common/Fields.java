@@ -182,11 +182,11 @@ public final class Fields {
             }
             if (s.matches("\\d{4}-\\d{2}-\\d{2}.*")) {
                 return LocalDateTime.parse(s.substring(0, 10) + "T00:00:00")
-                    .toOffsetDateTime(ZoneOffset.ofHours(8)).toInstant().toEpochMilli();
+                    .atOffset(ZoneOffset.ofHours(8)).toInstant().toEpochMilli();
             }
             if (s.matches("\\d{8}")) {
                 return LocalDateTime.parse(s.substring(0, 4) + "-" + s.substring(4, 6) + "-" + s.substring(6, 8) + "T00:00:00")
-                    .toOffsetDateTime(ZoneOffset.ofHours(8)).toInstant().toEpochMilli();
+                    .atOffset(ZoneOffset.ofHours(8)).toInstant().toEpochMilli();
             }
         } catch (Exception ignored) {
             return 0;

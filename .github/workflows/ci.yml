@@ -40,6 +40,9 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
+            grep -E "(\.java:[0-9]+: error:|symbol:|location:|error: resource|FAILED)" gradle-test.log | head -n 60 | while IFS= read -r line; do
+              echo "::error title=Gradle Detail::$line"
+            done
             grep -E "(\.java:[0-9]+: error:|FAILURE:|What went wrong|FAILED|Exception:|AssertionError)" gradle-test.log | tail -n 30 | while IFS= read -r line; do
               echo "::error title=Gradle Test Failure::$line"
             done
