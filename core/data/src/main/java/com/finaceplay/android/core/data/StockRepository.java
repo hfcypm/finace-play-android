@@ -9,6 +9,7 @@ import com.finaceplay.android.core.model.MetaModels;
 import com.finaceplay.android.core.model.NewsMappers;
 import com.finaceplay.android.core.model.NewsModels;
 import com.finaceplay.android.core.model.SpecialsMappers;
+import com.finaceplay.android.core.model.SpecialsModels;
 import com.finaceplay.android.core.model.StockMappers;
 import com.finaceplay.android.core.model.StockModels;
 import com.finaceplay.android.core.network.FinanceApiClient;

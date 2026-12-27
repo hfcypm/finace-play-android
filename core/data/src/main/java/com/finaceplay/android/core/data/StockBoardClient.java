@@ -251,9 +251,9 @@ public final class StockBoardClient {
 
     private List<JsonElement> fetchAll(boolean names) throws ApiError {
         String path = names ? "/api/meta/tickers/list" : "/api/a-share/prices/snapshot";
-        return allPages(offset -> {
+        return allPages((offset, limit) -> {
             java.util.Map<String, Object> params = new java.util.LinkedHashMap<>();
-            params.put("limit", 1000);
+            params.put("limit", limit);
             params.put("offset", offset);
             if (names) params.put("asset_type", "a-share");
             return client.getData(path, params);
