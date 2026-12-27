@@ -66,6 +66,12 @@ public final class FieldsAndPolicyTest {
         assertEquals(ApiError.Kind.CREDENTIALS, ApiError.classify(2003, "Missing X-api-key", 200, null).kind);
         assertEquals(ApiError.Kind.RESTRICTED, ApiError.classify(2004, "no permission", 200, null).kind);
         assertEquals(ApiError.Kind.CREDENTIALS, ApiError.classify(2001, "invalid key", 200, null).kind);
+        // 新版文档错误码（overview 错误码表）：2003 权限不足（非缺密钥消息时）、3002/3004/5001-5003
+        assertEquals(ApiError.Kind.RESTRICTED, ApiError.classify(2003, "Forbidden capability", 200, null).kind);
+        assertTrue(ApiError.classify(3002, "", 200, null).getMessage().contains("未就绪"));
+        assertTrue(ApiError.classify(3004, "", 200, null).getMessage().contains("不支持"));
+        assertEquals(ApiError.Kind.TIMEOUT, ApiError.classify(5002, "", 200, null).kind);
+        assertEquals(ApiError.Kind.NETWORK, ApiError.classify(5003, "", 200, null).kind);
     }
 
     @Test
