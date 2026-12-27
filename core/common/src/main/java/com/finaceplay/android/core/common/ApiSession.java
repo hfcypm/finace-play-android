@@ -7,7 +7,10 @@ package com.finaceplay.android.core.common;
  */
 public final class ApiSession {
     public static final String CLIENT_KEY_STORAGE = "finance_api_key";
-    public static final String DEFAULT_BASE_URL = "https://your-api-host.example.com";
+    /** 历史占位符主机（旧版本默认值）：命中时一律回退到官方默认地址（见 getBaseUrl/setBaseUrl 迁移）。 */
+    public static final String PLACEHOLDER_HOST = "your-api-host.example.com";
+    /** 官方公开 API 基地址（非敏感，文档明示 Base URL）；未配置本地/设置页地址时的内置默认。 */
+    public static final String DEFAULT_BASE_URL = "https://fuyao.aicubes.cn";
 
     private static volatile String apiKey = "";
     private static volatile String baseUrl = DEFAULT_BASE_URL;
@@ -28,12 +31,16 @@ public final class ApiSession {
     }
 
     public static String getBaseUrl() {
-        return baseUrl == null || baseUrl.isEmpty() ? DEFAULT_BASE_URL : baseUrl;
+        if (baseUrl == null || baseUrl.isEmpty() || baseUrl.contains(PLACEHOLDER_HOST)) {
+            return DEFAULT_BASE_URL;
+        }
+        return baseUrl;
     }
 
     public static void setBaseUrl(String url) {
         if (url != null && !url.trim().isEmpty()) {
-            baseUrl = url.trim().replaceAll("/+$", "");
+            String v = url.trim().replaceAll("/+$", "");
+            baseUrl = v.contains(PLACEHOLDER_HOST) ? DEFAULT_BASE_URL : v;
         }
     }
 

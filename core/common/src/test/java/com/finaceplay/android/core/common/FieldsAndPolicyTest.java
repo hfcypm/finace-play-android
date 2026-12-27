@@ -75,6 +75,17 @@ public final class FieldsAndPolicyTest {
     }
 
     @Test
+    public void baseUrlDefaultsAndPlaceholderMigration() {
+        // 未配置本地地址时内置官方公开基地址（旧占位符 your-api-host.example.com 视为未配置）
+        assertEquals("https://fuyao.aicubes.cn", ApiSession.DEFAULT_BASE_URL);
+        ApiSession.setBaseUrl("https://your-api-host.example.com");
+        assertEquals("https://fuyao.aicubes.cn", ApiSession.getBaseUrl());
+        ApiSession.setBaseUrl("https://fuyao.aicubes.cn/");
+        assertEquals("https://fuyao.aicubes.cn", ApiSession.getBaseUrl());
+        ApiSession.setBaseUrl(ApiSession.DEFAULT_BASE_URL);
+    }
+
+    @Test
     public void calendarBasics() {
         assertTrue(CalendarDomain.isoDate(0).matches("\\d{4}-\\d{2}-\\d{2}"));
         assertTrue(CalendarDomain.isoDate(-1).compareTo(CalendarDomain.isoDate(0)) < 0);

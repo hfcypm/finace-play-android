@@ -112,7 +112,10 @@ public final class FinancePrefs {
 
     public static String getBaseUrl(Context context) {
         String v = prefs(context).getString(KEY_BASE_URL, ApiSession.DEFAULT_BASE_URL);
-        return v == null || v.trim().isEmpty() ? ApiSession.DEFAULT_BASE_URL : v.trim();
+        if (v == null || v.trim().isEmpty() || v.contains(ApiSession.PLACEHOLDER_HOST)) {
+            return ApiSession.DEFAULT_BASE_URL;
+        }
+        return v.trim();
     }
 
     public static void setBaseUrl(Context context, String url) {

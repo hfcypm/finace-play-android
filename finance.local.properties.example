@@ -8,5 +8,6 @@
 # 上游 API 客户端密钥（请求头 x-api-key）
 finance.api.key=your-client-api-key-here
 
-# 可选：API 服务地址（不填则用 Settings 页保存的地址 / 默认占位地址）
-# finance.base.url=https://your-api-host.example.com
+# 可选：API 服务地址（非敏感公开配置；不填则用内置官方默认地址 https://fuyao.aicubes.cn，
+# 设置页保存的地址优先级更高）
+# finance.base.url=https://fuyao.aicubes.cn

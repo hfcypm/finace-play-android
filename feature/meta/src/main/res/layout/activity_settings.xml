@@ -168,7 +168,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="0dp"
             android:background="@drawable/fp_bg_input"
-            android:hint="上游服务地址，如 https://your-api-host.example.com"
+            android:hint="上游服务地址，如 https://fuyao.aicubes.cn"
             android:inputType="text"
             android:minHeight="48dp"
             android:paddingStart="12dp"

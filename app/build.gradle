@@ -11,6 +11,9 @@ if (localSecretsFile.exists()) {
 }
 def localApiKey = (localSecrets.getProperty("finance.api.key", "") ?: "").trim()
 def localBaseUrl = (localSecrets.getProperty("finance.base.url", "") ?: "").trim()
+// 服务器地址为非敏感公开配置：本地未填时内置官方 API 基地址，避免未配置本地密钥文件的构建
+// 落到占位符而报“未配置行情服务地址”；finance.local.properties / 设置页仍可覆盖。
+if (localBaseUrl.isEmpty()) localBaseUrl = "https://fuyao.aicubes.cn"
 def buildConfigString = { String v -> "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
 
 android {
