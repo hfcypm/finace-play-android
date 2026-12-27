@@ -58,3 +58,12 @@ CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint
 Server base URL and requests-per-minute are persisted in Settings (`/settings` equivalent);
 the API client key is kept in memory only for the current process. Default base URL is
 `https://your-api-host.example.com` — point it at your own `fiance-play` deployment.
+
+
+## Local secrets (never committed)
+
+Copy `finance.local.properties.example` to `finance.local.properties` (gitignored) and fill in
+`finance.api.key` (and optionally `finance.base.url`). At build time the values are injected into
+`BuildConfig`; at startup `FinacePlayApplication` seeds them into the in-memory session only —
+mirroring the Web session-key semantics. CI and other checkouts build without the file (empty
+values) and configure key/base URL from the Settings page.

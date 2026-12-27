@@ -23,6 +23,14 @@ public final class FinacePlayApplication extends Application {
         AppCompatDelegate.setDefaultNightMode(
             "light".equals(theme) ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES);
         FinancePrefs.applyToSession(this);
+        // 本地构建注入的密钥/地址（finance.local.properties → BuildConfig，文件本身不入 git）：
+        // 仅灌入内存会话，Settings 页可覆盖或清除。
+        if (BuildConfig.FINANCE_BASE_URL != null && !BuildConfig.FINANCE_BASE_URL.isEmpty()) {
+            ApiSession.setBaseUrl(BuildConfig.FINANCE_BASE_URL);
+        }
+        if (BuildConfig.FINANCE_API_KEY != null && !BuildConfig.FINANCE_API_KEY.isEmpty()) {
+            ApiSession.setApiKey(BuildConfig.FINANCE_API_KEY);
+        }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
     }

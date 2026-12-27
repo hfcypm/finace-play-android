@@ -40,9 +40,9 @@ public final class MarketMappersTest {
     @Test
     public void klineDropsInvalidRowsAndSorts() {
         var raw = JsonParser.parseString("{\"code\":0,\"data\":["
-            + "{\"date_ms\":2000,\"open_price\":11,\"high_price\":12,\"low_price\":10,\"close_price\":11.5},"
-            + "{\"date_ms\":1000,\"open_price\":10,\"high_price\":11,\"low_price\":9,\"close_price\":10.5},"
-            + "{\"date_ms\":3000,\"open_price\":12,\"high_price\":13,\"low_price\":11}]}");
+            + "{\"date_ms\":1700000002000,\"open_price\":11,\"high_price\":12,\"low_price\":10,\"close_price\":11.5},"
+            + "{\"date_ms\":1700000001000,\"open_price\":10,\"high_price\":11,\"low_price\":9,\"close_price\":10.5},"
+            + "{\"date_ms\":1700000003000,\"open_price\":12,\"high_price\":13,\"low_price\":11}]}");
         List<MarketModels.Candle> candles = MarketMappers.normalizeKline(raw);
         assertEquals(2, candles.size());
         assertEquals(1700000001000L, candles.get(0).time);
