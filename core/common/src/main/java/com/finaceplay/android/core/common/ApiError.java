@@ -37,7 +37,7 @@ public class ApiError extends Exception {
         if (code != null && code == 2004 || msg.matches("(?s).*AI\\s*客户端专用.*") || status == 403) {
             return err.apply(Kind.RESTRICTED, "当前 API Key 未开通该接口权限");
         }
-        if (code != null && code == 2001 || status == 401 || msg.matches("(?s).*api_key.*")) {
+        if (code != null && (code == 2001 || code == 2003) || status == 401 || msg.matches("(?s).*api_key.*")) {
             return err.apply(Kind.CREDENTIALS, "API Key 无效或缺失，请检查服务端或设置页密钥配置");
         }
         if (code != null && code == 4001 || status == 429 || msg.contains("rate_limited")) {

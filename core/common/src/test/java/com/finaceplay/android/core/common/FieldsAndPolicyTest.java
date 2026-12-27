@@ -61,6 +61,14 @@ public final class FieldsAndPolicyTest {
     }
 
     @Test
+    public void classifyMapsLiveCodes() {
+        // 线上实测：com.finaceplay 部署对缺失 X-api-key 返回 code 2003
+        assertEquals(ApiError.Kind.CREDENTIALS, ApiError.classify(2003, "Missing X-api-key", 200, null).kind);
+        assertEquals(ApiError.Kind.RESTRICTED, ApiError.classify(2004, "no permission", 200, null).kind);
+        assertEquals(ApiError.Kind.CREDENTIALS, ApiError.classify(2001, "invalid key", 200, null).kind);
+    }
+
+    @Test
     public void calendarBasics() {
         assertTrue(CalendarDomain.isoDate(0).matches("\\d{4}-\\d{2}-\\d{2}"));
         assertTrue(CalendarDomain.isoDate(-1).compareTo(CalendarDomain.isoDate(0)) < 0);
