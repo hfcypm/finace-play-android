@@ -96,8 +96,7 @@ public final class DisplayRow {
     }
 
     public static DisplayRow fromGenericRaw(com.google.gson.JsonElement raw) {
-        return generic(GenericMappers.rowsToGeneric(java.util.Collections.singletonList(raw)).isEmpty()
-            ? new MetaModels.GenericRow()
-            : GenericMappers.rowsToGeneric(java.util.Collections.singletonList(raw)).get(0));
+        java.util.List<MetaModels.GenericRow> rows = GenericMappers.rowsToGeneric(raw);
+        return generic(rows.isEmpty() ? new MetaModels.GenericRow() : rows.get(0));
     }
 }
