@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  启动图标前景：三根向上K线 + 基线。108dp 画布，字形落在安全区内（圆掩码直径 66dp）。
+  前两根白色，最后一根金色（品牌 gold #F5A623），呼应红涨绿跌终端定位。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 基线 -->
+    <path
+        android:fillColor="#66FFFFFF"
+        android:pathData="M32,82 h44 v3 h-44 Z" />
+
+    <!-- K线1（白） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,56 v26 h2 v-26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,62 h12 v14 h-12 Z" />
+
+    <!-- K线2（白） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M53,44 v26 h2 v-26 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,50 h12 v14 h-12 Z" />
+
+    <!-- K线3（金） -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M70,32 v26 h2 v-26 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M65,38 h12 v14 h-12 Z" />
+</vector>

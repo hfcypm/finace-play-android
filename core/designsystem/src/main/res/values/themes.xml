@@ -15,8 +15,9 @@
         <item name="titleTextAppearance">@style/Fp.ToolbarTitle</item>
         <item name="android:textColorPrimary">@color/fp_text_primary</item>
         <item name="android:textColorSecondary">@color/fp_text_secondary</item>
-        <item name="android:statusBarColor">@color/fp_bg</item>
-        <item name="android:navigationBarColor">@color/fp_bg</item>
+        <!-- edge-to-edge：系统栏透明，高度占位由 FinanceActivity 消费 WindowInsets 实现 -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Fp.Text.Title" parent="">

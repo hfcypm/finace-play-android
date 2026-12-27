@@ -7,7 +7,7 @@
     <application
         android:name=".FinacePlayApplication"
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher_shape"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@drawable/ic_launcher_shape"
         android:supportsRtl="true"
