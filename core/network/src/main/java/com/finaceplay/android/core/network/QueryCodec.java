@@ -1,7 +1,7 @@
 package com.finaceplay.android.core.network;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -47,7 +47,15 @@ final class QueryCodec {
     }
 
     private static String encode(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20");
+        // 注意：只能用 encode(String, String) 重载（Android API 1 即有）。
+        // Java 10+ 的 encode(String, Charset) 在 Android 运行时不存在，
+        // 调用即触发 NoSuchMethodError 崩溃（桌面 JDK 单测无法发现）。
+        try {
+            return URLEncoder.encode(s, "UTF-8").replace("+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8 在 Android 上必然可用；理论例外按未编码返回，绝不崩溃。
+            return s;
+        }
     }
 
     /** 供上层把任意参数 Map 规范成有序的 String 参数（测试与 API 浏览器复用）。 */
