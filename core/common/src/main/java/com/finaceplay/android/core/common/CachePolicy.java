@@ -10,12 +10,14 @@ public final class CachePolicy {
     private CachePolicy() {
     }
 
+    /**
+     * 缓存时长：登记端点查 {@link EndpointCatalog} 的类型化档位；
+     * 未登记/动态拼接路径回退旧版路径分类规则（{@link EndpointCatalog#classify}），行为与旧实现等价。
+     */
     public static long cacheMs(String path) {
-        if (path.matches("(?s).*/calendar/.*") || path.contains("/tickers/list")) return 12L * 3600_000L;
-        if (path.matches("(?s).*/financials/.*") || path.matches("(?s).*/portfolio/.*")
-            || path.matches("(?s).*/profile/.*") || path.matches("(?s).*/managers/.*")) return 3600_000L;
-        if (path.contains("historical") || path.endsWith("/daily") || path.endsWith("/performance/nav")) return 300_000L;
-        return 15_000L;
+        EndpointCatalog.CacheTier tier = EndpointCatalog.tierOf(path);
+        if (tier != null) return tier.ttlMs;
+        return EndpointCatalog.classify(path).ttlMs;
     }
 
     public static boolean allowAutoRefresh(ApiError error) {
