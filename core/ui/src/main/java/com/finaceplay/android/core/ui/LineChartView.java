@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.ui;
 
+import com.finaceplay.android.core.common.Format;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -67,6 +69,18 @@ public final class LineChartView extends View {
     public void setSeries(List<Series> series) {
         seriesList.clear();
         if (series != null) seriesList.addAll(series);
+        // TalkBack 摘要：逐序列给出点数与首尾值（custom view 默认对读屏不可见）。
+        StringBuilder desc = new StringBuilder("折线图");
+        for (Series s : seriesList) {
+            if (desc.length() > 3) desc.append("；");
+            desc.append(" ").append(s.label == null ? "" : s.label).append(" ");
+            desc.append(s.points == null ? 0 : s.points.size()).append("点");
+            if (s.points != null && !s.points.isEmpty()) {
+                desc.append("，首 ").append(Format.fmtNum(s.points.get(0).value));
+                desc.append(" 尾 ").append(Format.fmtNum(s.points.get(s.points.size() - 1).value));
+            }
+        }
+        setContentDescription(desc.toString());
         invalidate();
     }
 

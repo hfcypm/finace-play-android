@@ -3,6 +3,8 @@ package com.finaceplay.android.feature.meta;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.datastore.FinancePrefs;
@@ -59,16 +61,39 @@ public final class SettingsActivity extends FinanceActivity {
                 Ui.toast(this, "服务器地址不能为空");
                 return;
             }
-            FinancePrefs.setBaseUrl(this, url);
-            ApiSession.setBaseUrl(url);
+            String normalized = ApiSession.normalizeBaseUrl(url);
+            if (normalized == null) {
+                Ui.toast(this, "地址不合法：必须为 https:// 主机（本机调试地址除外）");
+                return;
+            }
             String rpmText = binding.etRpm.getText() == null ? "" : binding.etRpm.getText().toString().trim();
+            final int rpm;
             try {
-                int rpm = Integer.parseInt(rpmText);
-                FinancePrefs.setRequestsPerMinute(this, rpm);
-            } catch (NumberFormatException ignored) { }
-            services().invalidateAll();
-            binding.tvCurrentBase.setText("当前生效：" + ApiSession.getBaseUrl());
-            Ui.toast(this, "服务器设置已保存");
+                rpm = Integer.parseInt(rpmText);
+            } catch (NumberFormatException e) {
+                Ui.toast(this, "每分钟请求数必须是整数");
+                return;
+            }
+            if (rpm < 10 || rpm > 5000) {
+                Ui.toast(this, "每分钟请求数需在 10–5000 之间");
+                return;
+            }
+            if (!normalized.equals(ApiSession.DEFAULT_BASE_URL)) {
+                String host = normalized;
+                try {
+                    String h = new java.net.URI(normalized).getHost();
+                    if (h != null) host = h;
+                } catch (Exception ignored) { }
+                new AlertDialog.Builder(this)
+                    .setTitle("确认更改服务器地址")
+                    .setMessage("目标主机「" + host + "」将接收应用发出的全部行情请求，"
+                        + "其中包含内存中的 API Key。仅在你信任该地址时继续。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("仍然保存", (d, w) -> saveServerSettings(normalized, rpm))
+                    .show();
+                return;
+            }
+            saveServerSettings(normalized, rpm);
         });
 
         binding.btnSaveKey.setOnClickListener(v -> {
@@ -106,7 +131,9 @@ public final class SettingsActivity extends FinanceActivity {
             if (ids.isEmpty()) return;
             String value = ids.get(0) == binding.chipThemeLight.getId() ? "light" : "dark";
             FinancePrefs.setTheme(this, value);
-            Ui.toast(this, value.equals("light") ? "已切换浅色，重启应用后全局生效" : "已切换深色，重启应用后全局生效");
+            // P2：立即切换（AppCompatDelegate 触发栈内 Activity 重建），不再要求重启应用。
+            AppCompatDelegate.setDefaultNightMode("light".equals(value)
+                ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES);
         });
         binding.chipFontSize.setOnCheckedStateChangeListener((group, ids) -> {
             if (ids.isEmpty()) return;
@@ -116,7 +143,8 @@ public final class SettingsActivity extends FinanceActivity {
                 : id == binding.chipFontXl.getId() ? "xl" : "md";
             FinancePrefs.setFontSize(this, size);
             binding.tvPrefPreview.setText("预览：金融终端行情数据 · 当前字号倍率 " + FinancePrefs.fontFactor(size));
-            Ui.toast(this, "字号已保存，重启后生效");
+            Ui.toast(this, "字号已保存");
+            recreate();
         });
 
         binding.btnClearWatchlistSettings.setOnClickListener(v -> {
@@ -124,5 +152,18 @@ public final class SettingsActivity extends FinanceActivity {
             binding.tvWatchlistCount.setText("自选股共 0 只");
             Ui.toast(this, "已清空自选股");
         });
+    }
+
+    /** 服务器地址 + RPM 一次保存并热生效（此前 RPM 只落盘、预算不重建）。 */
+    private void saveServerSettings(String normalizedUrl, int rpm) {
+        if (!FinancePrefs.setBaseUrl(this, normalizedUrl)) {
+            Ui.toast(this, "服务器地址不合法，已拒绝保存");
+            return;
+        }
+        FinancePrefs.setRequestsPerMinute(this, rpm);
+        services().applyRequestsPerMinute(rpm);
+        services().invalidateAll();
+        binding.tvCurrentBase.setText("当前生效：" + ApiSession.getBaseUrl());
+        Ui.toast(this, "服务器设置已保存");
     }
 }

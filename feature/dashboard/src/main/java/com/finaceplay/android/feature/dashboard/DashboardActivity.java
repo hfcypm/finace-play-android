@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.dashboard;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -93,7 +95,7 @@ public final class DashboardActivity extends FinanceActivity {
             loadIndices(true);
             loadLimitUp(true);
             loadHot(true);
-        }, 15_000, "/api/a-share/prices/snapshot");
+        }, 15_000, Endpoints.API_A_SHARE_PRICES_SNAPSHOT);
     }
 
     private void setupList(androidx.recyclerview.widget.RecyclerView rv, RowAdapter adapter) {

@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.CalendarDomain;
 import com.finaceplay.android.core.common.Fields;
 import com.finaceplay.android.core.common.LiveState;
@@ -37,7 +39,7 @@ public final class DerivativesRepository extends BaseRepository {
     }
 
     public void futuresVarieties(LiveState.Callback<List<DerivativesModels.VarietyInfo>> cb, boolean force) {
-        query("/api/futures/varieties/list", params(), List.of(),
+        query(Endpoints.API_FUTURES_VARIETIES_LIST, params(), List.of(),
             DerivativesMappers::normalizeVarieties, cb, force);
     }
 
@@ -45,12 +47,12 @@ public final class DerivativesRepository extends BaseRepository {
     public void futuresVarietiesWithQuote(String tradeDate,
                                           LiveState.Callback<List<DerivativesModels.VarietyInfo>> cb, boolean force) {
         combined("futures-varieties-quote:" + tradeDate, List.of(), 15_000, () -> {
-            JsonElement rawV = client.getCheckedResult("/api/futures/varieties/list", params()).raw;
+            JsonElement rawV = client.getCheckedResult(Endpoints.API_FUTURES_VARIETIES_LIST, params()).raw;
             List<DerivativesModels.VarietyInfo> varieties = DerivativesMappers.normalizeVarieties(rawV);
             if (tradeDate == null || tradeDate.isEmpty()) return varieties;
             Map<String, JsonElement> pmap = new HashMap<>();
             try {
-                JsonElement rawP = client.getCheckedResult("/api/futures/positions/variety-daily",
+                JsonElement rawP = client.getCheckedResult(Endpoints.API_FUTURES_POSITIONS_VARIETY_DAILY,
                     params("date", tradeDate)).raw;
                 JsonElement item = Fields.get(Fields.data(rawP), "item");
                 for (JsonElement p : Fields.rows(item)) {
@@ -83,11 +85,11 @@ public final class DerivativesRepository extends BaseRepository {
     public void futuresContracts(FuturesMode mode, String variety,
                                  LiveState.Callback<List<DerivativesModels.ContractInfo>> cb, boolean force) {
         String path = switch (mode) {
-            case MAIN -> "/api/futures/contracts/main-list";
-            case SECONDARY -> "/api/futures/contracts/secondary-main-list";
-            case CONTINUOUS -> "/api/futures/contracts/main-continuous-list";
-            case COMMODITY -> "/api/futures/contracts/commodity-index-list";
-            default -> "/api/futures/contracts/list";
+            case MAIN -> Endpoints.API_FUTURES_CONTRACTS_MAIN_LIST;
+            case SECONDARY -> Endpoints.API_FUTURES_CONTRACTS_SECONDARY_MAIN_LIST;
+            case CONTINUOUS -> Endpoints.API_FUTURES_CONTRACTS_MAIN_CONTINUOUS_LIST;
+            case COMMODITY -> Endpoints.API_FUTURES_CONTRACTS_COMMODITY_INDEX_LIST;
+            default -> Endpoints.API_FUTURES_CONTRACTS_LIST;
         };
         Map<String, Object> p = mode == FuturesMode.LIST ? params("limit", 500, "offset", 0) : params();
         query(path, p, List.of(), raw -> {
@@ -112,35 +114,35 @@ public final class DerivativesRepository extends BaseRepository {
     }
 
     public void futuresDetail(String code, LiveState.Callback<DerivativesModels.ContractInfo> cb, boolean force) {
-        query("/api/futures/contracts/detail", params("thscode", code), null,
+        query(Endpoints.API_FUTURES_CONTRACTS_DETAIL, params("thscode", code), null,
             DerivativesRepository::singleContract, cb, force);
     }
 
     public void futuresKline(String code, LiveState.Callback<List<MarketModels.Candle>> cb, boolean force) {
-        query("/api/futures/prices/daily", params("thscode", code, "time_period", "day_1"), List.of(),
+        query(Endpoints.API_FUTURES_PRICES_DAILY, params("thscode", code, "time_period", "day_1"), List.of(),
             MarketMappers::normalizeKline, cb, force, 365);
     }
 
     public void futuresIntraday(String code, LiveState.Callback<List<MarketModels.TickPoint>> cb, boolean force) {
-        query("/api/futures/prices/intraday", params("thscode", code, "session", "intraday"), List.of(),
+        query(Endpoints.API_FUTURES_PRICES_INTRADAY, params("thscode", code, "session", "intraday"), List.of(),
             MarketMappers::normalizeIntraday, cb, force);
     }
 
     public void futuresPositions(String date, LiveState.Callback<List<DerivativesModels.PositionRow>> cb, boolean force) {
-        query("/api/futures/positions/variety-daily",
+        query(Endpoints.API_FUTURES_POSITIONS_VARIETY_DAILY,
             params("date", date == null || date.isEmpty() ? CalendarDomain.recentWeekday() : date), List.of(),
             DerivativesMappers::normalizePositions, cb, force);
     }
 
     public void futuresContractPositions(String code, String variety, String date,
                                          LiveState.Callback<List<DerivativesModels.PositionRow>> cb, boolean force) {
-        query("/api/futures/positions/contract-daily",
+        query(Endpoints.API_FUTURES_POSITIONS_CONTRACT_DAILY,
             params("thscode", code, "variety", variety, "date", date), List.of(),
             DerivativesMappers::normalizePositions, cb, force);
     }
 
     public void futuresCompanies(LiveState.Callback<List<CompanyOption>> cb, boolean force) {
-        query("/api/futures/positions/company-list", params(), List.of(), raw -> {
+        query(Endpoints.API_FUTURES_POSITIONS_COMPANY_LIST, params(), List.of(), raw -> {
             List<CompanyOption> out = new ArrayList<>();
             JsonElement item = Fields.get(Fields.data(raw), "item");
             for (JsonElement x : Fields.rows(item)) {
@@ -153,7 +155,7 @@ public final class DerivativesRepository extends BaseRepository {
 
     public void futuresCompanyVarietyPositions(String varieties, String date,
                                                LiveState.Callback<List<DerivativesModels.CompanyPositionRow>> cb, boolean force) {
-        query("/api/futures/positions/company-variety-daily",
+        query(Endpoints.API_FUTURES_POSITIONS_COMPANY_VARIETY_DAILY,
             params("varieties", varieties, "date", date), List.of(),
             DerivativesMappers::normalizeCompanyPositions, cb, force);
     }
@@ -161,18 +163,18 @@ public final class DerivativesRepository extends BaseRepository {
     public void futuresContractHistorical(String thscode, String variety, String company, String startDate,
                                           LiveState.Callback<DerivativesModels.ContractHistoryData> cb, boolean force) {
         DerivativesModels.ContractHistoryData empty = new DerivativesModels.ContractHistoryData();
-        query("/api/futures/positions/contract-historical",
+        query(Endpoints.API_FUTURES_POSITIONS_CONTRACT_HISTORICAL,
             params("thscode", thscode, "variety", variety, "company", company, "start_date", startDate), empty,
             DerivativesMappers::normalizeContractHistory, cb, force);
     }
 
     public void futuresBasis(String code, LiveState.Callback<List<DerivativesModels.BasisPoint>> cb, boolean force) {
-        query("/api/futures/basis/historical", params("thscode", code), List.of(),
+        query(Endpoints.API_FUTURES_BASIS_HISTORICAL, params("thscode", code), List.of(),
             DerivativesMappers::normalizeBasis, cb, force);
     }
 
     public void futuresMainBasis(LiveState.Callback<List<DerivativesModels.BasisLatest>> cb, boolean force) {
-        query("/api/futures/basis/main-continuous-latest", params(), List.of(), raw -> {
+        query(Endpoints.API_FUTURES_BASIS_MAIN_CONTINUOUS_LATEST, params(), List.of(), raw -> {
             List<DerivativesModels.BasisLatest> list = DerivativesMappers.normalizeBasisLatest(raw);
             Set<String> seen = new HashSet<>();
             List<DerivativesModels.BasisLatest> out = new ArrayList<>();
@@ -185,7 +187,7 @@ public final class DerivativesRepository extends BaseRepository {
 
     public void futuresWarehouse(String code, String startDate, String endDate,
                                  LiveState.Callback<List<DerivativesModels.WRRow>> cb, boolean force) {
-        query("/api/futures/warehouse-receipts/historical",
+        query(Endpoints.API_FUTURES_WAREHOUSE_RECEIPTS_HISTORICAL,
             params("thscode", code,
                 "start_date", startDate == null || startDate.isEmpty() ? CalendarDomain.isoDate(-45) : startDate,
                 "end_date", endDate == null || endDate.isEmpty() ? CalendarDomain.isoDate(0) : endDate),
@@ -193,58 +195,58 @@ public final class DerivativesRepository extends BaseRepository {
     }
 
     public void futuresCalendar(String code, LiveState.Callback<List<MetaModels.CalendarDay>> cb, boolean force) {
-        query("/api/futures/calendar/trading-schedule",
+        query(Endpoints.API_FUTURES_CALENDAR_TRADING_SCHEDULE,
             params("thscode", code, "start_date", CalendarDomain.isoDate(0), "end_date", CalendarDomain.isoDate(30)),
             List.of(), MetaMappers::normalizeCalendar, cb, force);
     }
 
     public void futuresSessionTimeline(String code,
                                        LiveState.Callback<DerivativesModels.SessionTimeline> cb, boolean force) {
-        query("/api/futures/calendar/session-timeline", params("thscode", code),
+        query(Endpoints.API_FUTURES_CALENDAR_SESSION_TIMELINE, params("thscode", code),
             new DerivativesModels.SessionTimeline(), DerivativesMappers::normalizeSessionTimeline, cb, force);
     }
 
     public void futuresF10(String indicatorIds, String startDate, String endDate,
                            LiveState.Callback<List<DerivativesModels.F10Indicator>> cb, boolean force) {
-        query("/api/futures/fundamentals/indicators-historical",
+        query(Endpoints.API_FUTURES_FUNDAMENTALS_INDICATORS_HISTORICAL,
             params("indicator_ids", indicatorIds, "start_date", startDate, "end_date", endDate), List.of(),
             DerivativesMappers::normalizeF10Indicators, cb, force);
     }
 
     public void futuresVarietyPlates(
         LiveState.Callback<List<DerivativesMappers.VarietyPlate>> cb, boolean force) {
-        query("/api/futures/variety-plates/list", params(), List.of(),
+        query(Endpoints.API_FUTURES_VARIETY_PLATES_LIST, params(), List.of(),
             DerivativesMappers::normalizeVarietyPlates, cb, force);
     }
 
     public void optionsVarieties(LiveState.Callback<List<DerivativesModels.VarietyInfo>> cb, boolean force) {
-        query("/api/options/varieties/list", params(), List.of(),
+        query(Endpoints.API_OPTIONS_VARIETIES_LIST, params(), List.of(),
             DerivativesMappers::normalizeVarieties, cb, force);
     }
 
     public void optionsContracts(LiveState.Callback<List<DerivativesModels.ContractInfo>> cb, boolean force) {
-        query("/api/options/contracts/list", params("limit", 1000, "offset", 0), List.of(),
+        query(Endpoints.API_OPTIONS_CONTRACTS_LIST, params("limit", 1000, "offset", 0), List.of(),
             DerivativesMappers::normalizeContracts, cb, force);
     }
 
     public void optionDetail(String code, LiveState.Callback<DerivativesModels.ContractInfo> cb, boolean force) {
-        query("/api/options/contracts/detail", params("thscode", code), null,
+        query(Endpoints.API_OPTIONS_CONTRACTS_DETAIL, params("thscode", code), null,
             DerivativesRepository::singleContract, cb, force);
     }
 
     public void optionKline(String code, LiveState.Callback<List<MarketModels.Candle>> cb, boolean force) {
-        query("/api/options/prices/daily", params("thscode", code, "time_period", "day_1"), List.of(),
+        query(Endpoints.API_OPTIONS_PRICES_DAILY, params("thscode", code, "time_period", "day_1"), List.of(),
             MarketMappers::normalizeKline, cb, force, 365);
     }
 
     public void optionIntraday(String code, LiveState.Callback<List<MarketModels.TickPoint>> cb, boolean force) {
-        query("/api/options/prices/intraday", params("thscode", code, "session", "intraday"), List.of(),
+        query(Endpoints.API_OPTIONS_PRICES_INTRADAY, params("thscode", code, "session", "intraday"), List.of(),
             MarketMappers::normalizeIntraday, cb, force);
     }
 
     public void optionSessionTimeline(String code,
                                       LiveState.Callback<DerivativesModels.SessionTimeline> cb, boolean force) {
-        query("/api/options/calendar/session-timeline", params("thscode", code),
+        query(Endpoints.API_OPTIONS_CALENDAR_SESSION_TIMELINE, params("thscode", code),
             new DerivativesModels.SessionTimeline(), DerivativesMappers::normalizeSessionTimeline, cb, force);
     }
 }

@@ -5,8 +5,11 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Parcelable;
+import android.util.SparseArray;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +20,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.finaceplay.android.core.common.RouteKeys;
 import com.finaceplay.android.core.data.AppServices;
@@ -47,7 +51,8 @@ public abstract class FinanceActivity extends AppCompatActivity {
         Context context = newBase;
         if (factor != 1.0f) {
             Configuration config = new Configuration(newBase.getResources().getConfiguration());
-            config.fontScale = factor;
+            // P2：在系统无障碍字体倍率基础上相对缩放，不再绝对覆盖用户系统设置。
+            config.fontScale = newBase.getResources().getConfiguration().fontScale * factor;
             context = newBase.createConfigurationContext(config);
         }
         super.attachBaseContext(context);
@@ -149,11 +154,82 @@ public abstract class FinanceActivity extends AppCompatActivity {
     protected String extraCode() {
         String code = getIntent().getStringExtra(RouteKeys.EXTRA_CODE);
         if (code == null || code.isEmpty()) code = getIntent().getStringExtra(RouteKeys.EXTRA_THCODE);
+        // 深链兜底：finaceplay://stock?code=000001.SZ 之类链接的参数在 data 中。
+        if (code == null || code.isEmpty()) code = deepLinkParam("code");
+        if (code == null || code.isEmpty()) code = deepLinkParam("thscode");
         return code == null ? "" : code.trim();
     }
 
     protected String extraTitle() {
         String t = getIntent().getStringExtra(RouteKeys.EXTRA_TITLE);
+        if (t == null || t.isEmpty()) t = deepLinkParam("title");
         return t == null ? "" : t;
+    }
+
+    private String deepLinkParam(String name) {
+        try {
+            if (getIntent().getData() != null) return getIntent().getData().getQueryParameter(name);
+        } catch (Exception ignored) {
+            // 非深链启动时无 data，忽略。
+        }
+        return null;
+    }
+
+    // ---- P2：RecyclerView 滚动状态随 Activity 保存/恢复（此前无任何 saved-state，旋转即丢） ----
+
+    private static final String KEY_RECYCLER_STATES = "finaceplay.recycler_states";
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        // SparseArray 不实现 Parcelable（且 Bundle 的 sparse-array API 已在新 SDK 移除），
+        // 用 keys/values 两个平行列表承载 id -> 状态映射。
+        java.util.ArrayList<Integer> keys = new java.util.ArrayList<>();
+        java.util.ArrayList<Parcelable> values = new java.util.ArrayList<>();
+        collectRecyclerStates(getWindow().getDecorView(), keys, values);
+        outState.putIntegerArrayList(KEY_RECYCLER_STATES + "_keys", keys);
+        outState.putParcelableArrayList(KEY_RECYCLER_STATES + "_vals", values);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        java.util.ArrayList<Integer> keys = savedInstanceState.getIntegerArrayList(KEY_RECYCLER_STATES + "_keys");
+        java.util.ArrayList<Parcelable> values = savedInstanceState.getParcelableArrayList(KEY_RECYCLER_STATES + "_vals");
+        if (keys == null || values == null || keys.size() != values.size() || keys.isEmpty()) return;
+        SparseArray<Parcelable> states = new SparseArray<>();
+        for (int i = 0; i < keys.size(); i++) states.put(keys.get(i), values.get(i));
+        restoreRecyclerStates(getWindow().getDecorView(), states);
+    }
+
+    private static void collectRecyclerStates(View view, java.util.ArrayList<Integer> keys,
+                                              java.util.ArrayList<Parcelable> values) {
+        if (view instanceof RecyclerView && view.getId() != View.NO_ID) {
+            RecyclerView.LayoutManager lm = ((RecyclerView) view).getLayoutManager();
+            if (lm != null) {
+                Parcelable state = lm.onSaveInstanceState();
+                if (state != null) {
+                    keys.add(view.getId());
+                    values.add(state);
+                }
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) collectRecyclerStates(group.getChildAt(i), keys, values);
+        }
+    }
+
+    private static void restoreRecyclerStates(View view, SparseArray<Parcelable> states) {
+        if (view instanceof RecyclerView && view.getId() != View.NO_ID) {
+            Parcelable state = states.get(view.getId());
+            RecyclerView.LayoutManager lm = ((RecyclerView) view).getLayoutManager();
+            if (state != null && lm != null) lm.onRestoreInstanceState(state);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) restoreRecyclerStates(group.getChildAt(i), states);
+        }
     }
 }

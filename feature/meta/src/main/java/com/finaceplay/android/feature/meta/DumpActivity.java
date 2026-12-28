@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 
+import com.finaceplay.android.core.common.EventLogger;
 import com.finaceplay.android.core.data.MetaRepository;
 import com.finaceplay.android.core.ui.FinanceActivity;
 import com.finaceplay.android.core.ui.SectionView;
@@ -37,10 +38,28 @@ public final class DumpActivity extends FinanceActivity {
             binding.tvDailyk10dPath.getText().toString().trim(),
             binding.tvDailyk10dId.getText().toString().trim(),
             binding.tvDumpDailyk10dResult, secDailyK10d));
+        binding.btnDiagRefresh.setOnClickListener(v -> renderDiagnostics());
+        renderDiagnostics();
+
         binding.btnDumpFactors.setOnClickListener(v -> requestDump(
             binding.tvFactorsPath.getText().toString().trim(),
             binding.tvFactorsId.getText().toString().trim(),
             binding.tvDumpFactorsResult, secFactors));
+    }
+
+    /** 展示最近诊断事件（最新在前），便于完整复制反馈。 */
+    private void renderDiagnostics() {
+        java.util.List<EventLogger.Event> events = services().eventLogger().recent(80);
+        StringBuilder sb = new StringBuilder();
+        sb.append("当前生效地址：").append(com.finaceplay.android.core.common.ApiSession.getBaseUrl()).append('\n');
+        sb.append("事件条数：").append(events.size()).append("\n\n");
+        if (events.isEmpty()) {
+            sb.append("（暂无事件，先刷新行情或切换页面再回来查看）");
+        }
+        for (int i = events.size() - 1; i >= 0; i--) {
+            sb.append(events.get(i)).append('\n');
+        }
+        binding.tvDiagLog.setText(sb.toString().trim());
     }
 
     private void requestDump(String path, String dumpId, android.widget.TextView resultView, SectionView section) {

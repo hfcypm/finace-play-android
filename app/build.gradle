@@ -40,6 +40,16 @@ android {
             keyPassword = "android"
             storeType = "PKCS12"
         }
+        // 正式 release 签名：CI Secrets 注入环境变量后自动切换；未注入时回退到仓内固定
+        // 调试密钥（仅内部测试分发），真实发布密钥不得写入仓库文件。
+        releaseKey {
+            def envStore = System.getenv("FINANCE_RELEASE_KEYSTORE")
+            storeFile = envStore ? file(envStore) : rootProject.file("keystore/debug.keystore")
+            storePassword = System.getenv("FINANCE_RELEASE_STORE_PASSWORD") ?: "android"
+            keyAlias = System.getenv("FINANCE_RELEASE_KEY_ALIAS") ?: "androiddebugkey"
+            keyPassword = System.getenv("FINANCE_RELEASE_KEY_PASSWORD") ?: "android"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
@@ -48,9 +58,11 @@ android {
             minifyEnabled false
         }
         release {
-            signingConfig = signingConfigs.stable
-            minifyEnabled false
-            shrinkResources false
+            // release 包不含内嵌密钥源码（EmbeddedKey 仅 debug 源码集 + release 空桩），开启
+            // R8 混淆与资源收缩。签名见 signingConfigs.releaseKey（环境变量优先）。
+            signingConfig = signingConfigs.releaseKey
+            minifyEnabled true
+            shrinkResources true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

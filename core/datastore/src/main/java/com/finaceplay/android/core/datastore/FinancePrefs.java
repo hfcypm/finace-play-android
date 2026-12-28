@@ -118,10 +118,13 @@ public final class FinancePrefs {
         return v.trim();
     }
 
-    public static void setBaseUrl(Context context, String url) {
-        if (url == null || url.trim().isEmpty()) return;
-        prefs(context).edit().putString(KEY_BASE_URL, url.trim().replaceAll("/+$", "")).apply();
-        ApiSession.setBaseUrl(url);
+    /** 保存基址并返回是否合法（P0：非法地址拒绝落盘/生效，设置页据此提示用户）。 */
+    public static boolean setBaseUrl(Context context, String url) {
+        String normalized = ApiSession.normalizeBaseUrl(url);
+        if (normalized == null) return false;
+        prefs(context).edit().putString(KEY_BASE_URL, normalized).apply();
+        ApiSession.setBaseUrl(normalized);
+        return true;
     }
 
     public static int getRequestsPerMinute(Context context) {

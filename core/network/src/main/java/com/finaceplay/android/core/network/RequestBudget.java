@@ -16,10 +16,19 @@ public final class RequestBudget {
     }
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
-    private final int limit;
+    private int limit;
 
     public RequestBudget(int limit) {
         this.limit = limit > 0 ? limit : 300;
+    }
+
+    /** 设置页修改 RPM 后热生效（进程内立即重设窗口上限，窗口计数保留）。 */
+    public synchronized void setLimit(int newLimit) {
+        if (newLimit > 0) limit = newLimit;
+    }
+
+    public synchronized int limit() {
+        return limit;
     }
 
     public static RequestBudget fromEnvironment() {

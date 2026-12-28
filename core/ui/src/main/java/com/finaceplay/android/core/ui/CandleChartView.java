@@ -79,6 +79,19 @@ public final class CandleChartView extends View {
         candles.clear();
         if (newCandles != null) candles.addAll(newCandles);
         selectedIndex = candles.isEmpty() ? -1 : candles.size() - 1;
+        if (candles.isEmpty()) {
+            setContentDescription("K线图，暂无数据");
+        } else {
+            double hi = Double.NEGATIVE_INFINITY;
+            double lo = Double.POSITIVE_INFINITY;
+            for (MarketModels.Candle c : candles) {
+                hi = Math.max(hi, c.high);
+                lo = Math.min(lo, c.low);
+            }
+            MarketModels.Candle last = candles.get(candles.size() - 1);
+            setContentDescription("K线图，共" + candles.size() + "条，最新收盘" + Format.fmtPrice(last.close)
+                + "，区间高" + Format.fmtPrice(hi) + "低" + Format.fmtPrice(lo));
+        }
         invalidate();
     }
 

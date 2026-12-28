@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.CalendarDomain;
 import com.finaceplay.android.core.common.LiveState;
 import com.finaceplay.android.core.model.NewsMappers;
@@ -18,7 +20,7 @@ public final class NewsRepository extends BaseRepository {
     }
 
     public void flash(int tagId, LiveState.Callback<List<NewsModels.NewsItem>> cb, boolean force) {
-        query("/api/news/flash/list", params("tag_id", tagId, "seq", "0"), List.of(),
+        query(Endpoints.API_NEWS_FLASH_LIST, params("tag_id", tagId, "seq", "0"), List.of(),
             NewsMappers::normalizeNewsFlash, cb, force);
     }
 
@@ -26,7 +28,7 @@ public final class NewsRepository extends BaseRepository {
     public void flashRefresh(int tagId, String seq, long createTimeMs,
                              LiveState.Callback<List<NewsModels.NewsItem>> cb) {
         once(() -> {
-            FinanceApiClient.ProxyResult res = client.getCheckedResult("/api/news/flash/refresh",
+            FinanceApiClient.ProxyResult res = client.getCheckedResult(Endpoints.API_NEWS_FLASH_REFRESH,
                 params("tag_id", tagId, "seq", seq, "create_time_ms", createTimeMs));
             return NewsMappers.normalizeNewsFlash(res.raw);
         }, cb);
@@ -35,32 +37,32 @@ public final class NewsRepository extends BaseRepository {
     public void flashMore(int tagId, String cursorSeq,
                           LiveState.Callback<List<NewsModels.NewsItem>> cb) {
         once(() -> {
-            FinanceApiClient.ProxyResult res = client.getCheckedResult("/api/news/flash/list",
+            FinanceApiClient.ProxyResult res = client.getCheckedResult(Endpoints.API_NEWS_FLASH_LIST,
                 params("tag_id", tagId, "seq", cursorSeq));
             return NewsMappers.normalizeNewsFlash(res.raw);
         }, cb);
     }
 
     public void notices(String code, LiveState.Callback<List<NewsModels.NoticeRow>> cb, boolean force) {
-        query("/api/news/notice/list", params("thscode", code, "ctime", "0", "limit", 30), List.of(),
+        query(Endpoints.API_NEWS_NOTICE_LIST, params("thscode", code, "ctime", "0", "limit", 30), List.of(),
             NewsMappers::normalizeNotices, cb, force);
     }
 
     public void topics(LiveState.Callback<List<NewsModels.TopicRow>> cb, boolean force) {
-        query("/api/news/topic/hot-list", params("limit", 10), List.of(),
+        query(Endpoints.API_NEWS_TOPIC_HOT_LIST, params("limit", 10), List.of(),
             NewsMappers::normalizeTopics, cb, force);
     }
 
     public void anomalyAnalysis(String beginDate, String endDate,
                                 LiveState.Callback<List<NewsModels.AnomalyItem>> cb, boolean force) {
-        query("/api/news/anomaly/analysis",
+        query(Endpoints.API_NEWS_ANOMALY_ANALYSIS,
             params("begin_date", beginDate == null || beginDate.isEmpty() ? CalendarDomain.isoDate(-3) : beginDate,
                 "end_date", endDate == null || endDate.isEmpty() ? CalendarDomain.isoDate(0) : endDate),
             List.of(), NewsMappers::normalizeNewsAnomaly, cb, force);
     }
 
     public void events(LiveState.Callback<List<NewsModels.EventRow>> cb, boolean force) {
-        query("/api/news/events/search", params("size", 20), List.of(),
+        query(Endpoints.API_NEWS_EVENTS_SEARCH, params("size", 20), List.of(),
             NewsMappers::normalizeEvents, cb, force);
     }
 
@@ -70,7 +72,7 @@ public final class NewsRepository extends BaseRepository {
             cb.onResult(LiveState.idle(empty));
             return;
         }
-        query("/api/news/article/detail",
+        query(Endpoints.API_NEWS_ARTICLE_DETAIL,
             params("client_type", "WEB", "encoded_seq", encodedSeq), empty,
             NewsMappers::normalizeArticle, cb, force);
     }

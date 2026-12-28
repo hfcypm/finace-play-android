@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.Fields;
 import com.finaceplay.android.core.common.LiveState;
 import com.finaceplay.android.core.model.DomainQuotes;
@@ -22,19 +24,19 @@ public final class IndicesRepository extends BaseRepository {
     }
 
     public void catalog(String tag, LiveState.Callback<List<MetaModels.IndexInfo>> cb, boolean force) {
-        query("/api/a-share-index/catalog/ths-index-list", params("tag", tag), List.of(),
+        query(Endpoints.API_A_SHARE_INDEX_CATALOG_THS_INDEX_LIST, params("tag", tag), List.of(),
             IndicesMappers::normalizeIndexCatalog, cb, force);
     }
 
     /** 板块目录合并指数快照涨跌幅（ths-index-list 只返回代码与名称，需另查 snapshot） */
     public void catalogWithQuotes(String tag, LiveState.Callback<List<MetaModels.IndexInfo>> cb, boolean force) {
         combined("idx-catalog-quotes:" + tag, List.of(), 15_000, () -> {
-            JsonElement rawCat = client.getCheckedResult("/api/a-share-index/catalog/ths-index-list",
+            JsonElement rawCat = client.getCheckedResult(Endpoints.API_A_SHARE_INDEX_CATALOG_THS_INDEX_LIST,
                 params("tag", tag)).raw;
             List<MetaModels.IndexInfo> cat = IndicesMappers.normalizeIndexCatalog(rawCat);
             if (cat.isEmpty()) return cat;
             String codes = cat.stream().map(c -> c.thscode).collect(Collectors.joining(","));
-            JsonElement rawSnap = client.getCheckedResult("/api/a-share-index/prices/snapshot",
+            JsonElement rawSnap = client.getCheckedResult(Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT,
                 params("thscodes", codes)).raw;
             return IndicesMappers.mergeIndexQuotes(cat, DomainQuotes.normalizeSnapshot(rawSnap));
         }, force, cb);
@@ -43,7 +45,7 @@ public final class IndicesRepository extends BaseRepository {
     public void quote(String code, LiveState.Callback<MarketModels.Quote> cb, boolean force) {
         MarketModels.Quote empty = new MarketModels.Quote();
         empty.thscode = code;
-        query("/api/a-share-index/prices/snapshot", params("thscodes", code), empty, raw -> {
+        query(Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT, params("thscodes", code), empty, raw -> {
             List<MarketModels.Quote> list = DomainQuotes.normalizeSnapshot(raw);
             if (list.isEmpty()) return empty;
             MarketModels.Quote q = list.get(0).copy();
@@ -53,13 +55,13 @@ public final class IndicesRepository extends BaseRepository {
     }
 
     public void kline(String code, LiveState.Callback<List<MarketModels.Candle>> cb, boolean force) {
-        query("/api/a-share-index/prices/historical",
+        query(Endpoints.API_A_SHARE_INDEX_PRICES_HISTORICAL,
             params("thscode", code, "interval", "1d", "adjust", "none"), List.of(),
             MarketMappers::normalizeKline, cb, force, 365);
     }
 
     public void constituentsRaw(String code, LiveState.Callback<List<MetaModels.Ticker>> cb, boolean force) {
-        query("/api/a-share-index/constituents/ths-stock-list", params("thscode", code), List.of(), raw -> {
+        query(Endpoints.API_A_SHARE_INDEX_CONSTITUENTS_THS_STOCK_LIST, params("thscode", code), List.of(), raw -> {
             List<MetaModels.Ticker> out = new ArrayList<>();
             JsonElement item = Fields.get(Fields.data(raw), "item");
             for (JsonElement o : Fields.rows(item)) {
@@ -74,7 +76,7 @@ public final class IndicesRepository extends BaseRepository {
     }
 
     public void flow(String code, LiveState.Callback<List<MarketModels.FlowPoint>> cb, boolean force) {
-        query("/api/a-share-index/capital-flow/intraday",
+        query(Endpoints.API_A_SHARE_INDEX_CAPITAL_FLOW_INTRADAY,
             params("thscode", code, "interval", "1m"), List.of(),
             MarketMappers::normalizeFlow, cb, force, 1);
     }
@@ -86,7 +88,7 @@ public final class IndicesRepository extends BaseRepository {
             List<MarketModels.Quote> out = new ArrayList<>();
             for (int i = 0; i < codes.size(); i += 150) {
                 List<String> chunk = codes.subList(i, Math.min(i + 150, codes.size()));
-                JsonElement raw = client.getCheckedResult("/api/a-share/prices/snapshot",
+                JsonElement raw = client.getCheckedResult(Endpoints.API_A_SHARE_PRICES_SNAPSHOT,
                     params("thscodes", String.join(",", chunk))).raw;
                 out.addAll(DomainQuotes.normalizeSnapshot(raw));
             }
@@ -104,7 +106,7 @@ public final class IndicesRepository extends BaseRepository {
     }
 
     public void newConcepts(LiveState.Callback<List<MetaModels.IndexInfo>> cb, boolean force) {
-        query("/api/a-share-index/baseinfo/new-concepts", params(), List.of(),
+        query(Endpoints.API_A_SHARE_INDEX_BASEINFO_NEW_CONCEPTS, params(), List.of(),
             IndicesMappers::normalizeIndexCatalog, cb, force);
     }
 }

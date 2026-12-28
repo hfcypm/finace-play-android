@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -79,7 +81,7 @@ public final class IndexDetailActivity extends FinanceActivity {
         loadConstituents(false, true);
         startPolling(() -> {
             loadQuote(true);
-        }, 15_000, "/api/a-share-index/prices/snapshot");
+        }, 15_000, Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT);
     }
 
     private void updateWatchlistButton() {

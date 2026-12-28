@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.ApiError;
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.Fields;
@@ -77,6 +79,20 @@ public final class StockBoardClient {
     }
 
     public static List<JsonElement> allPages(PageReader read, int size) throws ApiError {
+        ExecutorService pool = Executors.newFixedThreadPool(3, r -> {
+            Thread t = new Thread(r, "board-page");
+            t.setDaemon(true);
+            return t;
+        });
+        try {
+            return allPages(read, size, pool);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /** 使用外部长寿命页池的版本（实例路径，避免每次全市场拉取新建/销毁线程池）。 */
+    static List<JsonElement> allPages(PageReader read, int size, ExecutorService pool) throws ApiError {
         final int maxPages = 64;
         Page first = parsePage(read.readPage(0, size));
         if (first.item.size() > size) throw incomplete();
@@ -88,11 +104,6 @@ public final class StockBoardClient {
             if (count > maxPages || first.item.size() != Math.min(size, total)) throw incomplete();
             for (int i = 1; i < count; i++) pages.add(null);
             AtomicInteger next = new AtomicInteger(1);
-            ExecutorService pool = Executors.newFixedThreadPool(3, r -> {
-                Thread t = new Thread(r, "board-page");
-                t.setDaemon(true);
-                return t;
-            });
             try {
                 List<CompletableFuture<Void>> workers = new ArrayList<>();
                 for (int w = 0; w < 3; w++) {
@@ -126,7 +137,7 @@ public final class StockBoardClient {
                     }
                 }
             } finally {
-                pool.shutdownNow();
+                // 页池由实例长寿命持有（静态入口版本才负责关闭在 finally 中新建的池），此处不关闭。
             }
         } else {
             while (!pages.isEmpty() && pages.get(pages.size() - 1).size() == size) {
@@ -164,8 +175,14 @@ public final class StockBoardClient {
 
     private final com.finaceplay.android.core.network.FinanceApiClient client;
     private final Map<String, Entry> cache = new ConcurrentHashMap<>();
-    private final ExecutorService io = Executors.newCachedThreadPool(r -> {
+    // 有界长寿命池替代此前无上限 cached pool 与每次新建的页池：快照 IO 6 线程、页拉取 3 线程。
+    private final ExecutorService io = Executors.newFixedThreadPool(6, r -> {
         Thread t = new Thread(r, "board-io");
+        t.setDaemon(true);
+        return t;
+    });
+    private final ExecutorService pagePool = Executors.newFixedThreadPool(3, r -> {
+        Thread t = new Thread(r, "board-page");
         t.setDaemon(true);
         return t;
     });
@@ -250,14 +267,14 @@ public final class StockBoardClient {
     }
 
     private List<JsonElement> fetchAll(boolean names) throws ApiError {
-        String path = names ? "/api/meta/tickers/list" : "/api/a-share/prices/snapshot";
+        String path = names ? Endpoints.API_META_TICKERS_LIST : Endpoints.API_A_SHARE_PRICES_SNAPSHOT;
         return allPages((offset, limit) -> {
             java.util.Map<String, Object> params = new java.util.LinkedHashMap<>();
             params.put("limit", limit);
             params.put("offset", offset);
             if (names) params.put("asset_type", "a-share");
             return client.getData(path, params);
-        });
+        }, 1000, pagePool);
     }
 
     /** mode=full：全市场快照并合并中文名称（对应 stockBoard full）。 */

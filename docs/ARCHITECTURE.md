@@ -38,7 +38,7 @@ flowchart TD
         U2["SectionView / RowAdapter / 图表<br/>Router + FinanceNavigator"]
     end
     subgraph COREDATA["core:data + core:datastore"]
-        D1["AppServices 服务定位器"]
+        D1["AppContainer 组合根<br/>+ AppServices 门面"]
         D2["9 个领域仓库 + StockBoardClient<br/>LiveStore 缓存分发"]
         D3["FinancePrefs（SharedPreferences）"]
     end
@@ -69,7 +69,7 @@ OkHttp 4.12.0、AndroidX Lifecycle 2.8.7。代码量约 1.5 万行 Java。
 | `:core:model` | jvm.library | 各域响应归一化器与模型（纯 JVM） | `*Mappers`、`MarketModels` 等 |
 | `:core:network` | jvm.library | HTTP 编排与契约校验（准入/信封/预算/重试） | `FinanceApiClient` + 四个拆分类（§6） |
 | `:core:datastore` | android.library | 偏好持久化 | `FinancePrefs` |
-| `:core:data` | jvm.library | 领域仓库、`LiveStore`、全市场分页、公告 PDF、服务定位器 | `BaseRepository`、9 个 `*Repository`、`AppServices` |
+| `:core:data` | jvm.library | 领域仓库、`LiveStore`、全市场分页、公告 PDF、组合根/门面 | `BaseRepository`、9 个 `*Repository`、`AppContainer`、`AppServices`（门面） |
 | `:core:designsystem` | android.library | 颜色/字号/间距令牌、主题、全部 drawable | `values*/colors.xml`、`fps_*` 资源 |
 | `:core:ui` | android.library | 页面基类、区块面板、行适配器、四种图表、字符串类名路由 | `FinanceActivity`、`PollingController`、`SectionView`、`Ui`、`Router` |
 | `:feature:dashboard` | android.library | 工作台 | `DashboardActivity` |
@@ -114,7 +114,9 @@ Intent 实现，`:app` 侧装配——feature 之间不产生编译期依赖。
 - **签名**：debug/release 均使用仓内固定调试密钥 `keystore/debug.keystore`
   （公开调试密钥，密码 `android`，PKCS12），保证各构建（含 CI 每次 runner）签名一致、
   可覆盖安装。正式发布前须换用自有 release 密钥（走 CI Secrets），真实发布密钥不得入库。
-  release 当前 `minifyEnabled false`，开启 R8 属发布前待办。
+  release 已开启 R8 + 资源收缩，签名走 `releaseKey`：CI 通过环境变量
+  （`FINANCE_RELEASE_KEYSTORE` / `_STORE_PASSWORD` / `_KEY_ALIAS` / `_KEY_PASSWORD`）
+  注入正式密钥，未注入时回退固定调试密钥（仅内部测试分发）。
 
 ## 5. 启动与组合根
 
@@ -126,11 +128,11 @@ Intent 实现，`:app` 侧装配——feature 之间不产生编译期依赖。
    （`EmbeddedKey`，§11）；`FINANCE_BASE_URL` 同理播种基址（内置官方默认，见 §7）；
 4. `AppServices.init(mainExecutor)` 初始化进程级服务。
 
-`AppServices` 是当前的**服务定位器**（无 DI 框架）：单例持有唯一 `FinanceApiClient`、
-`LiveStore`、`StockBoardClient`、9 个领域仓库与 `NoticePdfClient`。
-`FinanceActivity.onCreate` 也会幂等调用 `AppServices.init`，页面通过
-`services().fund()` 等取仓库。这是刻意的轻量约定，但也是已登记的债务（全局单例 +
-静态初始化顺序耦合），演进方向见 §17。
+`AppContainer`（`:core:data`）是唯一组合根：由 Application 创建，持有 `EventLogger`、
+`FinanceApiClient`、`LiveStore`、`StockBoardClient`、9 个领域仓库与 `NoticePdfClient`。
+`AppServices` 退化为委托门面供页面以 `services().fund()` 取仓库，内部一律转发组合根；
+未初始化时 `get()` 直接抛错（不再静默懒初始化——旧实现可能在错误线程用直通执行器
+兜底装配）。`ApiSession` 仍为静态内存会话（读写加校验见 §7），其接口化在 §16 待办。
 
 `FinanceActivity`（全部 21 个页面基类）负责：进程服务初始化、`attachBaseContext` 按
 `terminal_font_size` 缩放 `fontScale`、Edge-to-edge 系统栏占位（消费 `systemBars` inset
@@ -154,6 +156,8 @@ Intent 实现，`:app` 侧装配——feature 之间不产生编译期依赖。
 重试语义：`callRaw` 对可重试错误（`ApiError.isRetryable`）退避重试 1 次
 （`RATE` 类 1250ms，其余 350ms），网络超时映射 `TIMEOUT`；业务错误不重试、按原始响应
 返回交由 `checked` 统一分类。请求头注入 `x-api-key`（会话内存中的 Key）与 `accept`。
+每次尝试以「路径 + attempt + 毫秒 + 结果（ok/错误种类/状态/信封码/request_id）」写入
+`EventLogger` 环形缓冲（不含请求头与查询值），数据导出页可查看，用于故障定位。
 
 ### 错误模型 `ApiError`（core:common）
 
@@ -196,6 +200,9 @@ Intent 实现，`:app` 侧装配——feature 之间不产生编译期依赖。
 profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目录档位正是按这套
 规则逐条生成的，两条路径结果等价（单测对 130 条逐条断言一致性）。
 
+路径常量类 `Endpoints`（130 条）由目录逐条生成，仓储与页面统一引用常量不再散写字面量，
+拼错在编译期暴露；动态路径（如财务报表 kind）走白名单映射。一致性由 `EndpointsTest` 锁定。
+
 `refreshInterval` 只节流 A 股轮询：北京时间工作日 09:15–11:35 / 13:00–15:05 之外降频至
 “距下一时段”与 15 分钟上限的较大值；期货与 7×24 快讯保持调用方节奏；`requested<=0` 返回 -1（不自动刷新）。
 
@@ -205,6 +212,8 @@ profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目
   路径 + 排序查询串 + `rangeDays`（时间窗只在真正发请求时由 `CachePolicy.resolveRange`
   计算，不进键的滚动部分）；同键并发去重合并；成功数据在 `staleMs` 内复用；刷新失败保留
   旧数据并置 `STALE`；`RESTRICTED` 与普通错误严格区分；回调一律经主线程执行器投递。
+  缓存键由 `BaseRepository` 统一拼入凭据摘要（切 Key/地址不串旧数据，`StockBoardClient`
+  同），条目数 LRU 上限 512、IO 线程池有界 16，命中/完成/失败写入诊断日志。
 - **`BaseRepository`**：仓库基类（对应 Web 各域 `queries.ts` 的 `useLive` 封装）：
   `query(path, params, fallback, mapper, callback, force, rangeDays)`，
   映射器接收完整信封 `raw`。子类只声明端点、参数与对应的 `core:model` 归一化器。
@@ -247,18 +256,22 @@ profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目
 
 1. **本地文件**：`finance.local.properties`（gitignore，模板见 `.example`）→ 构建时注入
    `BuildConfig.FINANCE_API_KEY / FINANCE_BASE_URL`，启动时播种入内存会话；
-2. **内嵌密文**：仓库只提交密文 `EmbeddedKey.BLOB` =
+2. **内嵌密文（仅 debug 构建）**：`EmbeddedKey` 已迁至 `:app` 的 debug 源码集，
+   release 构建使用同名空桩——release 包既不含密文也不含解密口令，正式分发只能走
+   设置页填入自己的 Key。格式仍为 `EmbeddedKey.BLOB` =
    `Base64( salt[16] ‖ iv[16] ‖ HMAC-SHA256[32] ‖ ciphertext )`。派生：
    PBKDF2-HMAC-SHA256（口令内置于代码、20 万次迭代、512bit 输出拆前/后 32 字节为
    AES-256-CTR 密钥与 HMAC 密钥，Encrypt-then-MAC 先验签再解密；篡改密文解密返回空）。
-   无本地文件时（如 CI 构建）自动解密播种，使下载即用的包也能测数据；
+   无本地文件时（debug/CI 构建）自动解密播种，使下载即用的包也能测数据；
 3. **设置页输入**：用户在应用内填写的 Key 只存内存，进程结束即失效（与 Web 一致）。
 
 威胁模型必须清醒：解密口令随 APK 发布，本质是**混淆而非保密**——拿到 APK 即可提取明文。
 含内嵌密文的安装包应按“自带密钥”对待，对外分发前应轮换 Key。仓库与产物中不得出现明文
 （本地文件 gitignored；日志不打印 Key；`x-api-key` 之外的参数名被准入层拦截）。
 
-签名安全同理见 §4：仓内密钥为公开调试密钥，仅限内部分发。
+签名安全同理见 §4：仓内密钥为公开调试密钥，仅限内部分发；正式密钥经环境变量注入。
+网络层另有显式 `network_security_config`（明文禁用、仅回环例外），设置页改基址时
+非官方 https 主机需强提示确认（该主机将收到内存中的 API Key）。
 
 ## 12. 页面层状态模式
 
@@ -285,8 +298,9 @@ profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目
   已覆盖：精选列表发布/搜索过滤/募集模式、详情页十标签页中的概况发布、业绩懒加载、
   持仓日期与历史、经理默认选中、回测参数与结果。
 
-推广路线（绞杀式，逐页替换、行为等价、每页附单测）：`stock`（7 页签，结构最接近基金详情）
-→ `market`/`indices` → `specials`（多标签页）→ `derivatives/news/meta/dashboard`。
+推广路线（绞杀式，逐页替换、行为等价、每页附单测）：~~`stock`~~（已完成，`StockViewModel`
++ 单测：报价/K 线发布、页签懒加载与刷新、名称回退、复权切换、批量对比解析）
+→ `specials`（多标签页区块多）→ `market`/`indices` → `dashboard` → `derivatives/news/meta`。
 期间 §12.1 与 §12.2 共存是预期状态。
 
 ## 13. 测试架构
@@ -296,14 +310,20 @@ profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目
     目录元数据逐条一致性、市场时段节流、`EmbeddedKey` 解密形状与篡改失败；
   - `:core:model`：各域 Mapper 归一化（含曾出错的数值解包回归）；
   - `:core:network`：MockWebServer 集成——准入规则、信封解析、`x-api-key` 头注入、2004→受限；
+  - `:core:common`：`DiagnosticsTest`（诊断缓冲、LiveState 结构化错误、基址校验）、
+    `EndpointsTest`（常量与目录集合一致）；
+  - `:core:data`：`LiveStore` TTL 复用/LRU 淘汰/失败保旧；
   - `:core:ui`：`PollingController` 假调度/假生命周期驱动的状态机；
-  - `:feature:fund`：两页 ViewModel 测试（§12.2）。
+  - `:feature:fund` / `:feature:stock`：三页 ViewModel 测试（§12.2），
+    假仓库同步回调并以 `ArchTaskExecutor` 替身驱动 LiveData。
 - **架构守护**：`verifyArchitecture` 在 CI 首步，规则见 §3。
 - **代码检查**：`:app:lintDebug`（`abortOnError`，含资源/文本硬编码等项已按基线豁免清单管理）。
 - **本地接口冒烟**：`scripts/api-smoke.sh` 读取本地密钥文件，对 26 个页面的端点做真实
   鉴权请求并汇总（受限/警告/失败分级）——只在本地工作区运行，不进 CI。
-- **CI**（`.github/workflows/ci.yml`）：`verifyArchitecture` → JVM 单测 → Lint →
-  `assembleDebug` 并上传 APK 产物；每个推送/PR 都跑，合并以此为门禁。
+- **CI**（`.github/workflows/ci.yml`）：`verifyArchitecture` → JVM 单测 →
+  `:app:lintDebug` → `lintRelease` + `assembleRelease`（R8 冒烟）→ `assembleDebug`，
+  并上传 debug/release APK 产物；每个推送/PR 都跑，合并以此为门禁。
+  release 包不含内嵌密钥类源码（debug 源码集隔离），正式签名经环境变量注入。
 - 缺口（见 §16）：无仪器化 UI 测试、无截图测试、无真实设备回归；页面行为主要靠
   单测 + 人工真机点检。
 
@@ -320,6 +340,10 @@ profile/managers 1h、historical/daily/nav 5min）只保留这一份实现，目
 | `776246a` | ViewModel+UiState 试点（`FundActivity`）：LiveData 经约定插件下发，仓库类去 `final` 以便测试 |
 | `ece95fb` | 同模式推广到 `FundDetailActivity`（915→~530 行，分区块 UiState） |
 | `24cfd85` | 阿里云 Maven 镜像优先（google/public/gradle-plugin），官方源回退 |
+| `222307a` | P0 硬化：EventLogger 诊断 + LiveState 结构化错误保留、RPM 设置热生效（含此前只落盘不生效的缺陷修复）、基址 https 校验与非官方主机确认、`EmbeddedKey` 仅 debug 源码集（release 空桩剥离密文/口令）、网络安全配置、release 环境签名 + R8，CI 增加 lintRelease/assembleRelease |
+| `2be4a16` | P1 基础设施：`AppContainer` 组合根 + `AppServices` 门面（取消错误线程懒初始化）、统一有界线程池（LiveStore 16 / 板块 6+3 / 基金批量 4）、LiveStore LRU 512 上限与命中日志、缓存键绑定凭据摘要、130 端点路径常量化（含一致性单测）与报表类型白名单 |
+| `6b2b618`/`dfb6952` | ViewModel+UiState 推广至个股详情（`StockViewModel`，Activity 渲染层化）+ 单测 |
+| `01c6fb8`/`9442e5f` | P2 升级：RowAdapter 改 ListAdapter+DiffUtil 增量刷新、RecyclerView 状态保存恢复、字号相对系统倍率、主题/字号即时生效、五详情页深链、图表无障碍摘要 |
 
 ## 15. 新端点 / 新页面接入指南
 
@@ -335,23 +359,28 @@ Activity 只渲染与接控件事件；标签页懒加载、下拉序号守卫�
 
 ## 16. 已知限制与债务（按优先级）
 
-1. **静态服务定位器 + 全局可变会话**：`AppServices`/`ApiSession` 无作用域、无测试替身点
-   （VM 化在逐页绕开）。方向：Application 组合根 `AppContainer` 显式注入 + 会话接口化。
-2. **回调式状态**：全仓 `LiveState.Callback`，无结构化并发/流语义；轮询已生命周期化，
-   但状态分发仍为回调。方向：随 Kotlin 迁移引入 Flow（§17），Java 期可先以 LiveData 过渡（已在 VM 试点采用）。
-3. **无磁盘缓存**：`LiveStore` 纯内存，杀进程冷启动无历史数据。方向：慢变档位（12h/1h）
-   落 Room 或文件缓存（需存原始信封以保持映射管线一致）。
+1. **组合根已立、会话仍静态**：`AppServices` 已退为 `AppContainer` 门面且未初始化即失败；
+   `ApiSession` 仍为全局可变静态量，无作用域/测试替身点。方向：会话接口化并随
+   每页 ViewModel 推广收敛；仓库接口化（替代子类假实现）按域逐个推进。
+2. **回调式状态（部分页已迁移）**：基金两页 + 个股详情已 VM 化（LiveData），其余页面仍为
+   `LiveState.Callback` 直连视图、无取消语义（离开页面请求不取消）。方向：按 §12.2 逐页推广，
+   并给底层 OkHttp 调用补取消句柄；Flow 随 Kotlin 迁移（§17）。
+3. **无磁盘缓存**：`LiveStore` 纯内存（已加 512 条 LRU 上限与有界线程池），进程死亡冷启动
+   无历史数据。方向：慢变档位（12h/1h）落 Room 或文件缓存（需存原始信封以保持映射管线一致）。
 4. **目录靠人肉同步**：`EndpointCatalog` 手工镜像 Web 的 `endpoints.ts`，有漂移风险。
    方向：脚本从 Web 源码生成 + CI 漂移校验。
-5. **发布工程**：release 与 debug 共用公开调试签名且未开 R8；无正式密钥管理、无 AAB/分包、
-   无启动性能基线。方向：CI Secrets 正式签名、R8+资源收缩、Baseline Profile。
+5. **发布工程（半成品）**：release 已开 R8+资源收缩、签名支持环境变量注入正式密钥
+   （未注入回退内部调试密钥）；尚缺正式密钥实际注入、AAB/分包与启动性能基线。
+   方向：CI Secrets 正式签名、AAB、Baseline Profile。
 6. **`core:ui → core:data` 组合边**：分层破洞（见 §3），目标态由组合根注入消除。
 7. **自研图表**：四种图表为手写 View，交互/无障碍深度有限；Compose 迁移时评估换 Vico 等库。
-8. **测试缺口**：无仪器化/截图测试；真机回归靠人工。方向：Paparazzi 截图（双主题×字号档）
-   + 每页一条仪器化冒烟。
+8. **测试缺口**：JVM 单测已覆盖核心策略/目录一致性/网络/轮询/三页 ViewModel/LiveStore，
+   仍无仪器化/截图测试，真机回归靠人工。方向：Paparazzi 截图（双主题×字号档）
+   + 每页一条仪器化冒烟；其余域 Mapper 契约 fixture 待补。
 9. **渲染重复执行**：VM 模式下任意区块发布都会触发整页 `render`（幂等但会重置部分
    瞬态，如 K 线点击提示）。页面更大时可按区块记忆上次状态做增量渲染。
-10. **无深链/小部件**：通知、分享链接直达个股/资讯、桌面小部件均未接。
+10. **小部件未接**（深链已部分接入）：五详情页支持 `finaceplay://` 深链直达；
+    通知点击、资讯深链、桌面小部件仍未接。
 
 ## 17. 演进路线
 

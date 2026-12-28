@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -64,7 +66,7 @@ public final class IndicesActivity extends FinanceActivity {
 
         binding.refreshLayout.setOnRefreshListener(() -> load(true));
         load(false);
-        startPolling(() -> load(true), 15_000, "/api/a-share-index/prices/snapshot");
+        startPolling(() -> load(true), 15_000, Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT);
     }
 
     private void load(boolean force) {

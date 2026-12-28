@@ -44,7 +44,10 @@ Full architecture reference — module map, runtime data flow, network/cache con
 handling, testing layout, iteration history and known debt — lives in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Recent architecture iterations: typed endpoint
 cache tiers + network-responsibility split, lifecycle-aware polling, ViewModel+UiState rollout
-on the fund pages, and Aliyun Maven mirrors ahead of the official repositories.
+on the fund and stock pages, Aliyun Maven mirrors ahead of the official repositories, and the
+P0–P2 hardening round (diagnostics logging and structured errors, container-based composition
+with bounded executors and credential-scoped LRU caching, DiffUtil lists, deep links, and a
+release build that excludes the embedded-key material and applies R8).
 
 ## Build
 

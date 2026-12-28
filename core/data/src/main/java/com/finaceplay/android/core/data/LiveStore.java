@@ -1,13 +1,15 @@
 package com.finaceplay.android.core.data;
 
 import com.finaceplay.android.core.common.ApiError;
+import com.finaceplay.android.core.common.EventLogger;
 import com.finaceplay.android.core.common.LiveState;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
@@ -33,17 +35,37 @@ public final class LiveStore {
         T fallback;
     }
 
-    private final Map<String, Entry<?>> entries = new ConcurrentHashMap<>();
+    /** 缓存条目上限（LRU）：按代码/日期组合的键长期运行不得无界增长。 */
+    static final int MAX_ENTRIES = 512;
+
+    // 访问序 LinkedHashMap 承载 LRU，所有结构性访问由 entries 监视器保护；
+    // Entry 字段仍在 synchronized(entry) 下读写，锁顺序固定为 entries -> entry。
+    private final Map<String, Entry<?>> entries = new LinkedHashMap<>(64, 0.75f, true);
     private final Executor io;
     private final Executor main;
+    private final EventLogger logger;
 
     public LiveStore(Executor mainExecutor) {
-        this.io = Executors.newCachedThreadPool(r -> {
+        this(mainExecutor, null, EventLogger.NOOP);
+    }
+
+    public LiveStore(Executor mainExecutor, EventLogger logger) {
+        this(mainExecutor, null, logger);
+    }
+
+    public LiveStore(Executor mainExecutor, Executor io, EventLogger logger) {
+        this.io = io != null ? io : defaultIo();
+        this.main = mainExecutor != null ? mainExecutor : Runnable::run;
+        this.logger = logger != null ? logger : EventLogger.NOOP;
+    }
+
+    /** 有界 IO 线程池（替代此前无上限的 cached pool）：16 线程按需创建。 */
+    static ExecutorService defaultIo() {
+        return Executors.newFixedThreadPool(16, r -> {
             Thread t = new Thread(r, "finance-io");
             t.setDaemon(true);
             return t;
         });
-        this.main = mainExecutor != null ? mainExecutor : Runnable::run;
     }
 
     public Executor ioExecutor() {
@@ -58,6 +80,7 @@ public final class LiveStore {
             if (!force && entry.data != null && entry.updatedAt != null && now - entry.updatedAt < staleMs) {
                 T data = entry.data;
                 long updatedAt = entry.updatedAt;
+                logger.log("cache", "hit " + EventLogger.shortHash(key));
                 main.execute(() -> callback.onResult(LiveState.live(data, updatedAt)));
                 return;
             }
@@ -81,6 +104,7 @@ public final class LiveStore {
             entry.callbacks.add(callback);
         }
         io.execute(() -> {
+            long fetchStarted = System.currentTimeMillis();
             T result = null;
             ApiError failure = null;
             try {
@@ -89,6 +113,12 @@ public final class LiveStore {
                 failure = e;
             } catch (Exception e) {
                 failure = new ApiError(ApiError.Kind.NETWORK, "行情服务暂不可用");
+            }
+            long fetchMs = System.currentTimeMillis() - fetchStarted;
+            if (failure == null) {
+                logger.log("cache", "done " + EventLogger.shortHash(key) + " ms=" + fetchMs);
+            } else {
+                logger.log("cache", "error " + EventLogger.shortHash(key) + " kind=" + failure.kind + " ms=" + fetchMs);
             }
             List<LiveState.Callback<T>> cbs;
             LiveState<T> state;
@@ -134,19 +164,33 @@ public final class LiveStore {
     }
 
     public void invalidate(String keyPrefix) {
-        entries.keySet().removeIf(k -> k.startsWith(keyPrefix));
+        synchronized (entries) {
+            entries.keySet().removeIf(k -> k.startsWith(keyPrefix));
+        }
+        logger.log("cache", "invalidate-prefix " + EventLogger.shortHash(keyPrefix));
     }
 
     public void invalidateAll() {
-        entries.clear();
+        synchronized (entries) {
+            entries.clear();
+        }
+        logger.log("cache", "invalidate-all");
     }
 
     @SuppressWarnings("unchecked")
     private <T> Entry<T> entry(String key, T fallback) {
-        return (Entry<T>) entries.computeIfAbsent(key, k -> {
-            Entry<T> e = new Entry<>();
-            e.fallback = fallback;
+        synchronized (entries) {
+            Entry<T> e = (Entry<T>) entries.get(key);
+            if (e == null) {
+                e = new Entry<>();
+                e.fallback = fallback;
+                entries.put(key, e);
+                while (entries.size() > MAX_ENTRIES) {
+                    String eldest = entries.keySet().iterator().next();
+                    entries.remove(eldest);
+                }
+            }
             return e;
-        });
+        }
     }
 }
