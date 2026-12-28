@@ -182,31 +182,42 @@ public abstract class FinanceActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        SparseArray<Parcelable> states = new SparseArray<>();
-        collectRecyclerStates(getWindow().getDecorView(), states);
-        outState.putParcelable(KEY_RECYCLER_STATES, states);
+        // SparseArray 不实现 Parcelable（且 Bundle 的 sparse-array API 已在新 SDK 移除），
+        // 用 keys/values 两个平行列表承载 id -> 状态映射。
+        java.util.ArrayList<Integer> keys = new java.util.ArrayList<>();
+        java.util.ArrayList<Parcelable> values = new java.util.ArrayList<>();
+        collectRecyclerStates(getWindow().getDecorView(), keys, values);
+        outState.putIntegerArrayList(KEY_RECYCLER_STATES + "_keys", keys);
+        outState.putParcelableArrayList(KEY_RECYCLER_STATES + "_vals", values);
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        SparseArray<Parcelable> states = savedInstanceState.getParcelable(KEY_RECYCLER_STATES, SparseArray.class);
-        if (states != null && states.size() > 0) {
-            restoreRecyclerStates(getWindow().getDecorView(), states);
-        }
+        java.util.ArrayList<Integer> keys = savedInstanceState.getIntegerArrayList(KEY_RECYCLER_STATES + "_keys");
+        java.util.ArrayList<Parcelable> values = savedInstanceState.getParcelableArrayList(KEY_RECYCLER_STATES + "_vals");
+        if (keys == null || values == null || keys.size() != values.size() || keys.isEmpty()) return;
+        SparseArray<Parcelable> states = new SparseArray<>();
+        for (int i = 0; i < keys.size(); i++) states.put(keys.get(i), values.get(i));
+        restoreRecyclerStates(getWindow().getDecorView(), states);
     }
 
-    private static void collectRecyclerStates(View view, SparseArray<Parcelable> out) {
+    private static void collectRecyclerStates(View view, java.util.ArrayList<Integer> keys,
+                                              java.util.ArrayList<Parcelable> values) {
         if (view instanceof RecyclerView && view.getId() != View.NO_ID) {
             RecyclerView.LayoutManager lm = ((RecyclerView) view).getLayoutManager();
             if (lm != null) {
                 Parcelable state = lm.onSaveInstanceState();
-                if (state != null) out.put(view.getId(), state);
+                if (state != null) {
+                    keys.add(view.getId());
+                    values.add(state);
+                }
             }
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) collectRecyclerStates(group.getChildAt(i), out);
+            for (int i = 0; i < group.getChildCount(); i++) collectRecyclerStates(group.getChildAt(i), keys, values);
         }
     }
 
