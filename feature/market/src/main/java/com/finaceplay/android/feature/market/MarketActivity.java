@@ -48,7 +48,7 @@ public final class MarketActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMarketBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("行情中心");
+        setupToolbar("市场行情");
 
         adapter = new RowAdapter((row, pos) -> {
             if (row.tag instanceof MarketModels.Quote q) navigator.openStock(this, q.thscode, q.name);

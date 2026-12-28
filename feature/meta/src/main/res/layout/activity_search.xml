@@ -29,7 +29,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:orientation="vertical"><TextView style="@style/Fp.Text.Breadcrumb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="搜索" /><TextView android:tag="fp_page_title" style="@style/Fp.Text.PageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="全局搜索" /><TextView style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="搜索代码 / 名称 / 板块，如 600519、茅台、AI算力" /></LinearLayout>
+
 
                 <EditText
             android:id="@+id/et_search_query"

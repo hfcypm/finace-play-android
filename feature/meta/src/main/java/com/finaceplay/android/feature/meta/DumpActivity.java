@@ -24,7 +24,7 @@ public final class DumpActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityDumpBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("数据导出");
+        setupToolbar("全市场数据导出");
 
         secDailyK = SectionView.of(binding.cardDumpDailyk);
         secDailyK10d = SectionView.of(binding.cardDumpDailyk10d);

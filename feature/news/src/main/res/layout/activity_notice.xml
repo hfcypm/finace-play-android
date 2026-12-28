@@ -29,7 +29,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
 
                 <LinearLayout
                     android:id="@+id/card_notice"
@@ -90,7 +90,7 @@
                         android:textSize="12sp"
                         android:visibility="gone" />
 
-                    <TextView
+                    <TextView android:tag="fp_page_title"
                         android:id="@+id/tv_notice_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

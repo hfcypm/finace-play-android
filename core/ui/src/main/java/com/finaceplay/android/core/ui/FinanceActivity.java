@@ -101,11 +101,28 @@ public abstract class FinanceActivity extends AppCompatActivity {
 
     protected void setupToolbar(String title) {
         Toolbar toolbar = findViewById(R.id.toolbar);
+        // 布局严格对齐 Web：Toolbar 等价于 Web topbar（不显示页名），页面标题由内容区
+        // 带 android:tag="fp_page_title" 的标题视图承载（Web PageHeader h1 / 详情页 Hero 名称）。
+        TextView pageTitle = null;
+        if (getWindow() != null) {
+            View found = getWindow().getDecorView().findViewWithTag("fp_page_title");
+            if (found instanceof TextView) pageTitle = (TextView) found;
+        }
         if (toolbar != null) {
             setSupportActionBar(toolbar);
-            toolbar.setTitle(title == null ? "" : title);
+            if (pageTitle != null) {
+                pageTitle.setText(title == null ? "" : title);
+                toolbar.setTitle("");
+            } else {
+                toolbar.setTitle(title == null ? "" : title);
+            }
         } else if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(title == null ? "" : title);
+            if (pageTitle != null) {
+                pageTitle.setText(title == null ? "" : title);
+                getSupportActionBar().setTitle("");
+            } else {
+                getSupportActionBar().setTitle(title == null ? "" : title);
+            }
         }
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);

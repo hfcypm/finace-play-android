@@ -29,7 +29,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:orientation="vertical"><TextView style="@style/Fp.Text.Breadcrumb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="数据导出" /><TextView android:tag="fp_page_title" style="@style/Fp.Text.PageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="全市场数据导出" /><TextView style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="A 股全市场 10 年日 K、最近 10 交易日日 K 与全历史复权因子 Parquet 文件 · 预签名链接按需获取" /></LinearLayout>
+
 
                 <TextView
             android:id="@+id/tv_dump_warning"

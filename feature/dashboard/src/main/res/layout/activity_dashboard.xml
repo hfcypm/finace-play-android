@@ -29,97 +29,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
 
-                <TextView style="@style/Fp.Text.PageSubtitle"
-            android:id="@+id/tv_dashboard_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:text="指数走势 · 市场情绪 · 涨跌分布 · 成交额预测 · 涨停热榜与快讯" />
-<LinearLayout
-        android:id="@+id/card_indices"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/fp_bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="主要指数（近 180 日归一化）"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:tag="fp_section_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/fp_bg_badge"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:text="待刷新"
-            android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-        
-        <ProgressBar
-            android:tag="fp_section_progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:tag="fp_section_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="上证指数" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
-<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_sse" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
-</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="深证成指" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
-<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_szse" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
-</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="创业板指" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
-<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_cyb" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
-</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="沪深300" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
-<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_hs300" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
-</LinearLayout></LinearLayout>
-<androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/list_index_table"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false" />
-    </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><TextView android:tag="fp_page_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="市场总览" android:textColor="@color/fp_text_primary" android:textSize="22sp" android:textStyle="bold" android:letterSpacing="-0.01" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Market Overview" android:textColor="@color/fp_accent" android:textSize="22sp" android:textStyle="bold" android:letterSpacing="-0.01" /></LinearLayout><TextView android:id="@+id/tv_dashboard_subtitle" style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="A 股、指数、涨跌停、资金与资讯的一体化终端视图" /></LinearLayout>
 <LinearLayout
         android:id="@+id/card_sentiment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -196,82 +113,10 @@
             android:textSize="12sp" />
     </LinearLayout>
 <LinearLayout
-        android:id="@+id/card_breadth"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/fp_bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="涨跌分布"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:tag="fp_section_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/fp_bg_badge"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:text="待刷新"
-            android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-        
-        <ProgressBar
-            android:tag="fp_section_progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:tag="fp_section_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <com.finaceplay.android.core.ui.DonutChartView
-            android:id="@+id/donut_breadth"
-            android:layout_width="match_parent"
-            android:layout_height="150dp"
-            android:layout_marginTop="10dp" />
-<TextView
-            android:id="@+id/tv_breadth_stats"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text=""
-            android:textColor="@color/fp_text_primary"
-            android:textSize="12sp" />
-    </LinearLayout>
-<LinearLayout
         android:id="@+id/card_prediction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -340,10 +185,160 @@
             android:textSize="12sp" />
     </LinearLayout>
 <LinearLayout
+        android:id="@+id/card_breadth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="涨跌分布"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <com.finaceplay.android.core.ui.DonutChartView
+            android:id="@+id/donut_breadth"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:layout_marginTop="10dp" />
+<TextView
+            android:id="@+id/tv_breadth_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textColor="@color/fp_text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_indices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="主要指数（近 180 日归一化）"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="上证指数" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
+<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_sse" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
+</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="深证成指" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
+<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_szse" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
+</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="创业板指" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
+<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_cyb" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
+</LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="沪深300" android:textColor="@color/fp_text_secondary" android:textSize="11sp" />
+<com.finaceplay.android.core.ui.SparklineView android:id="@+id/spark_hs300" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="4dp" />
+</LinearLayout></LinearLayout>
+<androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list_index_table"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+    </LinearLayout>
+<LinearLayout
         android:id="@+id/card_limitup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -408,7 +403,7 @@
         android:id="@+id/card_hot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -473,7 +468,7 @@
         android:id="@+id/card_dragon"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -538,7 +533,7 @@
         android:id="@+id/card_flash"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -603,7 +598,7 @@
         android:id="@+id/card_topics"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">
@@ -668,7 +663,7 @@
         android:id="@+id/card_concepts"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
         android:padding="20dp">

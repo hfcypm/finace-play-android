@@ -271,7 +271,6 @@ public final class FundDetailActivity extends FinanceActivity {
             FundModels.FundProfile profile = ui.profile;
             if (!profile.name.isEmpty()) {
                 binding.tvFundName.setText(profile.name);
-                if (getSupportActionBar() != null) getSupportActionBar().setTitle(profile.name);
             }
             binding.tvFundType.setText(dash(profile.fundType));
             binding.tvFundEstablish.setText(dash(profile.establishDate));

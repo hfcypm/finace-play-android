@@ -50,7 +50,7 @@ public final class MainActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("Finace Play 行情终端");
+        setupToolbar("总览");
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(false);
         }

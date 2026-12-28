@@ -29,7 +29,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:orientation="vertical"><TextView style="@style/Fp.Text.Breadcrumb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="API 浏览器" /><TextView android:tag="fp_page_title" style="@style/Fp.Text.PageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="API 浏览器" /><TextView style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="130 个 REST 端点（已对照官方清单 100% 覆盖），选中自动填入示例参数 · 认证由服务端代理注入" /></LinearLayout>
+
 
                 <LinearLayout
         android:id="@+id/card_api_controls"

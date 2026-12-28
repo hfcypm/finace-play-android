@@ -42,7 +42,7 @@ public final class SpecialsActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivitySpecialsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("特色数据");
+        setupToolbar("市场特色数据");
 
         secStats = SectionView.of(binding.cardLimitStats);
         secLimitUp = SectionView.of(binding.cardLimitupPool);

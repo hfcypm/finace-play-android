@@ -42,7 +42,7 @@ public final class DashboardActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("工作台");
+        setupToolbar("市场总览");
 
         secIndices = SectionView.of(binding.cardIndices);
         secSentiment = SectionView.of(binding.cardSentiment);

@@ -29,7 +29,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical"><TextView style="@style/Fp.Text.Breadcrumb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="特色数据" /><TextView android:tag="fp_page_title" style="@style/Fp.Text.PageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="市场特色数据" /><TextView style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="涨停强度 · 连板天梯 · 龙虎榜 · 热度榜 · 竞价风向标 · 营业部追踪（全部实时接口）" /></LinearLayout>
+
 
                 <HorizontalScrollView
         android:layout_width="match_parent"
