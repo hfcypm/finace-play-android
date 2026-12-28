@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.ui;
 
+import com.finaceplay.android.core.common.Format;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -56,6 +58,12 @@ public final class SparklineView extends View {
             for (Double v : newValues) {
                 if (v != null && Double.isFinite(v)) values.add(v);
             }
+        }
+        if (values.isEmpty()) {
+            setContentDescription("迷你走势图，暂无数据");
+        } else {
+            setContentDescription("迷你走势图，共" + values.size() + "点，首" + Format.fmtNum(values.get(0))
+                + "尾" + Format.fmtNum(values.get(values.size() - 1)));
         }
         invalidate();
     }

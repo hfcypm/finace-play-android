@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.datastore.FinancePrefs;
@@ -130,7 +131,9 @@ public final class SettingsActivity extends FinanceActivity {
             if (ids.isEmpty()) return;
             String value = ids.get(0) == binding.chipThemeLight.getId() ? "light" : "dark";
             FinancePrefs.setTheme(this, value);
-            Ui.toast(this, value.equals("light") ? "已切换浅色，重启应用后全局生效" : "已切换深色，重启应用后全局生效");
+            // P2：立即切换（AppCompatDelegate 触发栈内 Activity 重建），不再要求重启应用。
+            AppCompatDelegate.setDefaultNightMode("light".equals(value)
+                ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES);
         });
         binding.chipFontSize.setOnCheckedStateChangeListener((group, ids) -> {
             if (ids.isEmpty()) return;
@@ -140,7 +143,8 @@ public final class SettingsActivity extends FinanceActivity {
                 : id == binding.chipFontXl.getId() ? "xl" : "md";
             FinancePrefs.setFontSize(this, size);
             binding.tvPrefPreview.setText("预览：金融终端行情数据 · 当前字号倍率 " + FinancePrefs.fontFactor(size));
-            Ui.toast(this, "字号已保存，重启后生效");
+            Ui.toast(this, "字号已保存");
+            recreate();
         });
 
         binding.btnClearWatchlistSettings.setOnClickListener(v -> {

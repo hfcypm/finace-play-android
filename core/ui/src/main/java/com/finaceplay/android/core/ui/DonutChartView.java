@@ -68,6 +68,13 @@ public final class DonutChartView extends View {
     public void setSegments(List<Segment> newSegments) {
         segments.clear();
         if (newSegments != null) segments.addAll(newSegments);
+        StringBuilder desc = new StringBuilder("环形占比图");
+        int shown = 0;
+        for (Segment seg : segments) {
+            if (shown++ >= 6) break;
+            desc.append("，").append(seg.label).append(" ").append(Format.fmtNum(seg.value));
+        }
+        setContentDescription(desc.toString());
         invalidate();
     }
 
