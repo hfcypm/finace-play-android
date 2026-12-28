@@ -31,14 +31,20 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 | `:app` | Application, launcher shell, manifest (all activities registered here) |
 | `:core:common` | Endpoint catalog (130), formatting, errors, cache policy, calendar |
 | `:core:model` | 1:1 response normalizers per domain |
-| `:core:network` | `FinanceApiClient` (envelope/admission/budget/retry), OkHttp transport |
+| `:core:network` | `FinanceApiClient` orchestration (admission/budget/transport/retry) split into `EndpointGuard`/`EnvelopeCodec`/`QueryCodec`/`RequestBudget`, OkHttp transport |
 | `:core:data` | Per-domain repositories returning `LiveState`, board paginator, notice-PDF client, `AppServices` locator |
 | `:core:datastore` | `FinancePrefs` (theme/font/watchlist/base-url/RPM) |
 | `:core:designsystem` | Colors/themes/dimens/drawables |
-| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router` |
+| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router`, lifecycle `PollingController` |
 | `:feature:*` | dashboard / market / stock / indices / fund / derivatives / specials / news / meta |
 
 `./gradlew verifyArchitecture` enforces the module boundaries above.
+
+Full architecture reference — module map, runtime data flow, network/cache contracts, secret
+handling, testing layout, iteration history and known debt — lives in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Recent architecture iterations: typed endpoint
+cache tiers + network-responsibility split, lifecycle-aware polling, ViewModel+UiState rollout
+on the fund pages, and Aliyun Maven mirrors ahead of the official repositories.
 
 ## Build
 
@@ -74,6 +80,8 @@ override it via that local file or the Settings page if you use a different depl
 Copy `finance.local.properties.example` to `finance.local.properties` (gitignored) and fill in
 `finance.api.key` (and optionally `finance.base.url`). At build time the values are injected into
 `BuildConfig`; at startup `FinacePlayApplication` seeds them into the in-memory session only —
-mirroring the Web session-key semantics. CI and other checkouts build without the file (empty
-key; base URL falls back to the built-in official default above) and configure the key from the
-Settings page.
+mirroring the Web session-key semantics. CI and other checkouts build without the file: the base URL falls back to the built-in official
+default, and startup decrypts the embedded ciphertext key (`EmbeddedKey`, AES-256-CTR + HMAC;
+the repo stores ciphertext only) into the memory session when no local key is present. A key
+entered on the Settings page also lives in memory only. See the security model in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
