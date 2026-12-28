@@ -115,4 +115,16 @@
 按第 13 章的优先级补齐（债务表 → 可观测性 → 线程全图 → 发布剧本）之后，
 这个项目就从「结构完整的样本」升级为「可长期演进的工程」。
 
+## 附：改造进展（评审之后的实际落地）
+
+评审结论随后被转化为对 core 的可复用性改造（完整说明见仓库 `core/REUSE.md`）：
+
+- **Tier 0 直接复用层落地**：新增纯 JVM 的 `:core:kernel`（`ApiError`/`EventLogger`/`LiveState`/`RequestBudget`）
+  与 `:core:store`（`LiveStore`）；v1 保持历史包名不变，旧模块以 `api` 重导出垫片，
+  当前项目代码零改动可编译——即「先搬家、后改名」的绞杀者路径。
+- **两处真实解耦**：`RequestBudget` 增加可注入 `ErrorFactory`；`PollingController` 去掉对
+  `CachePolicy`/`CalendarDomain` 的直连，改由 `FinanceActivity` 注入领域策略——后者的时钟文案迁回基类，输出不变。
+- **剩余路线图**：① `ApiError.classify` 的后端码表策略化（当前仍在本仓文案内，拷贝复用前先做）；
+  ② `:core:uikit` 抽取（RowAdapter/图表/PollingController 等已项目无关件）；③ 包名 v2 整理与内部 Maven 发布（触发条件：第二个长期共演进的项目接入）。
+
 返回 [README 总览](README.md)。

@@ -199,7 +199,7 @@ public class PollingControllerTest {
     public void clockTextFormatKeepsLegacyShape() {
         // 2026-12-27 为周日；04:00 北京时间属非交易时段
         long sunday4am = CalendarDomain.dateToShanghaiMs("2026-12-27") + 4L * 3600_000L;
-        String text = PollingController.formatClockText(sunday4am);
+        String text = FinanceActivity.formatClockText(sunday4am);
         assertTrue(text, text.contains(" 北京时间 · 周日 · "));
         assertFalse(text.contains("null"));
     }

@@ -145,9 +145,20 @@ public abstract class FinanceActivity extends AppCompatActivity {
 
     private PollingController polling() {
         if (polling == null) {
-            polling = new PollingController(this, mainHandler);
+            // 领域策略在此注入：CachePolicy 时段节流 + 交易时段时钟文案（PollingController 本身保持项目无关）。
+            polling = new PollingController(this, mainHandler,
+                    CachePolicy::refreshInterval, FinanceActivity::formatClockText);
         }
         return polling;
+    }
+
+    /** “MM-dd HH:mm:ss 北京时间 · 周X · 时段”文案（自 PollingController 解耦时迁回本类，输出不变）。 */
+    static String formatClockText(long nowMs) {
+        SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA);
+        f.setTimeZone(TimeZone.getTimeZone("GMT+8"));
+        String phase = CalendarDomain.marketPhase(nowMs, null).label;
+        String wd = CalendarDomain.weekday(CalendarDomain.shanghaiDate(nowMs));
+        return f.format(new Date(nowMs)) + " 北京时间 · 周" + wd + " · " + phase;
     }
 
     /** 按 CachePolicy 节流规则周期刷新（A 股非交易时段自动降频）；页面退到后台自动暂停，回前台恢复。 */

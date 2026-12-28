@@ -1,0 +1,10 @@
+plugins {
+    alias(libs.plugins.finace.jvm.library)
+}
+
+// Tier-0 reusable kernel (see core/REUSE.md): pure-JVM contracts with zero
+// project dependencies. Historical packages (core.common / core.network)
+// are preserved in v1 so adopting projects and this app need no code changes;
+// a package rename to core.kernel.* is a documented breaking v2 step.
+dependencies {
+}

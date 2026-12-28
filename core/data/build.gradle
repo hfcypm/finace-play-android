@@ -6,5 +6,7 @@ dependencies {
     api project(":core:common")
     api project(":core:model")
     api project(":core:network")
+    api project(":core:kernel")
+    api project(":core:store")
     api libs.jsoup
 }

@@ -8,16 +8,18 @@ plugins {
 // declared core surface, never on other features or on datastore/network directly;
 // cross-feature navigation goes through the FinanceNavigator interface in core:ui.
 final Set<String> featureCore = [
-    ':core:common', ':core:model', ':core:data', ':core:datastore', ':core:designsystem', ':core:ui'
+    ':core:kernel', ':core:store', ':core:common', ':core:model', ':core:data', ':core:datastore', ':core:designsystem', ':core:ui'
 ] as Set
 final Map<String, Set<String>> coreEdges = [
-    ':core:common': [],
-    ':core:model': [':core:common'],
-    ':core:network': [':core:common'],
+    ':core:kernel': [],
+    ':core:store': [':core:kernel'],
+    ':core:common': [':core:kernel'],
+    ':core:model': [':core:common', ':core:kernel'],
+    ':core:network': [':core:common', ':core:kernel'],
     ':core:datastore': [':core:common'],
-    ':core:data': [':core:common', ':core:model', ':core:network'],
+    ':core:data': [':core:common', ':core:model', ':core:network', ':core:kernel', ':core:store'],
     ':core:designsystem': [':core:common'],
-    ':core:ui': [':core:common', ':core:model', ':core:designsystem', ':core:data']
+    ':core:ui': [':core:common', ':core:kernel', ':core:model', ':core:designsystem', ':core:data']
 ].collectEntries { path, edges -> [(path): edges as Set] }
 tasks.register('verifyArchitecture') {
     group = 'verification'

@@ -8,18 +8,47 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 每进程、每凭据摘要 60 秒窗口预算（对应 upstream.ts takeBudget）。
  * 自 FinanceApiClient 的内部类提为顶层类，逻辑与原实现逐字一致。
+ *
+ * <p>已下沉至中立内核（:core:kernel）：限流时抛什么错误由 {@link ErrorFactory} 决定，
+ * 默认工厂保持历史行为（含 4001 信封码）。其它项目可注入自己的错误类型映射，
+ * 无需改动窗口计数逻辑（见 core/REUSE.md）。
  */
 public final class RequestBudget {
+
+    /** 限流错误工厂：窗口超限与窗口表打满时分别产生错误，默认实现保持本项目历史语义。 */
+    public interface ErrorFactory {
+        ApiError rateLimited();
+
+        ApiError budgetExhausted();
+    }
+
+    private static final ErrorFactory DEFAULT_FACTORY = new ErrorFactory() {
+        @Override
+        public ApiError rateLimited() {
+            return new ApiError(ApiError.Kind.RATE, "服务端请求过于频繁，请稍后重试", 4001, null);
+        }
+
+        @Override
+        public ApiError budgetExhausted() {
+            return ApiError.classify(4001, null, 0, null);
+        }
+    };
     private static final class Window {
         long expires;
         int count;
     }
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
+    private final ErrorFactory errorFactory;
     private int limit;
 
     public RequestBudget(int limit) {
+        this(limit, DEFAULT_FACTORY);
+    }
+
+    public RequestBudget(int limit, ErrorFactory errorFactory) {
         this.limit = limit > 0 ? limit : 300;
+        this.errorFactory = errorFactory != null ? errorFactory : DEFAULT_FACTORY;
     }
 
     /** 设置页修改 RPM 后热生效（进程内立即重设窗口上限，窗口计数保留）。 */
@@ -51,7 +80,7 @@ public final class RequestBudget {
         }
         if (windows.size() >= 512) {
             windows.entrySet().removeIf(e -> e.getValue().expires <= now);
-            if (windows.size() >= 512) throw ApiError.classify(4001, null, 0, null);
+            if (windows.size() >= 512) throw errorFactory.budgetExhausted();
         }
         Window w = new Window();
         w.expires = now + 60_000;

@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api project(":core:common")
+    api project(":core:kernel")
     api libs.okhttp
     testImplementation libs.okhttp.mockwebserver
 }

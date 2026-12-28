@@ -7,9 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.finaceplay.android.core.common.CachePolicy;
-import com.finaceplay.android.core.common.CalendarDomain;
-
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,11 +17,14 @@ import java.util.TimeZone;
 /**
  * 生命周期感知的轮询/时钟调度（自 FinanceActivity 的手写 Handler 自调度拆出）。
  *
- * <p>语义与旧实现保持一致：轮询首次延迟与每次间隔都走
- * {@link CachePolicy#refreshInterval} 节流（含 A 股时段外降频到 15 分钟上限），
- * 时钟立即刷新并每秒跳动，用户任务抛异常不中断调度。但新增生命周期纪律：
- * 页面 STOP 后暂停全部调度（不再后台耗电/耗流量），START 恢复，DESTROY 清理。
+ * <p>本类保持项目无关：刷新间隔的节流规则与时钟文案均由构造注入
+ * （{@link IntervalPolicy} / {@link ClockFormatter}），不再直接依赖业务域类型
+ * （原 CachePolicy 时段节流与 CalendarDomain 时段文案由 FinanceActivity 以策略形式注入）。
+ * 语义与旧实现保持一致：页面 STOP 后暂停全部调度（不再后台耗电/耗流量），
+ * START 恢复，DESTROY 清理；用户任务抛异常不中断调度。
  * 调度器可注入（{@link Scheduler}），便于单测用假调度器驱动。
+ *
+ * <p>两参构造器保持兼容：采用恒等间隔策略（请求多少调度多少）与纯日期时间时钟文案。
  */
 public final class PollingController {
 
@@ -53,6 +53,24 @@ public final class PollingController {
         }
     }
 
+    /** 刷新间隔策略：输入请求间隔与当前时刻，输出实际调度间隔（负数或 0 表示不调度）。 */
+    public interface IntervalPolicy {
+        long resolveInterval(String path, long requestedMs, long nowMs);
+    }
+
+    /** 时钟文案格式化：将毫秒时间戳渲染为展示文本。 */
+    public interface ClockFormatter {
+        String format(long nowMs);
+    }
+
+    private static final IntervalPolicy IDENTITY_POLICY = (path, requestedMs, nowMs) -> requestedMs;
+
+    private static final ClockFormatter DEFAULT_CLOCK_FORMATTER = nowMs -> {
+        SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA);
+        f.setTimeZone(TimeZone.getTimeZone("GMT+8"));
+        return f.format(new Date(nowMs));
+    };
+
     private final class Task {
         final Runnable userTask;
         final long intervalMs;
@@ -71,16 +89,30 @@ public final class PollingController {
     }
 
     private final Scheduler scheduler;
+    private final IntervalPolicy intervalPolicy;
+    private final ClockFormatter clockFormatter;
     private final List<Task> tasks = new ArrayList<>();
     private boolean started;
     private boolean destroyed;
 
     public PollingController(LifecycleOwner owner, Handler handler) {
-        this(owner, new HandlerScheduler(handler));
+        this(owner, new HandlerScheduler(handler), IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER);
+    }
+
+    public PollingController(LifecycleOwner owner, Handler handler,
+                             IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
+        this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter);
     }
 
     PollingController(LifecycleOwner owner, Scheduler scheduler) {
+        this(owner, scheduler, IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER);
+    }
+
+    PollingController(LifecycleOwner owner, Scheduler scheduler,
+                      IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
         this.scheduler = scheduler;
+        this.intervalPolicy = intervalPolicy != null ? intervalPolicy : IDENTITY_POLICY;
+        this.clockFormatter = clockFormatter != null ? clockFormatter : DEFAULT_CLOCK_FORMATTER;
         owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
             public void onStart(@NonNull LifecycleOwner owner) {
@@ -106,17 +138,17 @@ public final class PollingController {
         }
     }
 
-    /** 按 CachePolicy 节流规则周期刷新；页面不在前台时自动暂停。 */
+    /** 按注入的 IntervalPolicy 节流规则周期刷新；页面不在前台时自动暂停。 */
     public void start(Runnable task, long intervalMs, String path) {
         if (task == null || intervalMs <= 0) return;
         addTask(new Task(task, intervalMs, path, false));
     }
 
-    /** 北京时间时钟：立即刷新，此后每秒跳动；页面不可见时暂停。 */
+    /** 时钟：立即刷新，此后每秒跳动（文案由注入的 ClockFormatter 生成）；页面不可见时暂停。 */
     public void startClock(TextView textView) {
         if (textView == null) return;
         addTask(new Task(
-                () -> textView.setText(formatClockText(System.currentTimeMillis())),
+                () -> textView.setText(clockFormatter.format(System.currentTimeMillis())),
                 1000L, null, true));
     }
 
@@ -133,7 +165,7 @@ public final class PollingController {
             scheduler.post(task.scheduled, 0L);
             return;
         }
-        long delay = CachePolicy.refreshInterval(task.path, task.intervalMs);
+        long delay = intervalPolicy.resolveInterval(task.path, task.intervalMs, System.currentTimeMillis());
         if (delay > 0) {
             task.pending = true;
             scheduler.post(task.scheduled, delay);
@@ -144,7 +176,7 @@ public final class PollingController {
         if (task.pending || destroyed || !started) return;
         long delay = task.immediate
                 ? task.intervalMs
-                : CachePolicy.refreshInterval(task.path, task.intervalMs);
+                : intervalPolicy.resolveInterval(task.path, task.intervalMs, System.currentTimeMillis());
         if (delay > 0) {
             task.pending = true;
             scheduler.post(task.scheduled, delay);
@@ -181,14 +213,5 @@ public final class PollingController {
         destroyed = true;
         pauseAll();
         tasks.clear();
-    }
-
-    /** “MM-dd HH:mm:ss 北京时间 · 周X · 时段”文案（逻辑自 FinanceActivity 原样搬移）。 */
-    static String formatClockText(long nowMs) {
-        SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA);
-        f.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-        String phase = CalendarDomain.marketPhase(nowMs, null).label;
-        String wd = CalendarDomain.weekday(CalendarDomain.shanghaiDate(nowMs));
-        return f.format(new Date(nowMs)) + " 北京时间 · 周" + wd + " · " + phase;
     }
 }

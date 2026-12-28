@@ -3,5 +3,8 @@ plugins {
 }
 
 dependencies {
+    // Kernel types (ApiError/EventLogger/LiveState) moved to :core:kernel;
+    // re-exported here so existing dependents compile unchanged (see core/REUSE.md).
+    api project(":core:kernel")
     api libs.gson
 }
