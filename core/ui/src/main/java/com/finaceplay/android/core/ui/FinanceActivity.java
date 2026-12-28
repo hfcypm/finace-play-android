@@ -184,13 +184,13 @@ public abstract class FinanceActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         SparseArray<Parcelable> states = new SparseArray<>();
         collectRecyclerStates(getWindow().getDecorView(), states);
-        outState.putSparseArray(KEY_RECYCLER_STATES, states);
+        outState.putParcelable(KEY_RECYCLER_STATES, states);
     }
 
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        SparseArray<Parcelable> states = savedInstanceState.getSparseArray(KEY_RECYCLER_STATES);
+        SparseArray<Parcelable> states = savedInstanceState.getParcelable(KEY_RECYCLER_STATES, SparseArray.class);
         if (states != null && states.size() > 0) {
             restoreRecyclerStates(getWindow().getDecorView(), states);
         }
