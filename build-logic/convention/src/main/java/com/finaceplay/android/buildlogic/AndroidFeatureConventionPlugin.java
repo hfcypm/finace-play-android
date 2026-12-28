@@ -52,7 +52,7 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
         // ARouter$$Root$$<module> class registered in LogisticsCenter.loadRouterMap().
         deps.add("annotationProcessor", deps.project(Map.of("path", ":core:router-compiler")));
         target.getExtensions().configure(LibraryExtension.class, ext ->
-            ext.getDefaultConfig().getAnnotationProcessorOptions().getArguments()
+            ext.getDefaultConfig().getJavaCompileOptions().getAnnotationProcessorOptions().getArguments()
                 .put("AROUTER_MODULE_NAME", target.getName()));
     }
 }
