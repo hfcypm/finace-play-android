@@ -32,6 +32,7 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
             "androidx.fragment",
             "androidx.lifecycle.runtime",
             "androidx.lifecycle.viewmodel",
+            "androidx.lifecycle.livedata",
             "androidx.recyclerview",
             "androidx.swiperefreshlayout",
             "google.material",
