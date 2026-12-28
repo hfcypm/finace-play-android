@@ -13,7 +13,8 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * 内嵌密钥的解密入口：仓库里只保存密文（{@link #BLOB}），明文 API Key 从不进 Git。
+ * 内嵌密钥的解密入口（仅 debug 构建源码集，release 使用同名空桩，见 app/src/release）：
+ * 仓库里只保存密文（{@link #BLOB}），明文 API Key 从不进 Git。
  *
  * <p>格式：Base64( salt[16] || iv[16] || hmac-sha256[32] || ciphertext )。
  * 密钥派生：PBKDF2WithHmacSHA256(内置口令, salt, 200_000 次, 512 bit)，

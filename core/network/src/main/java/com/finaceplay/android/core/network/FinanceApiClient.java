@@ -3,6 +3,7 @@ package com.finaceplay.android.core.network;
 import com.finaceplay.android.core.common.ApiError;
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.EndpointCatalog;
+import com.finaceplay.android.core.common.EventLogger;
 import com.google.gson.JsonElement;
 
 import java.io.IOException;
@@ -53,17 +54,41 @@ public class FinanceApiClient {
     }
 
     private final Transport transport;
-    private final RequestBudget budget;
+    private volatile RequestBudget budget;
+    private final EventLogger eventLogger;
 
     public FinanceApiClient() {
-        this(new OkHttpTransport(), RequestBudget.fromEnvironment());
+        this(new OkHttpTransport(), RequestBudget.fromEnvironment(), new EventLogger());
     }
 
     public FinanceApiClient(Transport transport, RequestBudget budget) {
+        this(transport, budget, new EventLogger());
+    }
+
+    public FinanceApiClient(Transport transport, RequestBudget budget, EventLogger eventLogger) {
         this.transport = transport;
         this.budget = budget;
+        this.eventLogger = eventLogger == null ? EventLogger.NOOP : eventLogger;
         // 准入目录与 Web 端一致：未登记路径一律拒绝（在 permitted() 中校验）。
         if (EndpointCatalog.ENDPOINTS.isEmpty()) throw new IllegalStateException("endpoint catalog empty");
+    }
+
+    public EventLogger eventLogger() {
+        return eventLogger;
+    }
+
+    /** 设置页 RPM 热生效：替换预算对象（在途请求取本地引用，不受影响）。 */
+    public void setRequestsPerMinute(int limit) {
+        if (limit > 0) budget = new RequestBudget(limit);
+    }
+
+    public int requestsPerMinute() {
+        return budget.limit();
+    }
+
+    private void logHttp(String path, int attempt, long startedAt, String result) {
+        long ms = System.currentTimeMillis() - startedAt;
+        eventLogger.log("http", path + " attempt=" + (attempt + 1) + " ms=" + ms + " " + result);
     }
 
     /** Web buildQuery 的等价实现：跳过 null/空串，键排序后拼接（委托 {@link QueryCodec}）。 */
@@ -128,8 +153,15 @@ public class FinanceApiClient {
         if (!key.isEmpty()) headers.put("x-api-key", key);
         headers.put("accept", "application/json");
 
+        RequestBudget activeBudget = budget;
         for (int attempt = 0; ; attempt++) {
-            budget.take(ApiSession.credentialScope());
+            long startedAt = System.currentTimeMillis();
+            try {
+                activeBudget.take(ApiSession.credentialScope());
+            } catch (ApiError e) {
+                logHttp(path, attempt, startedAt, "budget-" + e.kind);
+                throw e;
+            }
             try {
                 BytesResult resp = transport.execute(url, headers, true);
                 String text = new String(resp.body, StandardCharsets.UTF_8);
@@ -137,14 +169,18 @@ public class FinanceApiClient {
                 if (!res.ok) {
                     ApiError err = ApiError.classify(res.code, res.message, res.status, res.requestId);
                     if (err.isRetryable() && attempt == 0) {
+                        logHttp(path, attempt, startedAt, "retry-" + err.kind + " status=" + res.status + " code=" + res.code);
                         sleep(err.kind == ApiError.Kind.RATE ? 1250 : 350);
                         continue;
                     }
                     // 非重试业务错误按原始响应返回，由 checked() 统一分类（与 Web upstream 行为一致）。
+                    logHttp(path, attempt, startedAt, "error-" + err.kind + " status=" + res.status + " code=" + res.code + " rid=" + res.requestId);
                     return res;
                 }
+                logHttp(path, attempt, startedAt, "ok status=" + res.status + " code=" + res.code);
                 return res;
             } catch (ApiError e) {
+                logHttp(path, attempt, startedAt, "error-" + e.kind);
                 if (e.isRetryable() && attempt == 0) {
                     sleep(e.kind == ApiError.Kind.RATE ? 1250 : 350);
                     continue;
@@ -155,9 +191,11 @@ public class FinanceApiClient {
                     ? new ApiError(ApiError.Kind.TIMEOUT, "接口请求超时")
                     : new ApiError(ApiError.Kind.NETWORK, "网络请求失败，请检查连接");
                 if (attempt == 0 && err.isRetryable()) {
+                    logHttp(path, attempt, startedAt, "retry-" + err.kind);
                     sleep(350);
                     continue;
                 }
+                logHttp(path, attempt, startedAt, "error-" + err.kind);
                 throw err;
             }
         }

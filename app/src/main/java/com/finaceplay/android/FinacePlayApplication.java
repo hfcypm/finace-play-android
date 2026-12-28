@@ -41,5 +41,7 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
+        // 设置页保存的 RPM 立即生效（此前只落盘、预算对象不重建，形同虚设）。
+        AppServices.get().applyRequestsPerMinute(FinancePrefs.getRequestsPerMinute(this));
     }
 }

@@ -1,5 +1,6 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.EventLogger;
 import com.finaceplay.android.core.network.FinanceApiClient;
 
 import java.util.concurrent.Executor;
@@ -11,6 +12,7 @@ import java.util.concurrent.Executor;
 public final class AppServices {
     private static volatile AppServices instance;
 
+    private final EventLogger eventLogger = new EventLogger();
     private final FinanceApiClient client;
     private final LiveStore store;
     private final StockBoardClient board;
@@ -25,7 +27,8 @@ public final class AppServices {
     private final NoticePdfClient noticePdf;
 
     private AppServices(Executor mainExecutor) {
-        this.client = new FinanceApiClient();
+        this.client = new FinanceApiClient(new com.finaceplay.android.core.network.OkHttpTransport(),
+            com.finaceplay.android.core.network.RequestBudget.fromEnvironment(), eventLogger);
         this.store = new LiveStore(mainExecutor);
         this.board = new StockBoardClient(client);
         this.market = new MarketRepository(client, store, board);
@@ -62,6 +65,9 @@ public final class AppServices {
     }
 
     public FinanceApiClient client() { return client; }
+    public EventLogger eventLogger() { return eventLogger; }
+    /** 设置页 RPM 热生效（同时持久化由调用方负责）。 */
+    public void applyRequestsPerMinute(int limit) { client.setRequestsPerMinute(limit); }
     public LiveStore store() { return store; }
     public StockBoardClient board() { return board; }
     public MarketRepository market() { return market; }
