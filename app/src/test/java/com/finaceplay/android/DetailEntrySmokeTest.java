@@ -38,6 +38,11 @@ public class DetailEntrySmokeTest {
         return i;
     }
 
+    /** R.id lookup that avoids depending on non-transitive library R fields from the app module. */
+    private static int idOf(Activity a, String name) {
+        return a.getResources().getIdentifier(name, "id", a.getPackageName());
+    }
+
     private static <T extends Activity> T create(Class<T> cls, String code, String title) {
         T activity = Robolectric.buildActivity(cls, intent(code, title))
             .create().start().resume().get();
@@ -50,11 +55,11 @@ public class DetailEntrySmokeTest {
     @Test
     public void stockDetailCreatesAndShowsHeroTitle() {
         StockDetailActivity a = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
-        TextView name = a.findViewById(R.id.tv_stock_name);
+        TextView name = a.findViewById(idOf(a, "tv_stock_name"));
         assertNotNull(name);
         assertEquals("贵州茅台", name.getText().toString());
-        assertNotNull(a.findViewById(R.id.tv_stock_price));
-        assertNotNull(a.findViewById(R.id.tv_stat_open));
+        assertNotNull(a.findViewById(idOf(a, "tv_stock_price")));
+        assertNotNull(a.findViewById(idOf(a, "tv_stat_open")));
     }
 
     @Test
