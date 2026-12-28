@@ -19,6 +19,9 @@ jsoup = "1.18.3"
 okhttp = "4.12.0"
 # Testing
 junit4 = "4.13.2"
+# ARouter compiler (vendored in :core:router-compiler) generates route tables with JavaPoet;
+# pinned to upstream-tested 1.8.0 (pure string generation, JDK 17 safe).
+javapoet = "1.8.0"
 okhttpMockWebServer = "4.12.0"
 # Robolectric: JVM-side Android runtime for activity inflation smoke tests (no emulator)
 robolectric = "4.14.1"
@@ -42,6 +45,7 @@ jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttpMockWebServer" }
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
+javapoet = { group = "com.squareup", name = "javapoet", version.ref = "javapoet" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 # Build-logic convention plugin dependencies
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "androidGradlePlugin" }

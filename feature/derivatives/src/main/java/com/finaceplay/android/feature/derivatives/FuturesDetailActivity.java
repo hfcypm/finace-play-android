@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 import android.view.View;
 
@@ -30,6 +32,7 @@ import java.util.List;
  * 期货合约详情（对应 Web `/futures/[code]`）：一年日 K、日内分时、基差（45 日）、
  * 仓单（45 日）、合约多空持仓与公司多空历史、公司品种持仓、未来 30 日交易日程、F10 基本面（受限标注）。
  */
+@Route(path = "/futures/detail", name = "期货详情")
 public final class FuturesDetailActivity extends FinanceActivity {
     private ActivityFuturesDetailBinding binding;
     private String code = "";

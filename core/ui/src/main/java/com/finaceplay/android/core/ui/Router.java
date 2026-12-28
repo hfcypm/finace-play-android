@@ -3,11 +3,15 @@ package com.finaceplay.android.core.ui;
 import android.content.Context;
 import android.content.Intent;
 
+import com.finaceplay.android.core.arouter.facade.Postcard;
+import com.finaceplay.android.core.arouter.launcher.ARouter;
 import com.finaceplay.android.core.common.RouteKeys;
 
 /**
- * 跨模块路由（字符串类名 Intent，避免 feature 间编译依赖）：
- * Activity 均在 :app 清单中显式注册（与 android-play-java 模式一致）。
+ * 跨模块路由（ARouter 源码级内嵌驱动，见 core/router-api/NOTICE）：
+ * 各 feature 详情/列表页以 @Route(path) 注册到生成路由表（ARouter$$Root$$<module>），
+ * 本类负责「标的分类 → 路径」映射与导航执行；ARouter 未命中或未初始化时回退到
+ * 字符串类名 Intent 的旧路径（绞杀者过渡，保证深链与清单注册行为不变）。
  * 标的分类规则与 Web shell 一致：期权后缀→期权、期货交易所后缀→期货、
  * .OF→基金、.TI / 000xxx.SH / 399xxx.SZ / 899xxx.BJ→指数，其余→股票。
  */
@@ -35,6 +39,76 @@ public final class Router {
     public static final String ACT_API_BROWSER = "com.finaceplay.android.feature.meta.ApiBrowserActivity";
     public static final String ACT_SETTINGS = "com.finaceplay.android.feature.meta.SettingsActivity";
 
+    // ARouter paths (must match @Route(path=...) on the activities; group = first segment).
+    public static final String PATH_DASHBOARD = "/dashboard/main";
+    public static final String PATH_MARKET = "/market/main";
+    public static final String PATH_WATCHLIST = "/market/watchlist";
+    public static final String PATH_STOCK_DETAIL = "/stock/detail";
+    public static final String PATH_INDICES = "/index/main";
+    public static final String PATH_INDEX_DETAIL = "/index/detail";
+    public static final String PATH_FUND = "/fund/main";
+    public static final String PATH_FUND_DETAIL = "/fund/detail";
+    public static final String PATH_FUTURES = "/futures/main";
+    public static final String PATH_FUTURES_DETAIL = "/futures/detail";
+    public static final String PATH_OPTIONS = "/options/main";
+    public static final String PATH_OPTION_DETAIL = "/option/detail";
+    public static final String PATH_SPECIALS = "/specials/main";
+    public static final String PATH_NEWS = "/news/main";
+    public static final String PATH_ARTICLE = "/news/article";
+    public static final String PATH_NOTICE = "/news/notice";
+    public static final String PATH_SEARCH = "/meta/search";
+    public static final String PATH_IPO = "/meta/ipo";
+    public static final String PATH_HK_IPO = "/meta/hkIpo";
+    public static final String PATH_DUMP = "/meta/dump";
+    public static final String PATH_API_BROWSER = "/meta/apiBrowser";
+    public static final String PATH_SETTINGS = "/meta/settings";
+
+    /** Activity 全类名 → 路由路径；未登记返回 null（调用方走 Intent 回退）。 */
+    public static String pathForActivity(String activityClass) {
+        if (ACT_DASHBOARD.equals(activityClass)) return PATH_DASHBOARD;
+        if (ACT_MARKET.equals(activityClass)) return PATH_MARKET;
+        if (ACT_WATCHLIST.equals(activityClass)) return PATH_WATCHLIST;
+        if (ACT_STOCK.equals(activityClass)) return PATH_STOCK_DETAIL;
+        if (ACT_INDICES.equals(activityClass)) return PATH_INDICES;
+        if (ACT_INDEX_DETAIL.equals(activityClass)) return PATH_INDEX_DETAIL;
+        if (ACT_FUND.equals(activityClass)) return PATH_FUND;
+        if (ACT_FUND_DETAIL.equals(activityClass)) return PATH_FUND_DETAIL;
+        if (ACT_FUTURES.equals(activityClass)) return PATH_FUTURES;
+        if (ACT_FUTURES_DETAIL.equals(activityClass)) return PATH_FUTURES_DETAIL;
+        if (ACT_OPTIONS.equals(activityClass)) return PATH_OPTIONS;
+        if (ACT_OPTION_DETAIL.equals(activityClass)) return PATH_OPTION_DETAIL;
+        if (ACT_SPECIALS.equals(activityClass)) return PATH_SPECIALS;
+        if (ACT_NEWS.equals(activityClass)) return PATH_NEWS;
+        if (ACT_ARTICLE.equals(activityClass)) return PATH_ARTICLE;
+        if (ACT_NOTICE.equals(activityClass)) return PATH_NOTICE;
+        if (ACT_SEARCH.equals(activityClass)) return PATH_SEARCH;
+        if (ACT_IPO.equals(activityClass)) return PATH_IPO;
+        if (ACT_HK.equals(activityClass)) return PATH_HK_IPO;
+        if (ACT_DUMP.equals(activityClass)) return PATH_DUMP;
+        if (ACT_API_BROWSER.equals(activityClass)) return PATH_API_BROWSER;
+        if (ACT_SETTINGS.equals(activityClass)) return PATH_SETTINGS;
+        return null;
+    }
+
+    private static Postcard postcard(String path) {
+        if (path == null) return null;
+        try {
+            return ARouter.getInstance().build(path);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    /** @return true 表示已由 ARouter 打开目标页；false 表示应走 Intent 回退。 */
+    private static boolean navigate(Context context, Postcard postcard) {
+        if (postcard == null) return false;
+        try {
+            return postcard.navigation(context) != null;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private Router() {
     }
 
@@ -45,10 +119,17 @@ public final class Router {
     }
 
     public static void start(Context context, String activityClass) {
+        if (navigate(context, postcard(pathForActivity(activityClass)))) return;
         context.startActivity(intent(context, activityClass));
     }
 
     public static void start(Context context, String activityClass, String code, String title) {
+        Postcard postcard = postcard(pathForActivity(activityClass));
+        if (postcard != null) {
+            if (code != null) postcard.withString(RouteKeys.EXTRA_CODE, code);
+            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
+            if (navigate(context, postcard)) return;
+        }
         Intent i = intent(context, activityClass);
         if (code != null) i.putExtra(RouteKeys.EXTRA_CODE, code);
         if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
@@ -76,6 +157,14 @@ public final class Router {
 
     public static void openTicker(Context context, String thscode, String assetType, String title) {
         String target = classify(thscode, assetType);
+        Postcard postcard = postcard(pathForActivity(target));
+        if (postcard != null) {
+            postcard.withString(RouteKeys.EXTRA_CODE, thscode == null ? "" : thscode);
+            postcard.withString(RouteKeys.EXTRA_THCODE, thscode == null ? "" : thscode);
+            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
+            if (assetType != null) postcard.withString(RouteKeys.EXTRA_ASSET_TYPE, assetType);
+            if (navigate(context, postcard)) return;
+        }
         Intent i = intent(context, target);
         i.putExtra(RouteKeys.EXTRA_CODE, thscode == null ? "" : thscode);
         i.putExtra(RouteKeys.EXTRA_THCODE, thscode == null ? "" : thscode);
@@ -85,6 +174,13 @@ public final class Router {
     }
 
     public static void openArticle(Context context, String encodedSeq, String url, String title) {
+        Postcard postcard = postcard(PATH_ARTICLE);
+        if (postcard != null) {
+            if (encodedSeq != null) postcard.withString(RouteKeys.EXTRA_ID, encodedSeq);
+            if (url != null) postcard.withString(RouteKeys.EXTRA_URL, url);
+            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
+            if (navigate(context, postcard)) return;
+        }
         Intent i = intent(context, ACT_ARTICLE);
         if (encodedSeq != null) i.putExtra(RouteKeys.EXTRA_ID, encodedSeq);
         if (url != null) i.putExtra(RouteKeys.EXTRA_URL, url);
@@ -93,6 +189,13 @@ public final class Router {
     }
 
     public static void openNotice(Context context, String seq, String title, String url) {
+        Postcard postcard = postcard(PATH_NOTICE);
+        if (postcard != null) {
+            if (seq != null) postcard.withString(RouteKeys.EXTRA_SEQ, seq);
+            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
+            if (url != null) postcard.withString(RouteKeys.EXTRA_URL, url);
+            if (navigate(context, postcard)) return;
+        }
         Intent i = intent(context, ACT_NOTICE);
         if (seq != null) i.putExtra(RouteKeys.EXTRA_SEQ, seq);
         if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);

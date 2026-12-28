@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.market;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import com.finaceplay.android.core.common.Endpoints;
 
 import android.os.Bundle;
@@ -34,6 +36,7 @@ import java.util.Map;
  * 行情中心（对应 Web `/market`）：全市场 A 股分页聚合（1000/页）、代码/名称搜索、行业筛选、
  * 自选范围切换与最多 4 只个股归一化走势对比（长按行选择）。行情缺失显示 `--`，不填充。
  */
+@Route(path = "/market/main", name = "行情")
 public final class MarketActivity extends FinanceActivity {
     private ActivityMarketBinding binding;
     private RowAdapter adapter;

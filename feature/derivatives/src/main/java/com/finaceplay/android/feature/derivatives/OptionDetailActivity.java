@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -24,6 +26,7 @@ import java.util.List;
  * 期权详情（对应 Web `/options/[code]`）：合约要素（行权价/标的/乘数/保证金/手续费/认购认沽）、
  * 一年日 K、日内分时、交易日程时间轴。
  */
+@Route(path = "/option/detail", name = "期权详情")
 public final class OptionDetailActivity extends FinanceActivity {
     private ActivityOptionDetailBinding binding;
     private String code = "";

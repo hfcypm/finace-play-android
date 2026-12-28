@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -18,6 +20,7 @@ import com.finaceplay.android.feature.news.databinding.ActivityArticleBinding;
  * 资讯文章（对应 Web `/news/article?seq=`）：标题/来源/发布时间/摘要/正文（HTML 清洗后展示），
  * 「浏览器查看原文」「复制链接」在审计受限（seq 非法）时降级为仅原文链接。
  */
+@Route(path = "/news/article", name = "文章详情")
 public final class ArticleActivity extends FinanceActivity {
     private ActivityArticleBinding binding;
     private String encodedSeq = "";

@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -21,6 +23,7 @@ import java.util.List;
  * A股新股申购（对应 Web `/ipo`）：市场（沪深/北交所）× 状态（申购/待上市/已上市）筛选的新股日历列表，
  * 以及交易日历（最近交易日高亮，含交易时段文案）。点击新股行直达个股（上市代码可识别时）。
  */
+@Route(path = "/meta/ipo", name = "新股发行")
 public final class IpoActivity extends FinanceActivity {
     private ActivityIpoBinding binding;
     private SectionView secList, secCalendar;

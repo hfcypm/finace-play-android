@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.specials;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 import android.view.View;
 
@@ -27,6 +29,7 @@ import java.util.Set;
  * 与营业部历史和经典记录、热股榜（含归一化补价）与个股热度趋势、飙升榜、异动监控、异动分析、
  * 竞价风向标与竞价机会、筹码形态（受限）、成交额预测。点击个股行进入个股详情。
  */
+@Route(path = "/specials/main", name = "专题")
 public final class SpecialsActivity extends FinanceActivity {
     private ActivitySpecialsBinding binding;
     private final Set<String> loadedTabs = new HashSet<>();

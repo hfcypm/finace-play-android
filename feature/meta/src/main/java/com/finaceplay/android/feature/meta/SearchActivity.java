@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -19,6 +21,7 @@ import java.util.List;
  * 全局搜索（对应 Web shell 全局搜索）：220ms 防抖后 calling ticker_search（limit 20），
  * 结果按 Router.classify 分发到个股/指数/基金/期货/期权详情。输入完整代码（6 位数字+后缀）可直达。
  */
+@Route(path = "/meta/search", name = "搜索")
 public final class SearchActivity extends FinanceActivity {
     private ActivitySearchBinding binding;
     private RowAdapter adapter;

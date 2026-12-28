@@ -1,0 +1,8 @@
+plugins {
+    alias(libs.plugins.finace.jvm.library)
+}
+
+// Vendored from Alibaba ARouter (arouter-annotation), package-relocated.
+// See NOTICE in :core:router-api. Pure JVM: annotations + route model types only.
+dependencies {
+}

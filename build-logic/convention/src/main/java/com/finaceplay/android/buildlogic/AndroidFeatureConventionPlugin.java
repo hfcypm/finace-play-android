@@ -1,6 +1,8 @@
 package com.finaceplay.android.buildlogic;
 
 import java.util.Map;
+
+import com.android.build.api.dsl.LibraryExtension;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.VersionCatalog;
@@ -44,5 +46,13 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
         }
 
         deps.add("testImplementation", libs.findLibrary("junit4").orElseThrow());
+
+        // Vendored ARouter compiler (source-level integration): every feature module
+        // runs the route processor; module name = project name feeds the generated
+        // ARouter$$Root$$<module> class registered in LogisticsCenter.loadRouterMap().
+        deps.add("annotationProcessor", deps.project(Map.of("path", ":core:router-compiler")));
+        target.getExtensions().configure(LibraryExtension.class, ext ->
+            ext.getDefaultConfig().getAnnotationProcessorOptions().getArguments()
+                .put("AROUTER_MODULE_NAME", target.getName()));
     }
 }

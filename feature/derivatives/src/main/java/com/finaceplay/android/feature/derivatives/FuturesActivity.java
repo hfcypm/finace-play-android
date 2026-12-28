@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -33,6 +35,7 @@ import java.util.Set;
  * 品种文本筛选、多空持仓（按交易日）、公司品种持仓（1–5 品种）、主连基差最新。
  * 点击合约进入期货详情（日 K/分时/基差/仓单/持仓/交易日程）。
  */
+@Route(path = "/futures/main", name = "期货列表")
 public final class FuturesActivity extends FinanceActivity {
     private ActivityFuturesBinding binding;
     private RowAdapter adContracts, adPositions, adCompany, adBasis, adVarieties;

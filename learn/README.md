@@ -29,6 +29,7 @@
 | L6 工程化 | [11 测试与 CI 工程化](11-testing-and-ci.md) | JVM 单测、Robolectric 进入测试、CI 日志注解透出 | 没有真机的情况下怎么测崩溃 |
 | 总结 | [12 事故复盘清单](12-incident-retrospectives.md) | 五次真实崩溃/失败的根因与防线 | 前面所有设计的来由 |
 | 架构师评审 | [13 文档缺口与 core 可复用性审计](13-architecture-review.md) | P0~P2 缺口清单、core 逐模块搬/不搬判定、五步搬迁法 | 从「读懂项目」升到「评审与移植项目」 |
+| 实战改造 | [14 ARouter 源码级内嵌与路由重构](14-arouter-vendored-router.md) | 内嵌上游源码、注册注入点改造、约定插件接线、与 FinanceNavigator/深链适配 | 看一次完整的「引入大型框架并改造」是怎么落地的 |
 
 ## 项目全景（先有个印象）
 

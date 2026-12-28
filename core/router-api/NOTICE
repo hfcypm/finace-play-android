@@ -1,0 +1,14 @@
+This module (together with :core:router-annotations and :core:router-compiler)
+is vendored from Alibaba ARouter, upstream commit 08b926a5cd603721afbef95efd30884ba25b5a65
+(Apache License 2.0; full text in LICENSE-arouter).
+
+Source-level modifications for finace-play:
+1. Package relocation: com.alibaba.android.arouter -> com.finaceplay.android.core.arouter
+   (all sources, generated-code package constants, consumer rules, processor registry).
+2. The arouter-gradle-plugin dependency is removed. LogisticsCenter.loadRouterMap()
+   (the bytecode-injection point upstream) now contains an explicit source-level
+   registration list of per-module ARouter$$Root$$<module> classes.
+3. @AutoService annotations are replaced by a hand-written
+   META-INF/services/javax.annotation.processing.Processor file (JDK 17 friendly).
+4. Modules are built by this repo's convention plugins; annotation processing is
+   wired via AndroidFeatureConventionPlugin (AROUTER_MODULE_NAME = project name).

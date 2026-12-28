@@ -1,0 +1,3 @@
+com.finaceplay.android.core.arouter.compiler.processor.RouteProcessor,aggregating
+com.finaceplay.android.core.arouter.compiler.processor.AutowiredProcessor,aggregating
+com.finaceplay.android.core.arouter.compiler.processor.InterceptorProcessor,aggregating

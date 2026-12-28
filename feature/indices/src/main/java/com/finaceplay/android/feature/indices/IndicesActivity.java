@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import com.finaceplay.android.core.common.Endpoints;
 
 import android.os.Bundle;
@@ -25,6 +27,7 @@ import java.util.List;
  * 指数与板块（对应 Web `/indices`）：概念/行业/区域/特色四库目录合并指数快照涨跌幅、
  * 涨幅榜排序、新上概念（受限接口按权限状态展示）。点击进入指数详情。
  */
+@Route(path = "/index/main", name = "指数列表")
 public final class IndicesActivity extends FinanceActivity {
     private ActivityIndicesBinding binding;
     private RowAdapter adapter;

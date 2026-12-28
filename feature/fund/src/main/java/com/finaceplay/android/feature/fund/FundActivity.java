@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.fund;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 import android.view.View;
 import android.text.Editable;
@@ -30,6 +32,7 @@ import java.util.List;
  * 并支持检索命中基金直达详情。
  * 页面状态由 FundViewModel 以 UiState 发布，本类只负责渲染（试点模式，后续页面照此拆分）。
  */
+@Route(path = "/fund/main", name = "基金列表")
 public final class FundActivity extends FinanceActivity {
 
     private ActivityFundBinding binding;

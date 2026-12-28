@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -21,6 +23,7 @@ import java.util.List;
  * 港股新股（对应 Web `/hk`）：状态（申购中/待上市）筛选的港股 IPO 列表、点选行加载发行详情
  * （issue_code 查询）、公开申请列表（页码分页）。
  */
+@Route(path = "/meta/hkIpo", name = "港股新股")
 public final class HkIpoActivity extends FinanceActivity {
     private ActivityHkIpoBinding binding;
     private SectionView secList, secDetail, secApps;

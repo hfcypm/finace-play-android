@@ -1,11 +1,12 @@
 package com.finaceplay.android.core.ui;
 
 import android.content.Context;
-import android.content.Intent;
 
-import com.finaceplay.android.core.common.RouteKeys;
 
-/** FinanceNavigator 的默认实现：全部走 Router 字符串类名 Intent。 */
+/**
+ * FinanceNavigator 的默认实现：全部走 Router（ARouter 驱动，Intent 回退）。
+ * ARouter 在 FinacePlayApplication 中初始化；未初始化/未命中时 Router 自动回退。
+ */
 public final class RouterNavigator implements FinanceNavigator {
     public static final RouterNavigator INSTANCE = new RouterNavigator();
 
@@ -46,11 +47,7 @@ public final class RouterNavigator implements FinanceNavigator {
 
     @Override
     public void openNotice(Context context, String seq, String title, String url) {
-        Intent i = Router.intent(context, Router.ACT_NOTICE);
-        if (seq != null) i.putExtra(RouteKeys.EXTRA_SEQ, seq);
-        if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
-        if (url != null) i.putExtra(RouteKeys.EXTRA_URL, url);
-        context.startActivity(i);
+        Router.openNotice(context, seq, title, url);
     }
 
     @Override

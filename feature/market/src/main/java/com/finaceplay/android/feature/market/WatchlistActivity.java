@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.market;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import com.finaceplay.android.core.common.Endpoints;
 
 import android.os.Bundle;
@@ -23,6 +25,7 @@ import java.util.List;
  * 自选股（对应 Web `/watchlist`）：terminal_watchlist 自选集合的行情 + 估值快照补齐市盈率；
  * 换手率与总市值上游未提供时显示 `--`。空自选给出明确引导，不展示演示行情。
  */
+@Route(path = "/market/watchlist", name = "自选股")
 public final class WatchlistActivity extends FinanceActivity {
     private ActivityWatchlistBinding binding;
     private RowAdapter adapter;

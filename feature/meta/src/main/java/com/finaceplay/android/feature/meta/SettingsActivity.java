@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -17,6 +19,7 @@ import com.finaceplay.android.feature.meta.databinding.ActivitySettingsBinding;
  * 设置（对应 Web `/settings`）：服务器地址 + 每分钟请求数（持久化）、连接测试（实测耗时）、
  * 会话密钥（仅内存，重启失效，与 Web 一致）、主题（深色默认）、字号四档（0.9/1.0/1.1/1.2)、自选清空。
  */
+@Route(path = "/meta/settings", name = "设置")
 public final class SettingsActivity extends FinanceActivity {
     private ActivitySettingsBinding binding;
     private SectionView secConn, secServer, secKey, secPrefs, secWatchlist, secPerms;

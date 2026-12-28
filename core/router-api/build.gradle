@@ -1,0 +1,15 @@
+plugins {
+    alias(libs.plugins.finace.android.library)
+}
+
+android {
+    namespace = "com.finaceplay.android.core.arouter"
+}
+
+// Vendored from Alibaba ARouter (arouter-api), package-relocated and adapted:
+// registration happens in LogisticsCenter.loadRouterMap() at source level
+// (no arouter-gradle-plugin). See NOTICE.
+dependencies {
+    api project(":core:router-annotations")
+    api libs.androidx.core
+}

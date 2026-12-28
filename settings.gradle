@@ -62,6 +62,12 @@ include(":core:common")
 include(":core:model")
 include(":core:network")
 include(":core:datastore")
+
+// Vendored generic router (Alibaba ARouter source-level adaptation, see core/router-api/NOTICE):
+// annotations (pure JVM) + compiler (annotation processor) + api (Android library).
+include(":core:router-annotations")
+include(":core:router-compiler")
+include(":core:router-api")
 include(":core:data")
 include(":core:designsystem")
 include(":core:ui")

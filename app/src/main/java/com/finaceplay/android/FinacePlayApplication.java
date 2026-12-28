@@ -6,6 +6,7 @@ import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.finaceplay.android.core.arouter.launcher.ARouter;
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.EmbeddedKey;
 import com.finaceplay.android.core.data.AppServices;
@@ -41,6 +42,13 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
+        // Vendored ARouter (source-level): route tables were registered in
+        // LogisticsCenter.loadRouterMap(); no gradle-plugin scanning at runtime.
+        if (BuildConfig.DEBUG) {
+            ARouter.openLog();
+            ARouter.openDebug();
+        }
+        ARouter.getInstance().init(this);
         // 设置页保存的 RPM 立即生效（此前只落盘、预算对象不重建，形同虚设）。
         AppServices.get().applyRequestsPerMinute(FinancePrefs.getRequestsPerMinute(this));
     }

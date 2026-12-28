@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.arouter.facade.annotation.Route;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,6 +24,7 @@ import java.util.List;
  * 期权（对应 Web `/options`）：期权品种筛选 + 合约列表（limit 1000 分页取数）、
  * 文本筛选（品种/代码/名称/认购认沽）。点击合约进入期权详情。
  */
+@Route(path = "/options/main", name = "期权列表")
 public final class OptionsActivity extends FinanceActivity {
     private ActivityOptionsBinding binding;
     private RowAdapter adapter;
