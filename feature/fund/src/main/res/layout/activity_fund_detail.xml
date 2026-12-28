@@ -297,7 +297,7 @@
             android:id="@+id/btn_fund_watchlist"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="☆ 加入自选" />
 <TextView
@@ -1113,7 +1113,7 @@
             android:id="@+id/btn_etf_compare"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="加载对比" />
 <com.finaceplay.android.core.ui.LineChartView
@@ -2368,7 +2368,7 @@
             android:id="@+id/btn_bt_run"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="运行回测" />
 <TextView

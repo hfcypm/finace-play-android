@@ -33,7 +33,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Verify architecture boundaries
-        run: ./gradlew verifyArchitecture
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew verifyArchitecture 2>&1 | tee gradle-verify.log || {
+            grep -E "(error:|FAILURE:|What went wrong|Forbidden|Exception:|Caused by:|could not|Could not)" gradle-verify.log | tail -n 20 | while IFS= read -r line; do
+              echo "::error title=Verify Failure::$line"
+            done
+            exit 1
+          }
 
       - name: Run JVM unit tests
         shell: bash
@@ -45,6 +53,27 @@ jobs:
             done
             exit 1
           }
+
+      - name: Surface unit test failures
+        if: always()
+        shell: bash
+        run: |
+          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+            [ -f "$xml" ] || continue
+            python3 - "$xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          tree = ET.parse(sys.argv[1])
+          for tc in tree.getroot().iter('testcase'):
+              for node in list(tc):
+                  if node.tag in ('failure', 'error'):
+                      text = (node.text or '')[:4000]
+                      print('::error title=Unit Test Failure::' + tc.get('classname','') + '.' + tc.get('name','') + ' :: ' + (node.get('message') or '').replace('\n',' ')[:600])
+                      for ln in text.splitlines()[:60]:
+                          print('::error title=Stack::' + ln.replace('%','').strip()[:300])
+                      print('::error title=EndFailure::---')
+          PY
+          done
+          true
 
       - name: Run Android Lint on app module
         shell: bash

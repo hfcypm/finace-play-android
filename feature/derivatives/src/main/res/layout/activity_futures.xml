@@ -145,7 +145,7 @@
             android:id="@+id/btn_futures_date_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="加载持仓" />
 <TextView
@@ -194,7 +194,7 @@
             android:id="@+id/btn_company_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="加载公司品种持仓" />
 <TextView

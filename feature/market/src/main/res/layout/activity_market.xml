@@ -98,7 +98,7 @@
             android:id="@+id/btn_clear_compare"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="清空已选" /></LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingTop="10dp" android:paddingEnd="12dp" android:paddingBottom="10dp"><TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="名称 / 代码" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="涨跌幅" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /></LinearLayout><View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:background="@drawable/fp_bg_divider" />

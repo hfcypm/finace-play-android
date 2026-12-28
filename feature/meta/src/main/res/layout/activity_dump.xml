@@ -137,7 +137,7 @@
             android:id="@+id/btn_dump_dailyk"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="获取下载链接" />
 <TextView
@@ -245,7 +245,7 @@
             android:id="@+id/btn_dump_dailyk10d"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="获取下载链接" />
 <TextView
@@ -353,7 +353,7 @@
             android:id="@+id/btn_dump_factors"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="获取下载链接" />
 <TextView
@@ -395,7 +395,7 @@
             android:id="@+id/btn_diag_refresh"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="刷新诊断日志" />
 <TextView

@@ -70,6 +70,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+
     lint {
         abortOnError = true
         checkReleaseBuilds = false
@@ -122,4 +126,5 @@ dependencies {
     implementation libs.gson
 
     testImplementation libs.junit4
+    testImplementation libs.robolectric
 }

@@ -81,7 +81,7 @@
             android:id="@+id/btn_stock_watchlist"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="＋ 加入自选" />
     </LinearLayout>
@@ -945,7 +945,7 @@
             android:id="@+id/btn_compare_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="加载对比报表" />
 <androidx.recyclerview.widget.RecyclerView
