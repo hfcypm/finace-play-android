@@ -37,7 +37,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew verifyArchitecture 2>&1 | tee gradle-verify.log || {
-            grep -E "(error:|FAILURE:|What went wrong|Forbidden|Exception:|Caused by:|could not|Could not)" gradle-verify.log | tail -n 20 | while IFS= read -r line; do
+            grep -E "(error:|FAILURE:|What went wrong|Forbidden|Exception:|Caused by:|could not|Could not|symbol:|location:)" gradle-verify.log | tail -n 30 | while IFS= read -r line; do
               echo "::error title=Verify Failure::$line"
             done
             exit 1
