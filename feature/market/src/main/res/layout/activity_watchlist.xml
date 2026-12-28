@@ -34,10 +34,9 @@
             android:id="@+id/btn_watchlist_clear"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+           
             android:layout_marginTop="8dp"
-            android:text="清空自选"
-            android:textSize="14sp" /></LinearLayout>
+            android:text="清空自选" /></LinearLayout>
 <androidx.recyclerview.widget.RecyclerView android:id="@+id/list_watchlist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </LinearLayout>

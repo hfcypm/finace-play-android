@@ -6,9 +6,9 @@
     android:foreground="?attr/selectableItemBackgroundBorderless"
     android:minHeight="@dimen/fp_list_row_min_height"
     android:orientation="vertical"
-    android:paddingStart="8dp"
+    android:paddingStart="12dp"
     android:paddingTop="10dp"
-    android:paddingEnd="8dp"
+    android:paddingEnd="12dp"
     android:paddingBottom="10dp">
 
     <LinearLayout

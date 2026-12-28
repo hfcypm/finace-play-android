@@ -110,7 +110,7 @@
             android:textColorHint="@color/fp_text_tertiary"
             android:textSize="13sp" />
 <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
-<com.google.android.material.chip.ChipGroup android:id="@+id/chip_plates" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" />
+<com.google.android.material.chip.ChipGroup android:id="@+id/chip_plates" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" android:background="@drawable/fp_bg_tabs" android:padding="4dp" />
 </HorizontalScrollView>
 <TextView
             android:id="@+id/tv_futures_status"
@@ -124,7 +124,7 @@
 <TextView android:id="@+id/futures_error_top" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="12sp" android:visibility="gone" />
 </LinearLayout>
 <androidx.recyclerview.widget.RecyclerView android:id="@+id/list_futures" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" />
-<LinearLayout android:id="@+id/container_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="12dp" android:layout_marginEnd="16dp" android:layout_marginBottom="12dp" android:background="@drawable/fp_bg_card" android:orientation="vertical" android:padding="16dp">
 <EditText
             android:id="@+id/et_futures_date"
             android:layout_width="match_parent"
@@ -143,10 +143,9 @@
             android:id="@+id/btn_futures_date_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+           
             android:layout_marginTop="10dp"
-            android:text="加载持仓"
-            android:textSize="14sp" />
+            android:text="加载持仓" />
 <TextView
             android:id="@+id/tv_futures_pos_status"
             android:layout_width="match_parent"
@@ -156,7 +155,7 @@
             android:textColor="@color/fp_text_secondary"
             android:textSize="12sp" />
 </LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/list_futures_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
-<LinearLayout android:id="@+id/container_futures_company" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_company" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="12dp" android:layout_marginEnd="16dp" android:layout_marginBottom="12dp" android:background="@drawable/fp_bg_card" android:orientation="vertical" android:padding="16dp">
 <Spinner
             android:id="@+id/sp_fut_company_filter"
             android:layout_width="match_parent"
@@ -193,10 +192,9 @@
             android:id="@+id/btn_company_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+           
             android:layout_marginTop="10dp"
-            android:text="加载公司品种持仓"
-            android:textSize="14sp" />
+            android:text="加载公司品种持仓" />
 <TextView
             android:id="@+id/tv_company_status"
             android:layout_width="match_parent"
@@ -206,7 +204,7 @@
             android:textColor="@color/fp_text_secondary"
             android:textSize="12sp" />
 </LinearLayout><androidx.recyclerview.widget.RecyclerView android:id="@+id/list_company_positions" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingStart="8dp" android:paddingTop="8dp" android:paddingEnd="8dp" android:paddingBottom="12dp" /></LinearLayout>
-<LinearLayout android:id="@+id/container_futures_varieties" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/fp_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:id="@+id/container_futures_varieties" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="12dp" android:layout_marginEnd="16dp" android:layout_marginBottom="12dp" android:background="@drawable/fp_bg_card" android:orientation="vertical" android:padding="16dp">
 <EditText
             android:id="@+id/et_varieties_date"
             android:layout_width="match_parent"
@@ -245,7 +243,7 @@
         android:layout_margin="8dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
