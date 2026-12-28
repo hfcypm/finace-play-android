@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Web topbar: sticky, backdrop-blur over ink-950/90 approx via 90% alpha token, bottom 1px line -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <color android:color="@color/fp_bg" />
+        <color android:color="@color/fp_topbar_bg" />
     </item>
     <item android:layout_gravity="bottom" android:height="1dp">
         <color android:color="@color/fp_line" />

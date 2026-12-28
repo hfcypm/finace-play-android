@@ -5,7 +5,9 @@
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <TextView
+    
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
         android:tag="fp_section_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
