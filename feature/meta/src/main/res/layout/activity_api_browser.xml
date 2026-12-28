@@ -118,21 +118,21 @@
             android:id="@+id/btn_api_send"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="发送请求" />
 <Button
             android:id="@+id/btn_api_copy_curl"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="复制 cURL" />
 <Button
             android:id="@+id/btn_api_copy_link"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-           
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="复制请求链接" />
     </LinearLayout>

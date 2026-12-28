@@ -16,16 +16,34 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 import com.finaceplay.android.core.common.RouteKeys;
+import com.finaceplay.android.feature.dashboard.DashboardActivity;
+import com.finaceplay.android.feature.derivatives.FuturesActivity;
 import com.finaceplay.android.feature.derivatives.FuturesDetailActivity;
 import com.finaceplay.android.feature.derivatives.OptionDetailActivity;
+import com.finaceplay.android.feature.derivatives.OptionsActivity;
+import com.finaceplay.android.feature.fund.FundActivity;
 import com.finaceplay.android.feature.fund.FundDetailActivity;
 import com.finaceplay.android.feature.indices.IndexDetailActivity;
+import com.finaceplay.android.feature.indices.IndicesActivity;
+import com.finaceplay.android.feature.market.MarketActivity;
+import com.finaceplay.android.feature.market.WatchlistActivity;
+import com.finaceplay.android.feature.meta.ApiBrowserActivity;
+import com.finaceplay.android.feature.meta.DumpActivity;
+import com.finaceplay.android.feature.meta.HkIpoActivity;
+import com.finaceplay.android.feature.meta.IpoActivity;
+import com.finaceplay.android.feature.meta.SearchActivity;
+import com.finaceplay.android.feature.meta.SettingsActivity;
+import com.finaceplay.android.feature.news.ArticleActivity;
+import com.finaceplay.android.feature.news.NewsActivity;
+import com.finaceplay.android.feature.news.NoticeActivity;
+import com.finaceplay.android.feature.specials.SpecialsActivity;
 import com.finaceplay.android.feature.stock.StockDetailActivity;
 
 /**
- * 详情页进入冒烟测试（Robolectric）：真实执行 onCreate/布局膨胀/首帧渲染，
- * 复现「进入个股崩溃」类问题。ViewModel 的网络加载在后台线程进行，
- * 这里只验证同步路径与主线程回调（ShadowLooper.idleMainLooper 刷出首帧）。
+ * 页面进入冒烟测试（Robolectric）：真实执行 onCreate/布局膨胀/首帧渲染，
+ * 复现「进入个股崩溃」类问题（按钮缺 layout_height 导致 InflateException）。
+ * ViewModel 的网络加载在后台线程进行，这里只验证同步路径与主线程回调
+ * （ShadowLooper.idleMainLooper 刷出首帧）。
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {35})
@@ -50,6 +68,10 @@ public class DetailEntrySmokeTest {
         assertNotNull(activity);
         assertFalse(activity.isFinishing());
         return activity;
+    }
+
+    private static <T extends Activity> void createPlain(Class<T> cls) {
+        create(cls, "600519.SH", "贵州茅台");
     }
 
     @Test
@@ -80,5 +102,95 @@ public class DetailEntrySmokeTest {
     @Test
     public void optionDetailCreates() {
         create(OptionDetailActivity.class, "10010001.SHO", "测试期权");
+    }
+
+    @Test
+    public void mainCreates() {
+        createPlain(MainActivity.class);
+    }
+
+    @Test
+    public void dashboardCreates() {
+        createPlain(DashboardActivity.class);
+    }
+
+    @Test
+    public void marketCreates() {
+        createPlain(MarketActivity.class);
+    }
+
+    @Test
+    public void watchlistCreates() {
+        createPlain(WatchlistActivity.class);
+    }
+
+    @Test
+    public void indicesCreates() {
+        createPlain(IndicesActivity.class);
+    }
+
+    @Test
+    public void fundCreates() {
+        createPlain(FundActivity.class);
+    }
+
+    @Test
+    public void futuresCreates() {
+        createPlain(FuturesActivity.class);
+    }
+
+    @Test
+    public void optionsCreates() {
+        createPlain(OptionsActivity.class);
+    }
+
+    @Test
+    public void specialsCreates() {
+        createPlain(SpecialsActivity.class);
+    }
+
+    @Test
+    public void newsCreates() {
+        createPlain(NewsActivity.class);
+    }
+
+    @Test
+    public void articleCreates() {
+        createPlain(ArticleActivity.class);
+    }
+
+    @Test
+    public void noticeCreates() {
+        createPlain(NoticeActivity.class);
+    }
+
+    @Test
+    public void searchCreates() {
+        createPlain(SearchActivity.class);
+    }
+
+    @Test
+    public void settingsCreates() {
+        createPlain(SettingsActivity.class);
+    }
+
+    @Test
+    public void apiBrowserCreates() {
+        createPlain(ApiBrowserActivity.class);
+    }
+
+    @Test
+    public void dumpCreates() {
+        createPlain(DumpActivity.class);
+    }
+
+    @Test
+    public void hkIpoCreates() {
+        createPlain(HkIpoActivity.class);
+    }
+
+    @Test
+    public void ipoCreates() {
+        createPlain(IpoActivity.class);
     }
 }
