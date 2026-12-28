@@ -28,6 +28,7 @@
 | L6 进阶特性 | [10 深链、无障碍与动态设置](10-advanced-features.md) | Deep Link、字体缩放/主题即时生效、图表 TalkBack | 老手容易忽略的完整性细节 |
 | L6 工程化 | [11 测试与 CI 工程化](11-testing-and-ci.md) | JVM 单测、Robolectric 进入测试、CI 日志注解透出 | 没有真机的情况下怎么测崩溃 |
 | 总结 | [12 事故复盘清单](12-incident-retrospectives.md) | 五次真实崩溃/失败的根因与防线 | 前面所有设计的来由 |
+| 架构师评审 | [13 文档缺口与 core 可复用性审计](13-architecture-review.md) | P0~P2 缺口清单、core 逐模块搬/不搬判定、五步搬迁法 | 从「读懂项目」升到「评审与移植项目」 |
 
 ## 项目全景（先有个印象）
 
