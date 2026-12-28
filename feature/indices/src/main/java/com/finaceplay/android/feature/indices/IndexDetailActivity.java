@@ -98,8 +98,6 @@ public final class IndexDetailActivity extends FinanceActivity {
                     binding.tvIndexName.setText(q.name);
                 }
                 binding.tvIndexPrice.setText(Format.fmtPrice(q.last));
-                binding.tvIndexPrice.setTextColor(q.changePct != null && q.changePct > 0
-                    ? Ui.upColor(this) : (q.changePct != null && q.changePct < 0 ? Ui.downColor(this) : Ui.textPrimary(this)));
                 binding.tvIndexChange.setText((q.change != null ? Format.fmtPrice(q.change) : "--")
                     + "  " + Format.fmtPct(q.changePct));
                 binding.tvIndexChange.setTextColor(q.changePct == null || q.changePct == 0

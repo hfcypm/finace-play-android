@@ -29,7 +29,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:orientation="vertical"><TextView style="@style/Fp.Text.Breadcrumb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="资讯事件" /><TextView android:tag="fp_page_title" style="@style/Fp.Text.PageTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="资讯中心" /><TextView style="@style/Fp.Text.PageSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="7×24 实时快讯 · 深度专题 · 事件库 · 市场异动解读" /></LinearLayout>
+
 
                 <TextView
                     android:id="@+id/tv_news_status"

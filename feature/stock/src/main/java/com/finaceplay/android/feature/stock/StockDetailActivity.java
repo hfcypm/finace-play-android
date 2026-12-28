@@ -212,12 +212,9 @@ public final class StockDetailActivity extends FinanceActivity {
             boolean has = q != null && q.last != null;
             if (!s.displayName.isEmpty()) {
                 binding.tvStockName.setText(s.displayName);
-                if (getSupportActionBar() != null) getSupportActionBar().setTitle(s.displayName);
             }
             if (q != null) {
                 binding.tvStockPrice.setText(Format.fmtPrice(q.last));
-                binding.tvStockPrice.setTextColor(q.changePct != null && q.changePct < 0
-                    ? Ui.downColor(this) : (q.changePct != null && q.changePct > 0 ? Ui.upColor(this) : Ui.textPrimary(this)));
                 String changeText = "--";
                 if (q.change != null || q.changePct != null) {
                     changeText = (q.change != null ? Format.fmtPrice(q.change) : "--")

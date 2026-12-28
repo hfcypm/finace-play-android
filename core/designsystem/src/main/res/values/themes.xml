@@ -65,6 +65,12 @@
         <item name="android:lineHeight">19sp</item>
     </style>
 
+    <!-- Web PageHeader breadcrumb: 11px faint -->
+    <style name="Fp.Text.Breadcrumb" parent="">
+        <item name="android:textColor">@color/fp_text_tertiary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
     <!-- Web SectionHeader subtitle: 12px mute -->
     <style name="Fp.Text.SectionSubtitle" parent="">
         <item name="android:textColor">@color/fp_text_secondary</item>

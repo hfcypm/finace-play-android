@@ -29,7 +29,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
 
                 <LinearLayout
         android:id="@+id/card_fund_header"
@@ -40,27 +40,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="基金概况"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><TextView android:tag="fp_page_title" android:id="@+id/tv_fund_name" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="22sp" android:textStyle="bold" /><TextView
             android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -71,8 +51,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
+            android:textSize="11sp" /></LinearLayout>
         
         <ProgressBar
             android:tag="fp_section_progress"
@@ -89,8 +68,9 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
-        <TextView android:id="@+id/tv_fund_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="20sp" android:textStyle="bold" />
-<TextView android:id="@+id/tv_fund_code" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="monospace" android:text="--" android:textColor="@color/fp_text_secondary" android:textSize="12sp" />
+        
+
+<TextView android:id="@+id/tv_fund_code" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="--" android:textColor="@color/fp_text_tertiary" android:textSize="11.5sp" /><GridLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:columnCount="2"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_marginEnd="6dp" android:background="@drawable/fp_bg_stat_tile" android:orientation="vertical" android:padding="12dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="单位净值" android:textColor="@color/fp_text_tertiary" android:textSize="10.5sp" /><TextView android:id="@+id/tv_fund_unitnav" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFeatureSettings="tnum" android:fontWeight="600" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="17sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:layout_marginStart="6dp" android:background="@drawable/fp_bg_stat_tile" android:orientation="vertical" android:padding="12dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="最新规模" android:textColor="@color/fp_text_tertiary" android:textSize="10.5sp" /><TextView android:id="@+id/tv_fund_scale" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFeatureSettings="tnum" android:fontWeight="600" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="17sp" /></LinearLayout></GridLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -268,50 +248,7 @@
                     android:textColor="@color/fp_text_primary"
                     android:textSize="12sp" />
             </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="基金规模"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_fund_scale"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="单位净值"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_fund_unitnav"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
+            
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

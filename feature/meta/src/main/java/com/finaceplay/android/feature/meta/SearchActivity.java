@@ -31,7 +31,7 @@ public final class SearchActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivitySearchBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar("搜索");
+        setupToolbar("全局搜索");
 
         adapter = new RowAdapter((row, pos) -> {
             if (row.tag instanceof MetaModels.Ticker t) {

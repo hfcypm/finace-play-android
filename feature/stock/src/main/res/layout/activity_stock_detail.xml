@@ -29,7 +29,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp" android:paddingTop="24dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
 
                 <LinearLayout
         android:id="@+id/card_stock_header"
@@ -40,27 +40,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="个股行情"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><TextView android:tag="fp_page_title" android:id="@+id/tv_stock_name" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="21sp" android:textStyle="bold" /><TextView
             android:tag="fp_section_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -71,8 +51,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
+            android:textSize="11sp" /></LinearLayout>
         
         <ProgressBar
             android:tag="fp_section_progress"
@@ -89,277 +68,15 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
-        <TextView android:id="@+id/tv_stock_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="20sp" android:textStyle="bold" />
-<TextView android:id="@+id/tv_stock_code" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="monospace" android:text="--" android:textColor="@color/fp_text_secondary" android:textSize="12sp" />
+        
+
+<TextView android:id="@+id/tv_stock_code" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="--" android:textColor="@color/fp_text_tertiary" android:textSize="11.5sp" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
-<TextView android:id="@+id/tv_stock_price" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="26sp" android:textStyle="bold" />
+<TextView android:id="@+id/tv_stock_price" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="38sp" android:textStyle="bold" />
 <TextView android:id="@+id/tv_stock_change" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="--" android:textColor="@color/fp_text_secondary" android:textSize="15sp" android:textStyle="bold" />
 </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="今开"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_open"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="最高"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_high"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="最低"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_low"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="昨收"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_prev"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="成交量"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_volume"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="成交额"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_amount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="换手率"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_turnover"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="振幅"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_amplitude"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="市盈率 PE"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_pe"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="市净率 PB"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_pb"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="总市值"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_marketcap"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="86dp"
-                    android:layout_height="wrap_content"
-                    android:text="流通市值"
-                    android:textColor="@color/fp_text_tertiary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tv_stat_circulcap"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="--"
-                    android:textColor="@color/fp_text_primary"
-                    android:textSize="12sp" />
-            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:background="@drawable/fp_bg_divider" /><GridLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:columnCount="4"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="今开" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_open" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="最高" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_high" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="最低" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_low" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="昨收" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_prev" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="成交量" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_volume" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="成交额" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="换手率" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_turnover" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="振幅" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_amplitude" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="市盈率 PE" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_pe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="市净率 PB" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_pb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="总市值" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_marketcap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical" android:paddingEnd="4dp"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="流通市值" android:textColor="@color/fp_text_tertiary" android:textSize="11sp" /><TextView android:id="@+id/tv_stat_circulcap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:fontWeight="500" android:text="--" android:textColor="@color/fp_text_primary" android:textSize="12.5sp" /></LinearLayout></GridLayout>
 <Button
             android:id="@+id/btn_stock_watchlist"
             style="@style/Fp.Button.Secondary"
@@ -425,7 +142,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -521,71 +238,6 @@
             android:textSize="12sp" />
     </LinearLayout>
 <LinearLayout
-        android:id="@+id/card_auction"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/fp_bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="集合竞价快照（最终阶段）"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:tag="fp_section_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/fp_bg_badge"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:text="待刷新"
-            android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-        
-        <ProgressBar
-            android:tag="fp_section_progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:tag="fp_section_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/list_auction"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false" />
-    </LinearLayout>
-<LinearLayout
         android:id="@+id/card_adjust"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -645,6 +297,71 @@
             android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_adjust"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_auction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="集合竞价快照（最终阶段）"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list_auction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -723,6 +440,70 @@
             android:textSize="12sp" />
     </LinearLayout>
 <LinearLayout
+        android:id="@+id/card_flow_hist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="资金流历史（近 90 日）"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <com.finaceplay.android.core.ui.LineChartView
+            android:id="@+id/chart_flow_hist"
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:layout_marginTop="10dp" />
+    </LinearLayout>
+<LinearLayout
         android:id="@+id/card_flow_snapshot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -788,70 +569,6 @@
             android:text=""
             android:textColor="@color/fp_text_primary"
             android:textSize="12sp" />
-    </LinearLayout>
-<LinearLayout
-        android:id="@+id/card_flow_hist"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/fp_bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="资金流历史（近 90 日）"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:tag="fp_section_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/fp_bg_badge"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:text="待刷新"
-            android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-        
-        <ProgressBar
-            android:tag="fp_section_progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:tag="fp_section_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <com.finaceplay.android.core.ui.LineChartView
-            android:id="@+id/chart_flow_hist"
-            android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:layout_marginTop="10dp" />
     </LinearLayout></LinearLayout>
 <LinearLayout android:id="@+id/sec_stock_valuation" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"><LinearLayout
         android:id="@+id/card_valuation"
@@ -860,7 +577,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -979,6 +696,71 @@
         <Spinner android:id="@+id/spinner_report" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"  android:background="@drawable/fp_bg_input"/>
 <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_fin_indicators"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+    </LinearLayout>
+<LinearLayout
+        android:id="@+id/card_sectors"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/fp_bg_card"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
+            android:tag="fp_section_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="所属行业 / 概念"
+            android:textColor="@color/fp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:tag="fp_section_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fp_bg_badge"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:text="待刷新"
+            android:textColor="@color/fp_text_secondary"
+            android:textSize="11sp" />
+    </LinearLayout>
+        
+        <ProgressBar
+            android:tag="fp_section_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:tag="fp_section_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list_sectors"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -1168,71 +950,6 @@
             android:text="加载对比报表" />
 <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_statements_batch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:nestedScrollingEnabled="false" />
-    </LinearLayout>
-<LinearLayout
-        android:id="@+id/card_sectors"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/fp_bg_card"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        
-<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
-<TextView
-            android:tag="fp_section_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="所属行业 / 概念"
-            android:textColor="@color/fp_text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:tag="fp_section_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/fp_bg_badge"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
-            android:text="待刷新"
-            android:textColor="@color/fp_text_secondary"
-            android:textSize="11sp" />
-    </LinearLayout>
-        
-        <ProgressBar
-            android:tag="fp_section_progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:tag="fp_section_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/list_sectors"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
