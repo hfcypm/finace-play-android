@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.network;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.EndpointCatalog;
 
 import java.util.Map;
@@ -34,7 +36,7 @@ final class EndpointGuard {
                 if (n < 1 || n > 1000) return false;
             }
             if (name.equals("offset") || name.equals("page")) {
-                boolean firstOk = path.equals("/api/news/stock/timeline-list")
+                boolean firstOk = path.equals(Endpoints.API_NEWS_STOCK_TIMELINE_LIST)
                     && name.equals("offset") && value.equals("first");
                 if (!firstOk && !value.matches("\\d{1,9}")) return false;
             }

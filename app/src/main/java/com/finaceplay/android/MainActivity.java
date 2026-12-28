@@ -1,5 +1,7 @@
 package com.finaceplay.android;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -84,7 +86,7 @@ public final class MainActivity extends FinanceActivity {
         binding.tickerRecycler.setAdapter(new TickerAdapter());
 
         loadIndices(false);
-        startPolling(() -> loadIndices(true), 15_000, "/api/a-share-index/prices/snapshot");
+        startPolling(() -> loadIndices(true), 15_000, Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT);
     }
 
     private void loadIndices(boolean force) {

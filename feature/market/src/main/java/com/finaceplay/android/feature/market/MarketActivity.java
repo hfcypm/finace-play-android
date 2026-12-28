@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.market;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -86,7 +88,7 @@ public final class MarketActivity extends FinanceActivity {
         binding.refreshLayout.setOnRefreshListener(() -> loadBoard(true));
 
         loadBoard(false);
-        startPolling(() -> loadBoard(true), 15_000, "/api/a-share/prices/snapshot");
+        startPolling(() -> loadBoard(true), 15_000, Endpoints.API_A_SHARE_PRICES_SNAPSHOT);
     }
 
     private void loadBoard(boolean force) {

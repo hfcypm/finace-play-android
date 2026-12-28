@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.Fields;
 import com.finaceplay.android.core.common.LiveState;
 import com.finaceplay.android.core.model.DomainQuotes;
@@ -23,6 +25,14 @@ import java.util.concurrent.Executors;
 
 /** fund 域仓库（对应 modules/fund/queries.ts）。 */
 public class FundRepository extends BaseRepository {
+
+    // 长寿命批量池（替代每次 profilesBatch 新建并 shutdownNow 的临时池）。
+    private final ExecutorService batchPool = Executors.newFixedThreadPool(4, r -> {
+        Thread t = new Thread(r, "fund-batch");
+        t.setDaemon(true);
+        return t;
+    });
+
     public FundRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);
     }
@@ -48,7 +58,7 @@ public class FundRepository extends BaseRepository {
 
     public void profile(String code, LiveState.Callback<FundModels.FundProfile> cb, boolean force) {
         FundModels.FundProfile empty = new FundModels.FundProfile();
-        query("/api/fund/profile/detail", params("thscode", code), empty,
+        query(Endpoints.API_FUND_PROFILE_DETAIL, params("thscode", code), empty,
             FundMappers::normalizeFundProfile, cb, force);
     }
 
@@ -59,13 +69,13 @@ public class FundRepository extends BaseRepository {
         String key = "fund-profiles:" + String.join(",", codes);
         combined(key, Map.of(), 3600_000, () -> {
             Map<String, FundModels.FundProfile> out = new LinkedHashMap<>();
-            ExecutorService pool = Executors.newFixedThreadPool(4);
+            ExecutorService pool = batchPool;
             try {
                 List<CompletableFuture<Void>> tasks = new ArrayList<>();
                 for (String c : codes) {
                     tasks.add(CompletableFuture.runAsync(() -> {
                         try {
-                            JsonElement raw = client.getCheckedResult("/api/fund/profile/detail", params("thscode", c)).raw;
+                            JsonElement raw = client.getCheckedResult(Endpoints.API_FUND_PROFILE_DETAIL, params("thscode", c)).raw;
                             FundModels.FundProfile p = FundMappers.normalizeFundProfile(raw);
                             synchronized (out) { out.put(c, p); }
                         } catch (Exception e) {
@@ -75,7 +85,6 @@ public class FundRepository extends BaseRepository {
                 }
                 for (CompletableFuture<Void> t : tasks) t.join();
             } catch (Exception e) {
-                pool.shutdownNow();
                 Throwable cause = e;
                 while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
                 if (cause instanceof com.finaceplay.android.core.common.ApiError ae) {
@@ -84,43 +93,43 @@ public class FundRepository extends BaseRepository {
                 throw new com.finaceplay.android.core.common.ApiError(
                     com.finaceplay.android.core.common.ApiError.Kind.NETWORK, "行情服务暂不可用");
             } finally {
-                pool.shutdownNow();
+                // batchPool 为实例长寿命池，不随单次调用关闭。
             }
             return out;
         }, force, cb);
     }
 
     public void nav(String code, String range, LiveState.Callback<List<FundModels.NavPoint>> cb, boolean force) {
-        query("/api/fund/performance/nav",
+        query(Endpoints.API_FUND_PERFORMANCE_NAV,
             params("thscode", code, "range", range, "nav_type", "unit,adj"), List.of(),
             FundMappers::normalizeFundNav, cb, force);
     }
 
     public void navSnapshot(List<String> codes, LiveState.Callback<List<FundModels.NavPoint>> cb, boolean force) {
         if (codes == null || codes.isEmpty()) { cb.onResult(LiveState.idle(List.of())); return; }
-        query("/api/fund/performance/nav-snapshot", params("thscodes", String.join(",", codes)), List.of(),
+        query(Endpoints.API_FUND_PERFORMANCE_NAV_SNAPSHOT, params("thscodes", String.join(",", codes)), List.of(),
             FundMappers::normalizeNavSnapshot, cb, force);
     }
 
     public void returns(String code, LiveState.Callback<List<FundModels.ReturnRow>> cb, boolean force) {
-        query("/api/fund/performance/returns", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PERFORMANCE_RETURNS, params("thscode", code), List.of(),
             FundMappers::normalizeFundReturns, cb, force);
     }
 
     public void drawdowns(String code, LiveState.Callback<List<FundModels.ReturnRow>> cb, boolean force) {
-        query("/api/fund/performance/drawdowns", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PERFORMANCE_DRAWDOWNS, params("thscode", code), List.of(),
             FundMappers::normalizeDrawdowns, cb, force);
     }
 
     public void navVolatility(List<String> codes, LiveState.Callback<List<FundModels.FundVolatilityRow>> cb, boolean force) {
         if (codes == null || codes.isEmpty()) { cb.onResult(LiveState.idle(List.of())); return; }
-        query("/api/fund/performance/nav-volatility", params("thscodes", String.join(",", codes)), List.of(),
+        query(Endpoints.API_FUND_PERFORMANCE_NAV_VOLATILITY, params("thscodes", String.join(",", codes)), List.of(),
             FundMappers::normalizeNavVolatility, cb, force);
     }
 
     /** 历史指标原始行（indicators-historical 的 data.item 透传，供详情页 RSI 等派生使用） */
     public void indicatorsHistorical(String code, LiveState.Callback<List<JsonElement>> cb, boolean force) {
-        query("/api/fund/performance/indicators-historical", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PERFORMANCE_INDICATORS_HISTORICAL, params("thscode", code), List.of(),
             raw -> {
                 JsonElement item = Fields.get(Fields.data(raw), "item");
                 return new ArrayList<>(Fields.rows(item != null ? item : Fields.data(raw)));
@@ -128,13 +137,13 @@ public class FundRepository extends BaseRepository {
     }
 
     public void holdings(String code, LiveState.Callback<List<FundModels.HoldingRow>> cb, boolean force) {
-        query("/api/fund/portfolio/holdings", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PORTFOLIO_HOLDINGS, params("thscode", code), List.of(),
             FundMappers::normalizeHoldings, cb, force);
     }
 
     public void stockReportDates(String code,
                                  LiveState.Callback<List<FundModels.FundReportDateOption>> cb, boolean force) {
-        query("/api/fund/portfolio/stock-report-dates",
+        query(Endpoints.API_FUND_PORTFOLIO_STOCK_REPORT_DATES,
             params("thscode", code, "report_type", "quarter"), List.of(),
             FundMappers::normalizeReportDates, cb, false);
     }
@@ -142,47 +151,47 @@ public class FundRepository extends BaseRepository {
     /** 债券持仓报告日期与股票持仓报告期独立，不能混用 */
     public void bondReportDates(String code,
                                 LiveState.Callback<List<FundModels.FundReportDateOption>> cb, boolean force) {
-        query("/api/fund/portfolio/bond-report-dates",
+        query(Endpoints.API_FUND_PORTFOLIO_BOND_REPORT_DATES,
             params("thscode", code, "report_type", "quarter"), List.of(),
             FundMappers::normalizeReportDates, cb, false);
     }
 
     public void stockHistory(String code, String endDate,
                              LiveState.Callback<List<FundModels.HoldingRow>> cb, boolean force) {
-        query("/api/fund/portfolio/stock-history",
+        query(Endpoints.API_FUND_PORTFOLIO_STOCK_HISTORY,
             params("thscode", code, "report_type", "quarter", "end_date", endDate), List.of(),
             FundMappers::normalizeStockHistory, cb, false);
     }
 
     public void bondHistory(String code, String endDate,
                             LiveState.Callback<List<FundModels.HoldingRow>> cb, boolean force) {
-        query("/api/fund/portfolio/bond-history",
+        query(Endpoints.API_FUND_PORTFOLIO_BOND_HISTORY,
             params("thscode", code, "report_type", "quarter", "end_date", endDate), List.of(),
             FundMappers::normalizeStockHistory, cb, false);
     }
 
     public void alloc(String code, LiveState.Callback<List<FundModels.AllocItem>> cb, boolean force) {
-        query("/api/fund/portfolio/asset-allocation", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PORTFOLIO_ASSET_ALLOCATION, params("thscode", code), List.of(),
             FundMappers::normalizeAlloc, cb, force);
     }
 
     public void allocHistory(String code, LiveState.Callback<List<FundModels.AllocHistoryPoint>> cb, boolean force) {
-        query("/api/fund/portfolio/asset-allocation", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PORTFOLIO_ASSET_ALLOCATION, params("thscode", code), List.of(),
             FundMappers::normalizeAllocHistory, cb, false);
     }
 
     public void industry(String code, LiveState.Callback<List<FundModels.AllocItem>> cb, boolean force) {
-        query("/api/fund/portfolio/industry-allocation", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_PORTFOLIO_INDUSTRY_ALLOCATION, params("thscode", code), List.of(),
             FundMappers::normalizeAlloc, cb, force);
     }
 
     public void managerDetail(String managerId, LiveState.Callback<List<FundModels.ManagerInfo>> cb, boolean force) {
-        query("/api/fund/managers/detail", params("manager_id", managerId), List.of(),
+        query(Endpoints.API_FUND_MANAGERS_DETAIL, params("manager_id", managerId), List.of(),
             FundMappers::normalizeManagers, cb, force);
     }
 
     public void managerExperience(String managerId, LiveState.Callback<ManagerExperience> cb, boolean force) {
-        query("/api/fund/managers/experience", params("manager_id", managerId), new ManagerExperience(), raw -> {
+        query(Endpoints.API_FUND_MANAGERS_EXPERIENCE, params("manager_id", managerId), new ManagerExperience(), raw -> {
             ManagerExperience out = new ManagerExperience();
             List<JsonElement> arr = Fields.rows(Fields.get(Fields.data(raw), "item"));
             JsonElement o = arr.isEmpty() ? new com.google.gson.JsonObject() : arr.get(0);
@@ -239,7 +248,7 @@ public class FundRepository extends BaseRepository {
     }
 
     public void managerStyle(String managerId, LiveState.Callback<ManagerStyle> cb, boolean force) {
-        query("/api/fund/managers/investment-style", params("manager_id", managerId), new ManagerStyle(), raw -> {
+        query(Endpoints.API_FUND_MANAGERS_INVESTMENT_STYLE, params("manager_id", managerId), new ManagerStyle(), raw -> {
             ManagerStyle out = new ManagerStyle();
             List<JsonElement> arr = Fields.rows(Fields.get(Fields.data(raw), "item"));
             JsonElement o = arr.isEmpty() ? new com.google.gson.JsonObject() : arr.get(0);
@@ -260,7 +269,7 @@ public class FundRepository extends BaseRepository {
 
     public void managerPerformance(String managerId,
                                    LiveState.Callback<List<MarketModels.SeriesPoint>> cb, boolean force) {
-        query("/api/fund/managers/performance", params("manager_id", managerId, "range", "year"), List.of(), raw -> {
+        query(Endpoints.API_FUND_MANAGERS_PERFORMANCE, params("manager_id", managerId, "range", "year"), List.of(), raw -> {
             List<MarketModels.SeriesPoint> out = new ArrayList<>();
             JsonElement item = Fields.get(Fields.data(raw), "item");
             for (JsonElement o : Fields.rows(item)) {
@@ -274,22 +283,22 @@ public class FundRepository extends BaseRepository {
     }
 
     public void holders(String code, LiveState.Callback<List<FundModels.HolderRow>> cb, boolean force) {
-        query("/api/fund/holders/top", params("thscode", code, "limit", 10), List.of(),
+        query(Endpoints.API_FUND_HOLDERS_TOP, params("thscode", code, "limit", 10), List.of(),
             FundMappers::normalizeHolders, cb, force);
     }
 
     public void holderStructure(String code, LiveState.Callback<List<FundModels.HolderStructure>> cb, boolean force) {
-        query("/api/fund/holders/detail", params("thscode", code, "merge_scope", "all"), List.of(),
+        query(Endpoints.API_FUND_HOLDERS_DETAIL, params("thscode", code, "merge_scope", "all"), List.of(),
             FundMappers::normalizeHolderStructure, cb, force);
     }
 
     public void dividends(String code, LiveState.Callback<List<FundModels.DivRow>> cb, boolean force) {
-        query("/api/fund/corporate-actions/dividends", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_CORPORATE_ACTIONS_DIVIDENDS, params("thscode", code), List.of(),
             FundMappers::normalizeDividends, cb, force);
     }
 
     public void marketQuote(String code, LiveState.Callback<List<MarketModels.Quote>> cb, boolean force) {
-        query("/api/fund/market/snapshot", params("thscode", code), List.of(), raw -> {
+        query(Endpoints.API_FUND_MARKET_SNAPSHOT, params("thscode", code), List.of(), raw -> {
             List<MarketModels.Quote> list = DomainQuotes.normalizeSnapshot(raw);
             List<MarketModels.Quote> out = new ArrayList<>(list.size());
             for (MarketModels.Quote q : list) {
@@ -303,13 +312,13 @@ public class FundRepository extends BaseRepository {
 
     public void marketBatch(List<String> codes, LiveState.Callback<List<MarketModels.Quote>> cb, boolean force) {
         if (codes == null || codes.isEmpty()) { cb.onResult(LiveState.idle(List.of())); return; }
-        query("/api/fund/market/snapshot", params("thscodes", String.join(",", codes)), List.of(),
+        query(Endpoints.API_FUND_MARKET_SNAPSHOT, params("thscodes", String.join(",", codes)), List.of(),
             DomainQuotes::normalizeSnapshot, cb, false);
     }
 
     /** 场内基金（ETF）日 K：接口要求必传 start/end，窗口最长 5 年，价格前复权 */
     public void kline(String code, LiveState.Callback<List<MarketModels.Candle>> cb, boolean force) {
-        query("/api/fund/market/historical", params("thscode", code, "interval", "1d"), List.of(),
+        query(Endpoints.API_FUND_MARKET_HISTORICAL, params("thscode", code, "interval", "1d"), List.of(),
             MarketMappers::normalizeKline, cb, force, 365);
     }
 
@@ -321,7 +330,7 @@ public class FundRepository extends BaseRepository {
         java.util.Collections.sort(sorted);
         combined("fund-kline-batch:" + String.join(",", sorted) + ":" + rangeDays, Map.of(), 300_000, () -> {
             Map<String, Object> p = withRange(params("thscodes", String.join(",", codes), "interval", "1d"), rangeDays);
-            JsonElement data = client.getData("/api/fund/market/historical-batch", p);
+            JsonElement data = client.getData(Endpoints.API_FUND_MARKET_HISTORICAL_BATCH, p);
             com.google.gson.JsonObject env = new com.google.gson.JsonObject();
             env.add("data", data);
             Map<String, List<MarketModels.SeriesPoint>> out = new LinkedHashMap<>();
@@ -340,37 +349,37 @@ public class FundRepository extends BaseRepository {
     }
 
     public void finTables(String code, String kind, LiveState.Callback<List<FundModels.FinTablePeriod>> cb, boolean force) {
-        String path = "indicators".equals(kind) ? "/api/fund/financials/indicators"
-            : "income".equals(kind) ? "/api/fund/financials/income-statements"
-            : "/api/fund/financials/balance-sheets";
+        String path = "indicators".equals(kind) ? Endpoints.API_FUND_FINANCIALS_INDICATORS
+            : "income".equals(kind) ? Endpoints.API_FUND_FINANCIALS_INCOME_STATEMENTS
+            : Endpoints.API_FUND_FINANCIALS_BALANCE_SHEETS;
         query(path, params("thscode", code), List.of(),
             raw -> FundMappers.normalizeFundFinTables(raw, kind), cb, force);
     }
 
     public void diagnostics(String code, LiveState.Callback<List<FundModels.DiagYearScore>> cb, boolean force) {
-        query("/api/fund/diagnostics/detail", params("thscode", code), List.of(),
+        query(Endpoints.API_FUND_DIAGNOSTICS_DETAIL, params("thscode", code), List.of(),
             FundMappers::normalizeFundDiagnostics, cb, force);
     }
 
     public void news(String code, LiveState.Callback<List<NewsModels.NewsItem>> cb, boolean force) {
-        query("/api/fund/news/article-list", params("thscode", code, "limit", 10), List.of(),
+        query(Endpoints.API_FUND_NEWS_ARTICLE_LIST, params("thscode", code, "limit", 10), List.of(),
             NewsMappers::normalizeNewsFlash, cb, force);
     }
 
     public void offerings(String status, LiveState.Callback<List<MetaModels.OfferingRow>> cb, boolean force) {
-        query("/api/fund/offerings/list", params("subscribe", status), List.of(),
+        query(Endpoints.API_FUND_OFFERINGS_LIST, params("subscribe", status), List.of(),
             FundMappers::normalizeOfferings, cb, force);
     }
 
     public void company(String companyId, LiveState.Callback<FundModels.CompanyInfo> cb, boolean force) {
-        query("/api/fund/companies/detail", params("company_id", companyId), new FundModels.CompanyInfo(),
+        query(Endpoints.API_FUND_COMPANIES_DETAIL, params("company_id", companyId), new FundModels.CompanyInfo(),
             FundMappers::normalizeCompany, cb, force);
     }
 
     public void quota(String tab, Boolean buy, LiveState.Callback<QuotaResult> cb, boolean force) {
         Map<String, Object> p = params("tab", tab);
         if (buy != null) p.put("buy", buy);
-        query("/api/fund/quota/list", p, new QuotaResult(), raw -> {
+        query(Endpoints.API_FUND_QUOTA_LIST, p, new QuotaResult(), raw -> {
             QuotaResult out = new QuotaResult();
             JsonElement arr = Fields.data(raw);
             if (arr != null && arr.isJsonArray()) {
@@ -395,7 +404,7 @@ public class FundRepository extends BaseRepository {
     }
 
     public void quotaSummary(String tab, LiveState.Callback<List<FundModels.QuotaSummaryRow>> cb, boolean force) {
-        query("/api/fund/quota/summary", params("tab", tab), List.of(), raw -> {
+        query(Endpoints.API_FUND_QUOTA_SUMMARY, params("tab", tab), List.of(), raw -> {
             List<FundModels.QuotaSummaryRow> out = new ArrayList<>();
             JsonElement arr = Fields.data(raw);
             if (arr != null && arr.isJsonArray()) {
@@ -414,12 +423,12 @@ public class FundRepository extends BaseRepository {
     }
 
     public void etfFlow(LiveState.Callback<List<MarketModels.FlowPoint>> cb, boolean force) {
-        query("/api/fund/etf-flow/net-inflow-historical", params(), List.of(),
+        query(Endpoints.API_FUND_ETF_FLOW_NET_INFLOW_HISTORICAL, params(), List.of(),
             MarketMappers::normalizeFlow, cb, force);
     }
 
     public void backtestIndicators(LiveState.Callback<List<String[]>> cb, boolean force) {
-        query("/api/fund/backtest/indicators", params(), List.of(), raw -> {
+        query(Endpoints.API_FUND_BACKTEST_INDICATORS, params(), List.of(), raw -> {
             List<String[]> out = new ArrayList<>();
             JsonElement arr = Fields.data(raw);
             List<JsonElement> items;
@@ -440,6 +449,6 @@ public class FundRepository extends BaseRepository {
     public void backtest(Map<String, Object> params, LiveState.Callback<FundModels.BacktestData> cb, boolean force) {
         FundModels.BacktestData empty = new FundModels.BacktestData();
         if (params == null || params.isEmpty()) { cb.onResult(LiveState.idle(empty)); return; }
-        query("/api/fund/backtest/result", params, empty, FundMappers::normalizeBacktest, cb, force);
+        query(Endpoints.API_FUND_BACKTEST_RESULT, params, empty, FundMappers::normalizeBacktest, cb, force);
     }
 }

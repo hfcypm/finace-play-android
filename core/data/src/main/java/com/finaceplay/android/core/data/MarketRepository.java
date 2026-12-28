@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.ApiError;
 import com.finaceplay.android.core.common.LiveState;
 import com.finaceplay.android.core.model.DomainQuotes;
@@ -33,7 +35,7 @@ public final class MarketRepository extends BaseRepository {
 
     public void indexQuotes(LiveState.Callback<List<MarketModels.Quote>> cb, boolean force) {
         String codes = "000001.SH,399001.SZ,399006.SZ,000300.SH,000688.SH,000905.SZ,000016.SH,899050.BJ";
-        query("/api/a-share-index/prices/snapshot", params("thscodes", codes), List.of(), raw -> {
+        query(Endpoints.API_A_SHARE_INDEX_PRICES_SNAPSHOT, params("thscodes", codes), List.of(), raw -> {
             List<MarketModels.Quote> quotes = DomainQuotes.normalizeSnapshot(raw);
             List<MarketModels.Quote> out = new ArrayList<>(quotes.size());
             for (MarketModels.Quote q : quotes) {
@@ -53,9 +55,9 @@ public final class MarketRepository extends BaseRepository {
             cb.onResult(LiveState.idle(List.of()));
             return;
         }
-        String key = keyOf("/api/a-share/prices/snapshot", params("thscodes", String.join(",", codes)));
+        String key = keyOf(Endpoints.API_A_SHARE_PRICES_SNAPSHOT, params("thscodes", String.join(",", codes)));
         combined(key, List.of(), CachePolicyStale.snapshot(), () -> {
-            JsonElement raw = client.getCheckedResult("/api/a-share/prices/snapshot",
+            JsonElement raw = client.getCheckedResult(Endpoints.API_A_SHARE_PRICES_SNAPSHOT,
                 params("thscodes", String.join(",", codes))).raw;
             List<MarketModels.Quote> quotes = DomainQuotes.normalizeSnapshot(raw);
             boolean needNames = false;
@@ -82,7 +84,7 @@ public final class MarketRepository extends BaseRepository {
         java.util.Collections.sort(sorted);
         String key = "batch-kline:" + kind + ":" + String.join(",", sorted);
         String path = "index".equals(kind)
-            ? "/api/a-share-index/prices/historical-batch" : "/api/a-share/prices/historical-batch";
+            ? Endpoints.API_A_SHARE_INDEX_PRICES_HISTORICAL_BATCH : Endpoints.API_A_SHARE_PRICES_HISTORICAL_BATCH;
         combined(key, Map.of(), 15_000, () -> {
             Map<String, Object> p = withRange(params("thscodes", String.join(",", codes), "interval", "1d", "adjust", "forward"), 180);
             JsonElement data = client.getData(path, p);
@@ -126,7 +128,7 @@ public final class MarketRepository extends BaseRepository {
         String key = "watchlist-quotes:" + String.join(",", codes);
         combined(key, List.of(), 15_000, () -> {
             String joined = String.join(",", codes);
-            JsonElement rawQ = client.getCheckedResult("/api/a-share/prices/snapshot", params("thscodes", joined)).raw;
+            JsonElement rawQ = client.getCheckedResult(Endpoints.API_A_SHARE_PRICES_SNAPSHOT, params("thscodes", joined)).raw;
             List<MarketModels.Quote> quotes = DomainQuotes.normalizeSnapshot(rawQ);
             boolean needNames = false;
             for (MarketModels.Quote q : quotes) if (q.name == null || q.name.isEmpty()) { needNames = true; break; }
@@ -135,7 +137,7 @@ public final class MarketRepository extends BaseRepository {
             }
             List<StockModels.Valuation> valuations;
             try {
-                JsonElement rawV = client.getCheckedResult("/api/a-share/valuations/snapshot", params("thscodes", joined)).raw;
+                JsonElement rawV = client.getCheckedResult(Endpoints.API_A_SHARE_VALUATIONS_SNAPSHOT, params("thscodes", joined)).raw;
                 valuations = StockMappers.normalizeValuations(rawV);
             } catch (ApiError e) {
                 valuations = List.of();

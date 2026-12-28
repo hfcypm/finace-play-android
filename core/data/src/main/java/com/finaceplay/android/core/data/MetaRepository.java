@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.data;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import com.finaceplay.android.core.common.ApiError;
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.CalendarDomain;
@@ -39,19 +41,19 @@ public class MetaRepository extends BaseRepository {
             cb.onResult(LiveState.idle(List.of()));
             return;
         }
-        query("/api/meta/tickers/search", params("q", q.trim(), "limit", 20), List.of(),
+        query(Endpoints.API_META_TICKERS_SEARCH, params("q", q.trim(), "limit", 20), List.of(),
             MetaMappers::normalizeTickers, cb, force);
     }
 
     public void tickerList(String assetType, int limit, int offset,
                            LiveState.Callback<List<MetaModels.Ticker>> cb, boolean force) {
-        query("/api/meta/tickers/list",
+        query(Endpoints.API_META_TICKERS_LIST,
             params("asset_type", assetType, "limit", limit, "offset", offset), List.of(),
             MetaMappers::normalizeTickers, cb, force);
     }
 
     public void tradingCalendar(LiveState.Callback<List<MetaModels.CalendarDay>> cb, boolean force) {
-        query("/api/a-share/calendar/trading-days",
+        query(Endpoints.API_A_SHARE_CALENDAR_TRADING_DAYS,
             params("start_date", CalendarDomain.isoDate(-15).replace("-", ""),
                 "end_date", CalendarDomain.isoDate(45).replace("-", "")),
             List.of(), MetaMappers::normalizeCalendar, cb, force);
@@ -66,17 +68,17 @@ public class MetaRepository extends BaseRepository {
 
     public void ashareIpo(String market, String status,
                           LiveState.Callback<List<MetaModels.OfferingRow>> cb, boolean force) {
-        query("/api/a-share/ipo/calendar-list", params("market", market, "status", status), List.of(),
+        query(Endpoints.API_A_SHARE_IPO_CALENDAR_LIST, params("market", market, "status", status), List.of(),
             IpoMappers::normalizeAshareIpo, cb, force);
     }
 
     public void hkIpo(String status, LiveState.Callback<List<MetaModels.HkIpoRow>> cb, boolean force) {
-        query("/api/hk-share/ipo/calendar-list", params("status", status), List.of(),
+        query(Endpoints.API_HK_SHARE_IPO_CALENDAR_LIST, params("status", status), List.of(),
             IpoMappers::normalizeHkIpo, cb, force);
     }
 
     public void hkApplications(int page, LiveState.Callback<List<MetaModels.HkAppRow>> cb, boolean force) {
-        query("/api/hk-share/ipo/application-list", params("page", page), List.of(),
+        query(Endpoints.API_HK_SHARE_IPO_APPLICATION_LIST, params("page", page), List.of(),
             IpoMappers::normalizeHkApplication, cb, force);
     }
 
@@ -87,7 +89,7 @@ public class MetaRepository extends BaseRepository {
             cb.onResult(LiveState.idle(empty));
             return;
         }
-        query("/api/hk-share/ipo/issue-detail", params("issue_code", issueCode), empty, raw -> {
+        query(Endpoints.API_HK_SHARE_IPO_ISSUE_DETAIL, params("issue_code", issueCode), empty, raw -> {
             JsonElement d = Fields.data(raw);
             MetaModels.HkIpoRow r = new MetaModels.HkIpoRow();
             r.issueCode = Fields.asStr(Fields.get(d, "issue_code"));
@@ -127,7 +129,7 @@ public class MetaRepository extends BaseRepository {
             long start = System.currentTimeMillis();
             ConnResult out = new ConnResult();
             try {
-                FinanceApiClient.ProxyResult res = client.callRaw("/api/meta/tickers/search",
+                FinanceApiClient.ProxyResult res = client.callRaw(Endpoints.API_META_TICKERS_SEARCH,
                     params("q", "平安", "limit", 1));
                 out.elapsedMs = System.currentTimeMillis() - start;
                 if (res.ok) {

@@ -6,40 +6,19 @@ import com.finaceplay.android.core.network.FinanceApiClient;
 import java.util.concurrent.Executor;
 
 /**
- * 进程级服务定位器（无 DI 框架）：由 :app 的 Application 或首个 FinanceActivity 以主线程执行器初始化一次。
- * 持有唯一 FinanceApiClient / LiveStore / StockBoardClient，并复用各域仓库实例（与 Web 模块单例查询缓存一致）。
+ * 进程级服务门面（P1 重构后）：唯一装配点是 :app 的 Application 调用
+ * {@link #init(Executor)} 创建 {@link AppContainer}；页面经 FinanceActivity
+ * 的 {@code services()} 取本门面，全部委托组合根。
+ * 不再提供静默懒初始化，未初始化直接失败，避免主线程执行器语义被错误兜底。
  */
 public final class AppServices {
+
     private static volatile AppServices instance;
 
-    private final EventLogger eventLogger = new EventLogger();
-    private final FinanceApiClient client;
-    private final LiveStore store;
-    private final StockBoardClient board;
-    private final MarketRepository market;
-    private final StockRepository stock;
-    private final IndicesRepository indices;
-    private final FundRepository fund;
-    private final DerivativesRepository derivatives;
-    private final SpecialsRepository specials;
-    private final NewsRepository news;
-    private final MetaRepository meta;
-    private final NoticePdfClient noticePdf;
+    private final AppContainer container;
 
-    private AppServices(Executor mainExecutor) {
-        this.client = new FinanceApiClient(new com.finaceplay.android.core.network.OkHttpTransport(),
-            com.finaceplay.android.core.network.RequestBudget.fromEnvironment(), eventLogger);
-        this.store = new LiveStore(mainExecutor);
-        this.board = new StockBoardClient(client);
-        this.market = new MarketRepository(client, store, board);
-        this.stock = new StockRepository(client, store, board);
-        this.indices = new IndicesRepository(client, store, board);
-        this.fund = new FundRepository(client, store, board);
-        this.derivatives = new DerivativesRepository(client, store, board);
-        this.specials = new SpecialsRepository(client, store, board);
-        this.news = new NewsRepository(client, store, board);
-        this.meta = new MetaRepository(client, store, board);
-        this.noticePdf = new NoticePdfClient(client);
+    private AppServices(AppContainer container) {
+        this.container = container;
     }
 
     public static AppServices init(Executor mainExecutor) {
@@ -48,7 +27,7 @@ public final class AppServices {
             synchronized (AppServices.class) {
                 local = instance;
                 if (local == null) {
-                    local = new AppServices(mainExecutor);
+                    local = new AppServices(new AppContainer(mainExecutor));
                     instance = local;
                 }
             }
@@ -59,29 +38,74 @@ public final class AppServices {
     public static AppServices get() {
         AppServices local = instance;
         if (local == null) {
-            local = init(Runnable::run);
+            throw new IllegalStateException(
+                "AppServices not initialized; Application.onCreate must call AppServices.init first");
         }
         return local;
     }
 
-    public FinanceApiClient client() { return client; }
-    public EventLogger eventLogger() { return eventLogger; }
+    public AppContainer container() {
+        return container;
+    }
+
+    public EventLogger eventLogger() {
+        return container.eventLogger();
+    }
+
+    public FinanceApiClient client() {
+        return container.client();
+    }
+
+    public LiveStore store() {
+        return container.store();
+    }
+
+    public StockBoardClient board() {
+        return container.board();
+    }
+
+    public MarketRepository market() {
+        return container.market();
+    }
+
+    public StockRepository stock() {
+        return container.stock();
+    }
+
+    public IndicesRepository indices() {
+        return container.indices();
+    }
+
+    public FundRepository fund() {
+        return container.fund();
+    }
+
+    public DerivativesRepository derivatives() {
+        return container.derivatives();
+    }
+
+    public SpecialsRepository specials() {
+        return container.specials();
+    }
+
+    public NewsRepository news() {
+        return container.news();
+    }
+
+    public MetaRepository meta() {
+        return container.meta();
+    }
+
+    public NoticePdfClient noticePdf() {
+        return container.noticePdf();
+    }
+
     /** 设置页 RPM 热生效（同时持久化由调用方负责）。 */
-    public void applyRequestsPerMinute(int limit) { client.setRequestsPerMinute(limit); }
-    public LiveStore store() { return store; }
-    public StockBoardClient board() { return board; }
-    public MarketRepository market() { return market; }
-    public StockRepository stock() { return stock; }
-    public IndicesRepository indices() { return indices; }
-    public FundRepository fund() { return fund; }
-    public DerivativesRepository derivatives() { return derivatives; }
-    public SpecialsRepository specials() { return specials; }
-    public NewsRepository news() { return news; }
-    public MetaRepository meta() { return meta; }
-    public NoticePdfClient noticePdf() { return noticePdf; }
+    public void applyRequestsPerMinute(int limit) {
+        container.applyRequestsPerMinute(limit);
+    }
 
     public void invalidateAll() {
-        store.invalidateAll();
-        board.invalidateAll();
+        container.invalidateAll();
     }
 }

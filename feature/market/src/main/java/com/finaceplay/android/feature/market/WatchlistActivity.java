@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.market;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -48,7 +50,7 @@ public final class WatchlistActivity extends FinanceActivity {
         binding.refreshLayout.setOnRefreshListener(() -> load(true));
 
         load(false);
-        startPolling(() -> load(true), 15_000, "/api/a-share/prices/snapshot");
+        startPolling(() -> load(true), 15_000, Endpoints.API_A_SHARE_PRICES_SNAPSHOT);
     }
 
     private void RouterOpen(String code, String title) {

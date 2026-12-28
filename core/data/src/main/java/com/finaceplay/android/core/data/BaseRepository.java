@@ -1,6 +1,7 @@
 package com.finaceplay.android.core.data;
 
 import com.finaceplay.android.core.common.ApiError;
+import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.CachePolicy;
 import com.finaceplay.android.core.common.LiveState;
 import com.finaceplay.android.core.network.FinanceApiClient;
@@ -38,7 +39,9 @@ public abstract class BaseRepository {
     }
 
     protected static String keyOf(String path, Map<String, Object> params) {
-        return "api:" + path + FinanceApiClient.buildQuery(params);
+        // 缓存键绑定凭据摘要与基址：切换 Key/服务器地址后不串旧凭据的数据（此前仅靠
+        // 设置页手动 invalidateAll 兜底）；StockBoardClient 键此前已含 scope，现统一。
+        return "api:" + ApiSession.credentialScope() + ":" + path + FinanceApiClient.buildQuery(params);
     }
 
     protected static String keyOf(String path, Map<String, Object> params, Integer rangeDays) {
@@ -74,7 +77,7 @@ public abstract class BaseRepository {
     protected <T> void combined(String key, T fallback, long staleMs,
                                 LiveStore.Fetcher<T> fetcher, boolean force,
                                 LiveState.Callback<T> callback) {
-        store.load(key, fallback, staleMs, fetcher, force, callback);
+        store.load(ApiSession.credentialScope() + ":" + key, fallback, staleMs, fetcher, force, callback);
     }
 
     protected <T> void once(LiveStore.Fetcher<T> fetcher, LiveState.Callback<T> callback) {

@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.stock;
 
+import com.finaceplay.android.core.common.Endpoints;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -172,7 +174,7 @@ public final class StockDetailActivity extends FinanceActivity {
         startPolling(() -> {
             loadQuote(true);
             if (loadedTabs.contains("quote")) loadKline(true);
-        }, 15_000, "/api/a-share/prices/snapshot");
+        }, 15_000, Endpoints.API_A_SHARE_PRICES_SNAPSHOT);
     }
 
     private void setupList(androidx.recyclerview.widget.RecyclerView rv, RowAdapter adapter) {
