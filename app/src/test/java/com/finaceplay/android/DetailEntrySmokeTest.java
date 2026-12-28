@@ -3,6 +3,8 @@ package com.finaceplay.android;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -12,10 +14,19 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowActivity;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.finaceplay.android.core.arouter.facade.Postcard;
+import com.finaceplay.android.core.arouter.facade.callback.NavigationCallback;
+import com.finaceplay.android.core.arouter.launcher.ARouter;
 import com.finaceplay.android.core.common.RouteKeys;
+import com.finaceplay.android.core.ui.Router;
+import com.finaceplay.android.core.ui.RouterNavigator;
 import com.finaceplay.android.feature.dashboard.DashboardActivity;
 import com.finaceplay.android.feature.derivatives.FuturesActivity;
 import com.finaceplay.android.feature.derivatives.FuturesDetailActivity;
@@ -82,6 +93,39 @@ public class DetailEntrySmokeTest {
         assertEquals("贵州茅台", name.getText().toString());
         assertNotNull(a.findViewById(idOf(a, "tv_stock_price")));
         assertNotNull(a.findViewById(idOf(a, "tv_stat_open")));
+    }
+
+    @Test
+    public void arouterRouteTableResolvesStockDetail() {
+        // Direct ARouter check: generated root table must resolve the stock detail path.
+        StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
+        AtomicBoolean arrived = new AtomicBoolean(false);
+        AtomicBoolean lost = new AtomicBoolean(false);
+        ARouter.getInstance().build(Router.PATH_STOCK_DETAIL).navigation(host, new NavigationCallback() {
+            @Override public void onFound(Postcard p) { }
+            @Override public void onLost(Postcard p) { lost.set(true); }
+            @Override public void onArrival(Postcard p) { arrived.set(true); }
+            @Override public void onInterrupt(Postcard p) { lost.set(true); }
+        });
+        ShadowLooper.idleMainLooper();
+        assertTrue("expected onArrival from ARouter", arrived.get());
+        assertFalse("route must not be lost", lost.get());
+    }
+
+    @Test
+    public void navigatorOpenStockStartsStockDetailExactlyOnce() {
+        // RouterNavigator -> Router -> ARouter: exactly one activity launch (no double-start fallback).
+        StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
+        RouterNavigator.INSTANCE.openStock(host, "000858.SZ", "五粮液");
+        ShadowLooper.idleMainLooper();
+        ShadowActivity shadow = Shadows.shadowOf(host);
+        Intent started = shadow.getNextStartedActivity();
+        assertNotNull(started);
+        assertNotNull(started.getComponent());
+        assertEquals(StockDetailActivity.class.getName(), started.getComponent().getClassName());
+        assertEquals("000858.SZ", started.getStringExtra(RouteKeys.EXTRA_CODE));
+        assertEquals("五粮液", started.getStringExtra(RouteKeys.EXTRA_TITLE));
+        assertNull("navigation must start exactly one activity", shadow.peekNextStartedActivity());
     }
 
     @Test

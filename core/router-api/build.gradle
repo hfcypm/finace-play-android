@@ -4,12 +4,22 @@ plugins {
 
 android {
     namespace = "com.finaceplay.android.core.arouter"
+    defaultConfig {
+        javaCompileOptions {
+            annotationProcessorOptions {
+                // Internal @Route services (/arouter/service/*) generate the
+                // ARouter$$Root$$arouterapi table, registered first in loadRouterMap().
+                arguments += ["AROUTER_MODULE_NAME": "arouterapi"]
+            }
+        }
+    }
 }
 
 // Vendored from Alibaba ARouter (arouter-api), package-relocated and adapted:
 // registration happens in LogisticsCenter.loadRouterMap() at source level
 // (no arouter-gradle-plugin). See NOTICE.
 dependencies {
+    annotationProcessor project(":core:router-compiler")
     api project(":core:router-annotations")
     api libs.androidx.core
     implementation libs.androidx.fragment

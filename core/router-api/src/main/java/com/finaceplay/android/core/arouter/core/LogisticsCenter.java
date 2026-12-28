@@ -81,6 +81,9 @@ public class LogisticsCenter {
         // (sanitized by the processor), passed via the AROUTER_MODULE_NAME
         // annotation-processor option in AndroidFeatureConventionPlugin.
         // When a feature module gains its first @Route class, add its root below.
+        // Internal services (/arouter/service/interceptor|autowired) must register first:
+        // _ARouter.afterInit() resolves them during ARouter.init().
+        register("com.finaceplay.android.core.arouter.routes.ARouter$$Root$$arouterapi");
         register("com.finaceplay.android.core.arouter.routes.ARouter$$Root$$dashboard");
         register("com.finaceplay.android.core.arouter.routes.ARouter$$Root$$market");
         register("com.finaceplay.android.core.arouter.routes.ARouter$$Root$$stock");

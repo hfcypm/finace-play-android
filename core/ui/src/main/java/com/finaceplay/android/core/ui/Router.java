@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.finaceplay.android.core.arouter.facade.Postcard;
+import com.finaceplay.android.core.arouter.facade.callback.NavigationCallback;
 import com.finaceplay.android.core.arouter.launcher.ARouter;
 import com.finaceplay.android.core.common.RouteKeys;
 
@@ -99,14 +100,27 @@ public final class Router {
         }
     }
 
-    /** @return true 表示已由 ARouter 打开目标页；false 表示应走 Intent 回退。 */
+    /**
+     * @return true 表示已由 ARouter 打开目标页；false 表示应走 Intent 回退。
+     * 注意：ARouter 的 navigation() 对 Activity 目标成功也返回 null（拦截器异步路径），
+     * 成功与否只能看回调：onArrival=已启动，onLost/onInterrupt=未命中。
+     * 无拦截器时整条链同步执行（UI 线程调用），onArrival 在本次调用内即触发。
+     */
     private static boolean navigate(Context context, Postcard postcard) {
         if (postcard == null) return false;
+        final boolean[] arrived = {false};
+        final boolean[] lost = {false};
         try {
-            return postcard.navigation(context) != null;
+            postcard.navigation(context, new NavigationCallback() {
+                @Override public void onFound(Postcard p) { }
+                @Override public void onLost(Postcard p) { lost[0] = true; }
+                @Override public void onArrival(Postcard p) { arrived[0] = true; }
+                @Override public void onInterrupt(Postcard p) { lost[0] = true; }
+            });
         } catch (Exception ignored) {
             return false;
         }
+        return arrived[0] && !lost[0];
     }
 
     private Router() {

@@ -16,7 +16,7 @@ final Map<String, Set<String>> coreEdges = [
     ':core:store': [':core:kernel'],
     ':core:router-annotations': [],
     ':core:router-compiler': [':core:router-annotations'],
-    ':core:router-api': [':core:router-annotations'],
+    ':core:router-api': [':core:router-annotations', ':core:router-compiler'],
     ':core:common': [':core:kernel'],
     ':core:model': [':core:common', ':core:kernel'],
     ':core:network': [':core:common', ':core:kernel'],
