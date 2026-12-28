@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /** meta / ipo / hk / dump / api 浏览器仓库（对应 modules/meta、modules/ipo queries.ts 与工具页）。 */
-public final class MetaRepository extends BaseRepository {
+public class MetaRepository extends BaseRepository {
     public MetaRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);
     }

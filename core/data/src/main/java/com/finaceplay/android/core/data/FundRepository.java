@@ -22,7 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** fund 域仓库（对应 modules/fund/queries.ts）。 */
-public final class FundRepository extends BaseRepository {
+public class FundRepository extends BaseRepository {
     public FundRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);
     }
