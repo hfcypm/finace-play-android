@@ -109,7 +109,7 @@ public class StockViewModelTest {
         }
 
         @Override
-        public void statementsBatch(List<String> codes, String kind,
+        public void statementsBatch(List<String> codes, String kind, String period, int limit,
                                     LiveState.Callback<List<StockModels.StatementGroup>> cb, boolean force) {
             StockModels.StatementGroup g = new StockModels.StatementGroup();
             g.thscode = codes.get(0);
