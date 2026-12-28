@@ -20,7 +20,10 @@
         android:id="@+id/ticker_sub"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:fontFeatureSettings="tnum"
         android:maxLines="1"
         android:textColor="@color/fp_text_secondary"
-        android:textSize="11sp" />
+        android:textSize="11sp"
+        android:textStyle="bold" />
 </LinearLayout>

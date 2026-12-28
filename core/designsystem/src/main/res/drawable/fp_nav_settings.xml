@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide settings (gear) approximation: ring + spokes + hub -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#000000"
+        android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M12,6.4 a5.6,5.6 0 1,0 0,11.2 a5.6,5.6 0 1,0 0,-11.2 M12,10 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4" />
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#000000"
+        android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M12,3.8 L12,6.2 M12,17.8 L12,20.2 M3.8,12 L6.2,12 M17.8,12 L20.2,12 M6.2,6.2 L7.9,7.9 M16.1,16.1 L17.8,17.8 M17.8,6.2 L16.1,7.9 M7.9,16.1 L6.2,17.8" />
+</vector>

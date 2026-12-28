@@ -30,4 +30,10 @@
     <color name="fp_up_soft">#1FF43F5E</color>
     <color name="fp_gold_soft">#1AF5A623</color>
     <color name="fp_error_box_bg">#0E1420</color>
+    <!-- Web .card gradient (white 0.035 -> 0.012 over ink-850) + sticky topbar blur approximation -->
+    <color name="fp_card_grad_start">#0E1729</color>
+    <color name="fp_card_grad_end">#090F1C</color>
+    <color name="fp_topbar_bg">#E605070C</color>
+    <color name="fp_violet_soft">#1AA78BFA</color>
+    <color name="fp_flat_soft">#0D94A3B8</color>
 </resources>

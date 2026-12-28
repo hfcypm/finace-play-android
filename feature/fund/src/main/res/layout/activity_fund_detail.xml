@@ -38,7 +38,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -46,7 +46,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -69,8 +71,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -444,7 +445,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -452,7 +453,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -475,8 +478,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -508,7 +510,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -516,7 +518,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -539,8 +543,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -572,7 +575,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -580,7 +583,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -603,8 +608,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -698,7 +702,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -706,7 +710,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -729,8 +735,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -762,7 +767,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -770,7 +775,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -793,8 +800,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -826,7 +832,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -834,7 +840,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -857,8 +865,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -897,7 +904,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp" >
+        android:padding="16dp" >
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -905,7 +912,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -928,8 +937,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
 
         <ProgressBar
@@ -963,7 +971,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -971,7 +979,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -994,8 +1004,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1027,7 +1036,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1035,7 +1044,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1058,8 +1069,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1098,7 +1108,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1106,7 +1116,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1129,8 +1141,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1183,7 +1194,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1191,7 +1202,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1214,8 +1227,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1233,7 +1245,7 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
-        <Spinner android:id="@+id/spinner_stock_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <Spinner android:id="@+id/spinner_stock_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"  android:background="@drawable/fp_bg_input"/>
 <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_stock_holdings"
             android:layout_width="match_parent"
@@ -1248,7 +1260,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1256,7 +1268,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1279,8 +1293,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1298,7 +1311,7 @@
             android:layout_marginTop="10dp"
             android:textSize="12sp"
             android:visibility="gone" />
-        <Spinner android:id="@+id/spinner_bond_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <Spinner android:id="@+id/spinner_bond_dates" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"  android:background="@drawable/fp_bg_input"/>
 <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_bond_holdings"
             android:layout_width="match_parent"
@@ -1313,7 +1326,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1321,7 +1334,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1344,8 +1359,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1390,7 +1404,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1398,7 +1412,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1421,8 +1437,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1453,7 +1468,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1461,7 +1476,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1484,8 +1501,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1517,7 +1533,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1525,7 +1541,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1548,8 +1566,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1581,7 +1598,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1589,7 +1606,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1612,8 +1631,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1645,7 +1663,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1653,7 +1671,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1676,8 +1696,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1709,7 +1728,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1717,7 +1736,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1740,8 +1761,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1773,7 +1793,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1781,7 +1801,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1804,8 +1826,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1839,7 +1860,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1847,7 +1868,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1870,8 +1893,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1905,7 +1927,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1913,7 +1935,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1936,8 +1960,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -1968,7 +1991,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1976,7 +1999,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -1999,8 +2024,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -2032,7 +2056,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2040,7 +2064,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -2063,8 +2089,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -2126,7 +2151,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2134,7 +2159,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -2157,8 +2184,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -2190,7 +2216,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2198,7 +2224,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -2221,8 +2249,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -2272,7 +2299,7 @@
             android:id="@+id/sp_bt_indicator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="8dp"  android:background="@drawable/fp_bg_input"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -2284,7 +2311,7 @@
             <Spinner
                 android:id="@+id/sp_bt_buy_op"
                 android:layout_width="90dp"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"  android:background="@drawable/fp_bg_input"/>
 
             <EditText
                 android:id="@+id/et_bt_buy_val"
@@ -2312,7 +2339,7 @@
             <Spinner
                 android:id="@+id/sp_bt_sell_op"
                 android:layout_width="90dp"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"  android:background="@drawable/fp_bg_input"/>
 
             <EditText
                 android:id="@+id/et_bt_sell_val"
@@ -2334,7 +2361,7 @@
             android:id="@+id/sp_bt_freq"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="8dp"  android:background="@drawable/fp_bg_input"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -2426,7 +2453,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2434,7 +2461,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -2457,8 +2486,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar
@@ -2489,7 +2517,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -2497,7 +2525,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        
+<View android:layout_width="3dp" android:layout_height="14dp" android:layout_marginEnd="8dp" android:background="@drawable/fp_bg_accent_bar" />
+<TextView
             android:tag="fp_section_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -2520,8 +2550,7 @@
             android:paddingBottom="2dp"
             android:text="待刷新"
             android:textColor="@color/fp_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textSize="11sp" />
     </LinearLayout>
         
         <ProgressBar

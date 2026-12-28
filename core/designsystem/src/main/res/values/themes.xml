@@ -52,6 +52,53 @@
         <item name="android:fontWeight">500</item>
     </style>
 
+    <!-- Web PageHeader: h1 24px bold tight; subtitle 13px mute -->
+    <style name="Fp.Text.PageTitle" parent="">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="Fp.Text.PageSubtitle" parent="">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">19sp</item>
+    </style>
+
+    <!-- Web SectionHeader subtitle: 12px mute -->
+    <style name="Fp.Text.SectionSubtitle" parent="">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">17sp</item>
+    </style>
+
+    <!-- Web Stat: 11px faint label / 18px semibold tabular value / 11px mute sub -->
+    <style name="Fp.Text.StatLabel" parent="">
+        <item name="android:textColor">@color/fp_text_tertiary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Fp.Text.StatValue" parent="">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontWeight">600</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="Fp.Text.StatSub" parent="">
+        <item name="android:textColor">@color/fp_text_secondary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- Web KV: 12px, key faint / value white-85 tabular -->
+    <style name="Fp.Text.KvKey" parent="">
+        <item name="android:textColor">@color/fp_text_tertiary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="Fp.Text.KvValue" parent="">
+        <item name="android:textColor">@color/fp_text_primary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
     <style name="Fp.ToolbarTitle" parent="">
         <item name="android:textColor">@color/fp_text_primary</item>
         <item name="android:textSize">20sp</item>
