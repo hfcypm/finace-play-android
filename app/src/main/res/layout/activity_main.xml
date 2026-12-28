@@ -76,7 +76,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_dashboard" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -133,7 +133,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_watchlist" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -191,7 +191,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_fund" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -249,7 +249,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_options" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -307,7 +307,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_news" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -365,7 +365,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_hk" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -423,7 +423,7 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/fp_bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal"><FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fp_bg_icon_tile"><ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/fp_nav_api" app:tint="@color/fp_accent" /></FrameLayout></LinearLayout>
 <TextView
@@ -479,7 +479,7 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/fp_bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="20dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -507,8 +507,7 @@
                         android:paddingBottom="2dp"
                         android:text="待刷新"
                         android:textColor="@color/fp_text_secondary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <ProgressBar

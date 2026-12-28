@@ -18,7 +18,7 @@
         android:id="@+id/refresh_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1" app:setColorSchemeColors="@color/fp_accent">
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -38,7 +38,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -364,10 +364,9 @@
             android:id="@+id/btn_stock_watchlist"
             style="@style/Fp.Button.Secondary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+           
             android:layout_marginTop="12dp"
-            android:text="＋ 加入自选"
-            android:textSize="14sp" />
+            android:text="＋ 加入自选" />
     </LinearLayout>
 <HorizontalScrollView
         android:layout_width="match_parent"
@@ -426,7 +425,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -528,7 +527,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -593,7 +592,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -658,7 +657,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -730,7 +729,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -797,7 +796,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -861,7 +860,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -926,7 +925,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -992,7 +991,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1087,7 +1086,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1164,10 +1163,9 @@
             android:id="@+id/btn_compare_load"
             style="@style/Fp.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+           
             android:layout_marginTop="10dp"
-            android:text="加载对比报表"
-            android:textSize="14sp" />
+            android:text="加载对比报表" />
 <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list_statements_batch"
             android:layout_width="match_parent"
@@ -1182,7 +1180,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1247,7 +1245,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1312,7 +1310,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1377,7 +1375,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1449,7 +1447,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1514,7 +1512,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
@@ -1579,7 +1577,7 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/fp_bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <LinearLayout
         android:layout_width="match_parent"
