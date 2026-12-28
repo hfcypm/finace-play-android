@@ -81,4 +81,16 @@
 - 上游同步流程：以上游新 commit 为准，对 `core/router-*` 做三方对比（包名替换 + 本章三改造点），
   NOTICE 里记录了基线 commit，同步后更新之。
 
+## 实战修正记录（接入时真实踩到的两个坑）
+
+1. **api 模块必须给自己跑处理器**：`ARouter` 的内部服务（拦截器服务、Autowired 服务）以 `@Route("/arouter/service/...")`
+   注册在 api 模块自身。裸内嵌 without processor 时，这些 Provider 不存在，`_ARouter.afterInit()` 拿不到拦截器服务，
+   首次导航即 NPE。正解与上游一致：router-api 同样加 annotationProcessor（moduleName 取自有名字 `arouterapi`），
+   并在 `loadRouterMap()` 里**第一位**注册其根类。教训：框架的自举服务也是路由表的一部分，内嵌时不能只搬类、不搬生成路径。
+2. **navigation() 的返回值不可作成功信号**：对 Activity 目标，`navigation()` 在拦截器路径下恒返回 null（异步回调续行），
+   成功启动也返回 null；用「!= null」判断会误判失败并触发回退 Intent，造成二次启动（页面栈里多一层）。
+   正确姿势是用 `NavigationCallback` 的 `onArrival/onLost`。已由 Robolectric 测试锁定：
+   「经 RouterNavigator 只启动一个目标 Activity」与「路由表直解 /stock/detail 触发 onArrival」。
+   教训：接入框架先读核心方法的返回语义与异步模型，再写的判据；黑盒调用 + 返回值猜测是最常见的翻车点。
+
 返回 [README 总览](README.md)。
