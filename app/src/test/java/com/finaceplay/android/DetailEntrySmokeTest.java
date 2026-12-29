@@ -124,7 +124,7 @@ public class DetailEntrySmokeTest {
     public void navigatorOpenStockStartsStockDetailExactlyOnce() {
         // RouterNavigator -> Router -> NavCore: exactly one activity launch (no double-start fallback).
         StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
-        RouterNavigator.INSTANCE.openStock(host, "000858.SZ", "五粮液");
+        RouterNavigator.INSTANCE.openStockDetail(host, new StockDetailParam("000858.SZ", "五粮液", ""));
         ShadowLooper.idleMainLooper();
         ShadowActivity shadow = Shadows.shadowOf(host);
         Intent started = shadow.getNextStartedActivity();
