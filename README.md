@@ -42,7 +42,8 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 
 Full architecture reference — module map, runtime data flow, network/cache contracts, secret
 handling, testing layout, iteration history and known debt — lives in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Recent architecture iterations: typed endpoint
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (theme implementation & switching:
+[docs/THEME.md](docs/THEME.md)). Recent architecture iterations: typed endpoint
 cache tiers + network-responsibility split, lifecycle-aware polling, ViewModel+UiState rollout
 on the fund and stock pages, Aliyun Maven mirrors ahead of the official repositories, and the
 P0–P2 hardening round (diagnostics logging and structured errors, container-based composition
