@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
+          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
             grep -iE "(error:|not found|FAILURE:|What went wrong|FAILED|Exception:|AssertionError|could not|Build file|A problem occurred)" gradle-test.log | tail -n 40 | while IFS= read -r line; do
               echo "::error title=Gradle Test Failure::$line"
             done
