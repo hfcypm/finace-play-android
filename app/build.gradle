@@ -97,6 +97,17 @@ android {
     }
 }
 
+// 路由根类清单构建期自动生成：编译时扫描 classpath 上的 io.navcore.router.routes.NavCore$$Root$$*
+// 生成类文件，产出 AppRouteRoots.ALL（见 RouteRootsProcessor）。新增 feature 模块无需再改
+// FinacePlayApplication 的注册清单。显式 -processor 只跑聚合处理器，避免 RouteProcessor
+// 在无模块名选项的 app 模块报错。
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+        '-processor', 'io.navcore.router.compiler.processor.RouteRootsProcessor',
+        '-ANAVCORE_ROOTS_HOLDER=com.finaceplay.android.AppRouteRoots',
+    ]
+}
+
 dependencies {
     implementation project(":core:common")
     implementation project(":core:model")
@@ -106,6 +117,7 @@ dependencies {
     implementation project(":core:designsystem")
     implementation project(":core:ui")
     implementation project(":core:router-api")
+    annotationProcessor project(":core:router-compiler")
 
     implementation project(":feature:dashboard")
     implementation project(":feature:market")

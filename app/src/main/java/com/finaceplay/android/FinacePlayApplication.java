@@ -6,15 +6,6 @@ import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
-import io.navcore.router.routes.NavCore$$Root$$dashboard;
-import io.navcore.router.routes.NavCore$$Root$$derivatives;
-import io.navcore.router.routes.NavCore$$Root$$fund;
-import io.navcore.router.routes.NavCore$$Root$$indices;
-import io.navcore.router.routes.NavCore$$Root$$market;
-import io.navcore.router.routes.NavCore$$Root$$meta;
-import io.navcore.router.routes.NavCore$$Root$$news;
-import io.navcore.router.routes.NavCore$$Root$$specials;
-import io.navcore.router.routes.NavCore$$Root$$stock;
 import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.EmbeddedKey;
 import com.finaceplay.android.core.data.AppServices;
@@ -51,19 +42,11 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
-        // Generic router (NavCore): the bootstrap registers the framework root
-        // first, then this app's module roots, then inits the framework — the
-        // application only lists its own module roots (see core/ROUTER.md).
-        RouterBootstrap.init(this, BuildConfig.DEBUG,
-            NavCore$$Root$$dashboard.class,
-            NavCore$$Root$$market.class,
-            NavCore$$Root$$stock.class,
-            NavCore$$Root$$indices.class,
-            NavCore$$Root$$fund.class,
-            NavCore$$Root$$derivatives.class,
-            NavCore$$Root$$specials.class,
-            NavCore$$Root$$news.class,
-            NavCore$$Root$$meta.class);
+        // Generic router (NavCore): build-time classpath scan generates
+        // AppRouteRoots.ALL (RouteRootsProcessor); the bootstrap registers the
+        // framework root first, then these module roots, then inits. Adding a
+        // feature module with @Route pages needs no edit here (see core/ROUTER.md).
+        RouterBootstrap.init(this, BuildConfig.DEBUG, AppRouteRoots.ALL);
         // 设置页保存的 RPM 立即生效（此前只落盘、预算对象不重建，形同虚设）。
         AppServices.get().applyRequestsPerMinute(FinancePrefs.getRequestsPerMinute(this));
     }
