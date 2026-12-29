@@ -31,14 +31,16 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 | `:app` | Application, launcher shell, manifest (all activities registered here) |
 | `:core:config` | Immutable pure-JVM host configuration (logger, time source, debug mode) |
 | `:core:runtime` | Lifecycle-aware scheduling primitives with host-injected policies |
+| `:core:network-core` | Backend-neutral HTTP request/response, transport and cancellation contracts |
+| `:core:network-okhttp` | Optional asynchronous OkHttp adapter for network-core |
 | `:sample:host` | Independent Android consumer app proving framework adoption without finance modules |
 | `:core:common` | Endpoint catalog (130), formatting, errors, cache policy, calendar |
 | `:core:model` | 1:1 response normalizers per domain |
-| `:core:network` | `FinanceApiClient` orchestration (admission/budget/transport/retry) split into `EndpointGuard`/`EnvelopeCodec`/`QueryCodec`/`RequestBudget`, OkHttp transport |
+| `:core:network` | Product-bound `FinanceApiClient` (admission/budget/transport/retry) and finance API rules |
 | `:core:data` | Per-domain repositories returning `LiveState`, board paginator, notice-PDF client, `AppServices` locator |
 | `:core:datastore` | `FinancePrefs` (theme/font/watchlist/base-url/RPM) |
 | `:core:designsystem` | Colors/themes/dimens/drawables |
-| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router`, lifecycle `PollingController` |
+| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts and product navigation |
 | `:feature:*` | dashboard / market / stock / indices / fund / derivatives / specials / news / meta |
 
 `./gradlew verifyArchitecture` enforces the module boundaries above.
@@ -65,7 +67,8 @@ The independent host sample depends only on `:core:config` and `:core:runtime`; 
 
 ```bash
 ./gradlew verifyArchitecture
-./gradlew :core:config:test
+./gradlew :core:config:test :core:runtime:test
+./gradlew :core:network-core:test :core:network-okhttp:test
 ./gradlew :sample:host:assembleDebug :sample:host:lintDebug
 ```
 
@@ -96,7 +99,6 @@ the API client key is kept in memory only for the current process. The built-in 
 URL is the official public API host `https://fuyao.aicubes.cn` (wired in `ApiSession` and as
 the `app/build.gradle` fallback when `finance.local.properties` has no `finance.base.url`);
 override it via that local file or the Settings page if you use a different deployment.
-
 
 ## Local secrets (never committed)
 

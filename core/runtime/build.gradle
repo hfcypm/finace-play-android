@@ -9,4 +9,6 @@ android {
 dependencies {
     api libs.androidx.lifecycle.runtime
     implementation libs.androidx.annotation
+    testImplementation libs.junit4
+    testImplementation libs.robolectric
 }
