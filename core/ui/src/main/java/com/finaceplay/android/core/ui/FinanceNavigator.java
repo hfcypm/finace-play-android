@@ -9,6 +9,9 @@ import android.content.Context;
 public interface FinanceNavigator {
     void openStock(Context context, String code, String title);
 
+    /** 类型安全的页面级参数导航（模型快照经 Parcelable 传递）。 */
+    void openStockDetail(Context context, StockDetailParam param);
+
     void openFund(Context context, String code, String title);
 
     void openIndex(Context context, String code, String title);

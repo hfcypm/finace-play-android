@@ -1,5 +1,6 @@
 package com.finaceplay.android.feature.stock;
 
+import io.navcore.router.PageParams;
 import io.navcore.router.facade.annotation.Route;
 
 import android.content.Intent;
@@ -21,6 +22,7 @@ import com.finaceplay.android.core.model.StockModels;
 import com.finaceplay.android.core.ui.FinanceActivity;
 import com.finaceplay.android.core.ui.LineChartView;
 import com.finaceplay.android.core.ui.RowAdapter;
+import com.finaceplay.android.core.ui.StockDetailParam;
 import com.finaceplay.android.core.ui.SectionView;
 import com.finaceplay.android.core.ui.Ui;
 import com.finaceplay.android.feature.stock.databinding.ActivityStockDetailBinding;
@@ -54,8 +56,10 @@ public final class StockDetailActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityStockDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        code = extraCode();
-        String initialName = extraTitle();
+        // 页面级参数优先（站内参数模型导航），缺失时回退常规 extras（深链等外部入口只有 extras）。
+        StockDetailParam param = PageParams.read(getIntent(), StockDetailParam.class);
+        code = param != null && !param.code.isEmpty() ? param.code : extraCode();
+        String initialName = param != null && !param.title.isEmpty() ? param.title : extraTitle();
         setupToolbar(initialName.isEmpty() ? "个股详情" : initialName);
         viewModel = new ViewModelProvider(this,
             new StockViewModel.Factory(services().stock(), code, initialName)).get(StockViewModel.class);

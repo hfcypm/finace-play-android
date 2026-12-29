@@ -3,6 +3,8 @@ package com.finaceplay.android.core.ui;
 import android.content.Context;
 import android.content.Intent;
 
+import io.navcore.router.PageParam;
+import io.navcore.router.PageParams;
 import io.navcore.router.facade.Postcard;
 import io.navcore.router.facade.callback.NavigationCallback;
 import io.navcore.router.launcher.NavCore;
@@ -167,6 +169,27 @@ public final class Router {
         if (code == null) return false;
         String c = code.trim().toUpperCase();
         return c.matches("000\\d{3}\\.SH|399\\d{3}\\.SZ|899\\d{3}\\.BJ|932\\d{3}\\.(SH|SZ|BJ)|\\d{6}\\.TI");
+    }
+
+    /**
+     * 页面级模型参数导航（类型安全）：经参数传递整屏快照。
+     * 未命中路由时回退 Intent（同样携带参数），保证与旧路径行为一致。
+     * 已迁移页面用 PageParams.read 消费；未迁移页面不要使用本入口（只认常规 extras）。
+     */
+    public static void openWithParam(Context context, String activityClass, PageParam param) {
+        Postcard postcard = postcard(pathForActivity(activityClass));
+        if (postcard != null && param != null) {
+            PageParams.write(postcard, param);
+            if (navigate(context, postcard)) return;
+        }
+        Intent i = intent(context, activityClass);
+        PageParams.write(i, param);
+        context.startActivity(i);
+    }
+
+    /** 个股详情参数模型的快捷入口。 */
+    public static void openStockDetail(Context context, StockDetailParam param) {
+        openWithParam(context, ACT_STOCK, param);
     }
 
     public static void openTicker(Context context, String thscode, String assetType, String title) {

@@ -99,6 +99,12 @@
 3. **改包名最容易漏资源文件**：处理器注册表（`META-INF/services`、gradle 增量注册表）与 consumer 规则不在 `.java` 清单里，
    按后缀批量替换会漏。接入后先全仓搜旧包名（含无扩展名文件）再编译。
 
+## 扩展：页面级模型参数（PageParam）
+
+当 `(code, title)` 字符串参数不够用、想传「一屏快照模型」时，架构分三层（框架契约 → 宿主模型与门面 → 页面消费），
+框架层新增通用契约 `PageParam`/`PageParams`（Parcelable），宿主层定义具体参数模型（如 `StockDetailParam`）
+与类型安全的导航门面，页面按「参数优先、extras 兜底」消费以兼容深链。完整设计、选型表与落地清单见 `core/ROUTER.md` §10。
+
 ## 已知边界（未迁移项，均为有意保留）
 
 - `@Autowired` 字段注入未启用：页面参数仍走 `RouteKeys` extras，基类解析不变；

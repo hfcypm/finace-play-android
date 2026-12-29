@@ -23,9 +23,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.navcore.router.facade.Postcard;
 import io.navcore.router.facade.callback.NavigationCallback;
+import io.navcore.router.PageParam;
+import io.navcore.router.PageParams;
 import io.navcore.router.launcher.NavCore;
 import com.finaceplay.android.core.common.RouteKeys;
 import com.finaceplay.android.core.ui.Router;
+import com.finaceplay.android.core.ui.StockDetailParam;
 import com.finaceplay.android.core.ui.RouterNavigator;
 import com.finaceplay.android.feature.dashboard.DashboardActivity;
 import com.finaceplay.android.feature.derivatives.FuturesActivity;
@@ -126,6 +129,41 @@ public class DetailEntrySmokeTest {
         assertEquals("000858.SZ", started.getStringExtra(RouteKeys.EXTRA_CODE));
         assertEquals("五粮液", started.getStringExtra(RouteKeys.EXTRA_TITLE));
         assertNull("navigation must start exactly one activity", shadow.peekNextStartedActivity());
+    }
+
+    @Test
+    public void stockDetailReadsPageParamOnlyIntent() {
+        // 只有页面级模型参数、没有 code/title extras（模拟参数模型导航）：
+        // 详情页应从参数取 code/title 渲染 Hero。
+        StockDetailParam param = new StockDetailParam("000858.SZ", "五粮液", "A_SH");
+        Intent intent = PageParams.write(new Intent(), param);
+        StockDetailActivity a = Robolectric.buildActivity(StockDetailActivity.class, intent)
+            .create().start().resume().get();
+        ShadowLooper.idleMainLooper();
+        assertFalse(a.isFinishing());
+        TextView name = a.findViewById(idOf(a, "tv_stock_name"));
+        assertNotNull(name);
+        assertEquals("五粮液", name.getText().toString());
+    }
+
+    @Test
+    public void navigatorOpenStockDetailDeliversParam() {
+        // 类型安全门面：参数模型应完整到达目标 Intent，且只启动一次。
+        StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
+        RouterNavigator.INSTANCE.openStockDetail(host, new StockDetailParam("000858.SZ", "五粮液", "A_SH"));
+        ShadowLooper.idleMainLooper();
+        ShadowActivity shadow = Shadows.shadowOf(host);
+        Intent started = shadow.getNextStartedActivity();
+        assertNotNull(started);
+        assertNotNull(started.getComponent());
+        assertEquals(StockDetailActivity.class.getName(), started.getComponent().getClassName());
+        PageParam delivered = PageParams.read(started, StockDetailParam.class);
+        assertNotNull(delivered);
+        StockDetailParam p = (StockDetailParam) delivered;
+        assertEquals("000858.SZ", p.code);
+        assertEquals("五粮液", p.title);
+        assertEquals("A_SH", p.assetType);
+        assertNull(shadow.peekNextStartedActivity());
     }
 
     @Test

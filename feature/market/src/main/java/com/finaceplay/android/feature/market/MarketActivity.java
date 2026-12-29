@@ -21,6 +21,7 @@ import com.finaceplay.android.core.ui.DisplayRow;
 import com.finaceplay.android.core.ui.FinanceActivity;
 import com.finaceplay.android.core.ui.LineChartView;
 import com.finaceplay.android.core.ui.RowAdapter;
+import com.finaceplay.android.core.ui.StockDetailParam;
 import com.finaceplay.android.core.ui.Ui;
 import com.finaceplay.android.feature.market.databinding.ActivityMarketBinding;
 import com.google.android.material.chip.Chip;
@@ -54,7 +55,7 @@ public final class MarketActivity extends FinanceActivity {
         setupToolbar("市场行情");
 
         adapter = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof MarketModels.Quote q) navigator.openStock(this, q.thscode, q.name);
+            if (row.tag instanceof MarketModels.Quote q) navigator.openStockDetail(this, new StockDetailParam(q.thscode, q.name, ""));
         });
         adapter.setOnRowLongClick((row, pos) -> {
             if (row.tag instanceof MarketModels.Quote q) {

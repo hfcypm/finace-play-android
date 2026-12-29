@@ -16,6 +16,11 @@ public final class RouterNavigator implements FinanceNavigator {
     }
 
     @Override
+    public void openStockDetail(Context context, StockDetailParam param) {
+        Router.openStockDetail(context, param);
+    }
+
+    @Override
     public void openFund(Context context, String code, String title) {
         Router.start(context, Router.ACT_FUND_DETAIL, code, title);
     }

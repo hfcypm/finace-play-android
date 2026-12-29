@@ -457,3 +457,90 @@ NavCore.getInstance()
 5. **Debug 正常、Release 进不去** → 动了 consumer 规则（§4），恢复 `router-api/consumer-rules.pro` 的保留项。
 
 走完本节，你已经掌握该框架接入与日常使用的全部主路径；拦截器、服务、注入等高级用法见 §3.5~3.6。
+
+## 10. 页面级模型参数：用一个 MODEL 作为参数传递的架构
+
+> 需求形态：「进详情页时不只传 code/title 字符串，而是传一个页面级模型对象（这一屏的快照），
+> 用类型安全的参数模型贯通导航」。本节是该扩展的标准架构，已在本仓落地（StockDetailParam 为例），照此办理即可。
+
+### 10.1 架构：三层分离，各司其职
+
+```text
+┌─ 框架层 io.navcore.router（通用，零业务）────────────────────────┐
+│  PageParam（契约接口 extends Parcelable）                       │
+│  PageParams（统一读写：KEY、typed read、null 安全）             │
+└──────────────────────────────────────────────────────────────────┘
+┌─ 宿主层（本项目 core:ui，随项目而变）───────────────────────────┐
+│  XxxParam（具体参数模型：StockDetailParam…）                     │
+│  Router.openWithParam / openXxxDetail（导航门面）                │
+│  FinanceNavigator.openXxxDetail（feature 只依赖此接口）          │
+└──────────────────────────────────────────────────────────────────┘
+┌─ 页面层（feature）──────────────────────────────────────────────┐
+│  XxxActivity：先读参数模型，读不到再回退 extras/深链参数         │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+关键原则：**参数模型 ≠ 领域模型 ≠ API 模型**。参数模型是「导航瞬间这一屏需要什么」的快照
+（标识符、标题、少量枚举），放在宿主层；领域/API 模型留在数据层（core:model 等纯 JVM 模块，
+也无法 Parcelable）。框架层只定义契约与读写机制，不认识任何具体参数类。
+
+### 10.2 参数模型长什么样（以 StockDetailParam 为模板）
+
+```java
+public final class StockDetailParam implements PageParam {
+    public static final int VERSION = 1;          // 序列化首位版本号，演进时递增并按版分支读
+    public final String code;
+    public final String title;
+    public final String assetType;
+    // …构造、Parcel 读写（version→code→title→assetType 顺序固定）、CREATOR
+}
+```
+
+契约要点（写进类注释，评审时逐条核对）：
+
+- 必须是 `Parcelable` 且提供公开 `CREATOR`；字段顺序即版本契约，**只增尾部字段**，不改已有顺序；
+- 体积远低于 Binder 上限（经验 <50KB）：禁止塞长列表、Bitmap、回调等运行时对象；
+- 字段给非空兜底（null→""），目标页判断「参数是否有效」只需看关键字段（如 code 非空）。
+
+### 10.3 发送方：经类型安全门面导航（两行）
+
+```java
+// feature 侧（只见接口，不见框架）：
+navigator.openStockDetail(this, new StockDetailParam(q.thscode, q.name, ""));
+
+// 门面实现（RouterNavigator → Router.openWithParam）：
+//   NavCore.build(path) → PageParams.write(postcard, param) → navigation（回调判成功）
+//   未命中回退 Intent 时同样 PageParams.write(intent, param)，行为一致。
+```
+
+新增一页的参数导航 = 参数模型类 + 门面方法（接口+实现各一）+ 页面消费三处，框架层零改动。
+
+### 10.4 消费方：参数优先、extras 兜底（双入口兼容）
+
+```java
+StockDetailParam param = PageParams.read(getIntent(), StockDetailParam.class);
+code = param != null && !param.code.isEmpty() ? param.code : extraCode();
+String title = param != null && !param.title.isEmpty() ? param.title : extraTitle();
+```
+
+为什么必须兜底：深链（§3.4）等外部入口天然只能带字符串参数，Parcelable 模型传不过来——
+目标页必须能在「只有 extras」时同样工作。站内走模型、站外走 extras，两条路共用同一套装载逻辑。
+
+### 10.5 选型：Parcelable 参数 vs 令牌仓库 vs 只传 ID
+
+| 方式 | 适用 | 风险 |
+|---|---|---|
+| **Parcelable 参数模型（本节）** | 快照小（标识+标题+枚举），站内跳转 | 体积上限；版本演进需纪律（§10.2） |
+| 只传 ID、目标页自取数 | 数据新鲜度要求高、或参数会变更 | 首屏需等待装载（以本项目各详情页的占位→数据渲染承接） |
+| 令牌仓库（内存 Map 存模型、传 token 字符串） | 模型 > Binder 上限或含不可序列化引用 | 进程死亡即失效、多窗口/重建易踩坑、需手动清理防泄漏——**慎用**，仅作最后手段 |
+
+默认选第一行；数据再大也优先「传 ID + 目标页装载」，其次才是参数模型扩字段，最后才考虑令牌仓库。
+
+### 10.6 落地清单（新增一个页面的参数模型时）
+
+1. 宿主层新建 `XxxParam implements PageParam`（含 VERSION 与 CREATOR）；
+2. `Router` 加模型字段映射路径 + `openWithParam` 已通用则只加门面方法，`FinanceNavigator` 加同名接口方法；
+3. 目标页 `onCreate` 按 §10.4 消费（参数优先、extras 兜底）；
+4. 调用点改传模型；保留 `(code, title)` 老入口不动（深链/未迁移页继续用）；
+5. 补两类测试：参数-only Intent 渲染断言、门面导航参数完整性与单次启动断言（样例见 app 测试
+   `stockDetailReadsPageParamOnlyIntent` / `navigatorOpenStockDetailDeliversParam`）。
