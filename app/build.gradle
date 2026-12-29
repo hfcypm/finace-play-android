@@ -102,10 +102,14 @@ android {
 // FinacePlayApplication 的注册清单。显式 -processor 只跑聚合处理器，避免 RouteProcessor
 // 在无模块名选项的 app 模块报错。
 tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += [
-        '-processor', 'io.navcore.router.compiler.processor.RouteRootsProcessor',
-        '-ANAVCORE_ROOTS_HOLDER=com.finaceplay.android.AppRouteRoots',
-    ]
+    // 只在主变体编译时生成（测试编译 classpath 无 annotationProcessor 依赖，
+    // 且主输出的生成类已在测试 classpath 上，无需重复生成）。
+    if (name ==~ /compile(Debug|Release)JavaWithJavac/) {
+        options.compilerArgs += [
+            '-processor', 'io.navcore.router.compiler.processor.RouteRootsProcessor',
+            '-ANAVCORE_ROOTS_HOLDER=com.finaceplay.android.AppRouteRoots',
+        ]
+    }
 }
 
 dependencies {
