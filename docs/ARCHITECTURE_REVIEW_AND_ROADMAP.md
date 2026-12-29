@@ -56,14 +56,14 @@
 
 - 不再将仓库中的 `keystore/debug.keystore` 作为 Release 签名回退。
 - Release 打包必须同时配置：
-  - `FINANCE_RELEASE_KEYSTORE`（runner 上可访问的 keystore 文件路径）
+  - `FINANCE_RELEASE_KEYSTORE_BASE64`（keystore 文件的 Base64 内容，CI 解码到 runner 临时目录）
   - `FINANCE_RELEASE_STORE_PASSWORD`
   - `FINANCE_RELEASE_KEY_ALIAS`
   - `FINANCE_RELEASE_KEY_PASSWORD`
 - 任一变量缺失、keystore 文件不存在时，Release 打包任务应失败。
 - CI 缺少正式签名 Secrets 时仍执行 `lintRelease`，但跳过 Release APK 打包；Release artifact 不再作为必需产物。
 
-配置 GitHub Secrets 时，`FINANCE_RELEASE_KEYSTORE` 应指向 runner 上安全落盘的 keystore 文件。不要把 keystore 或密码提交到仓库。
+配置 GitHub Secrets 时，将 keystore 文件 Base64 编码后保存为 `FINANCE_RELEASE_KEYSTORE_BASE64`；CI 在 runner 临时目录解码并设置 `FINANCE_RELEASE_KEYSTORE` 路径。不要把 keystore 或密码提交到仓库。
 
 ## 4. P1：并发背压与数据层
 
