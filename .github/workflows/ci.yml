@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
       checks: write
 
     steps:
@@ -86,16 +86,32 @@ jobs:
             exit 1
           }
 
-      - name: Assemble Release APK (R8 + lint release smoke)
+      - name: Assemble Release APK (requires production signing secrets)
         shell: bash
+        env:
+          FINANCE_RELEASE_KEYSTORE: ${{ secrets.FINANCE_RELEASE_KEYSTORE }}
+          FINANCE_RELEASE_STORE_PASSWORD: ${{ secrets.FINANCE_RELEASE_STORE_PASSWORD }}
+          FINANCE_RELEASE_KEY_ALIAS: ${{ secrets.FINANCE_RELEASE_KEY_ALIAS }}
+          FINANCE_RELEASE_KEY_PASSWORD: ${{ secrets.FINANCE_RELEASE_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          ./gradlew :app:lintRelease :app:assembleRelease --stacktrace 2>&1 | tee gradle-release.log || {
-            grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
-              echo "::error title=Release Build Failure::$line"
-            done
-            exit 1
-          }
+          if [ -n "${FINANCE_RELEASE_KEYSTORE:-}" ] && [ -n "${FINANCE_RELEASE_STORE_PASSWORD:-}" ] && \
+             [ -n "${FINANCE_RELEASE_KEY_ALIAS:-}" ] && [ -n "${FINANCE_RELEASE_KEY_PASSWORD:-}" ]; then
+            ./gradlew :app:lintRelease :app:assembleRelease --stacktrace 2>&1 | tee gradle-release.log || {
+              grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
+                echo "::error title=Release Build Failure::$line"
+              done
+              exit 1
+            }
+          else
+            ./gradlew :app:lintRelease --stacktrace 2>&1 | tee gradle-release.log || {
+              grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
+                echo "::error title=Release Lint Failure::$line"
+              done
+              exit 1
+            }
+            echo "::notice title=Release APK skipped::Configure all FINANCE_RELEASE_* secrets to enable signed release packaging."
+          fi
 
       - name: Assemble Debug APK
         shell: bash
@@ -113,7 +129,7 @@ jobs:
         with:
           name: finace-play-android-release
           path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
