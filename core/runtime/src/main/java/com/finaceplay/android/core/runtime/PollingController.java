@@ -113,6 +113,11 @@ public final class PollingController {
         this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter, SYSTEM_TIME);
     }
 
+    /** Compatibility overload for hosts that already provide a scheduler. */
+    public PollingController(LifecycleOwner owner, Scheduler scheduler) {
+        this(owner, scheduler, IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER, SYSTEM_TIME);
+    }
+
     /** Public injection point for deterministic tests and non-Handler host schedulers. */
     public PollingController(LifecycleOwner owner, Scheduler scheduler,
                              IntervalPolicy intervalPolicy, ClockFormatter clockFormatter,
