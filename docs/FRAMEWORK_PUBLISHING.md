@@ -39,3 +39,8 @@ Do not publish to Maven Central / a public Maven repository until all of these a
 5. Release notes, sources, licenses, NOTICE files and checksums are attached to the release.
 
 This PR intentionally creates local/CI publications only. It does not configure credentials or upload artifacts externally.
+
+
+## Isolated consumer verification
+
+The separate Gradle build at `sample/published-host` resolves only Maven coordinates from the generated local repository. CI builds and lints it after publishing. This catches missing AAR/JAR files, invalid POM dependency metadata, and consumer compile failures that an in-repository project dependency would hide.

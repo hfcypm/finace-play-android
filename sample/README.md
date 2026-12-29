@@ -19,3 +19,15 @@ Build it with:
 
 This is an integration fixture, not a claim that every Android app can migrate without adapting
 its minSdk, Gradle/AGP version, lifecycle and dependency constraints.
+
+
+## Published Maven consumer
+
+`published-host/` is a separate Gradle build, not an included project module. CI first publishes the framework artifacts into the root build's local Maven repository, then builds this consumer using Maven coordinates only:
+
+```bash
+./gradlew publishFrameworkToBuildRepository
+./gradlew -p sample/published-host :app:assembleDebug :app:lintDebug
+```
+
+It validates that a host can resolve the published config, runtime, UI Kit and network artifacts without `project(...)` dependencies. This is a local/CI publication integration test; it is not a public Maven release.

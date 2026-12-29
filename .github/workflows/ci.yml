@@ -69,6 +69,12 @@ jobs:
           grep -q '<artifactId>core-router-api</artifactId>' "$repo/core-router-api/$version/core-router-api-$version.pom"
           grep -q 'Apache License, Version 2.0' "$repo/core-router-api/$version/core-router-api-$version.pom"
 
+      - name: Build isolated Maven consumer
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew -p sample/published-host :app:assembleDebug :app:lintDebug --stacktrace 2>&1 | tee gradle-published-consumer.log
+
       - name: Run JVM unit tests
         shell: bash
         run: |
