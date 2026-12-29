@@ -67,7 +67,8 @@ gradle.projectsEvaluated {
     def publicationTaskPaths = rootProject.subprojects.collectMany { module ->
         module.tasks.names.findAll { taskName ->
             taskName.startsWith('publish') &&
-                taskName.contains('FrameworkBuildRepository')
+                taskName.contains('FrameworkBuildRepository') &&
+                !taskName.startsWith('publishAllPublications')
         }.collect { taskName ->
             "${module.path}:${taskName}"
         }
