@@ -1,10 +1,11 @@
-package com.finaceplay.android.core.ui;
+package com.finaceplay.android.core.runtime;
 
 import android.os.Handler;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
 import java.text.SimpleDateFormat;
@@ -15,23 +16,16 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * 生命周期感知的轮询/时钟调度（自 FinanceActivity 的手写 Handler 自调度拆出）。
+ * Lifecycle-aware polling and clock scheduling.
  *
- * <p>本类保持项目无关：刷新间隔的节流规则与时钟文案均由构造注入
- * （{@link IntervalPolicy} / {@link ClockFormatter}），不再直接依赖业务域类型
- * （原 CachePolicy 时段节流与 CalendarDomain 时段文案由 FinanceActivity 以策略形式注入）。
- * 语义与旧实现保持一致：页面 STOP 后暂停全部调度（不再后台耗电/耗流量），
- * START 恢复，DESTROY 清理；用户任务抛异常不中断调度。
- * 调度器可注入（{@link Scheduler}），便于单测用假调度器驱动。
- *
- * <p>两参构造器保持兼容：采用恒等间隔策略（请求多少调度多少）与纯日期时间时钟文案。
+ * <p>Scheduling policy and clock presentation are supplied by the host application,
+ * so this module contains no product, backend, endpoint, or market-session rules.
+ * Work pauses while the owner is stopped and is cancelled when it is destroyed.
  */
 public final class PollingController {
 
-    /** 调度抽象：生产用 Handler 实现，测试用假实现手动触发。 */
     interface Scheduler {
         void post(Runnable runnable, long delayMs);
-
         void remove(Runnable runnable);
     }
 
@@ -53,36 +47,36 @@ public final class PollingController {
         }
     }
 
-    /** 刷新间隔策略：输入请求间隔与当前时刻，输出实际调度间隔（负数或 0 表示不调度）。 */
+    /** Resolves the effective interval; return zero or a negative value to pause a task. */
     public interface IntervalPolicy {
-        long resolveInterval(String path, long requestedMs, long nowMs);
+        long resolveInterval(String key, long requestedMs, long nowMs);
     }
 
-    /** 时钟文案格式化：将毫秒时间戳渲染为展示文本。 */
+    /** Formats the current time for an optional clock view. */
     public interface ClockFormatter {
         String format(long nowMs);
     }
 
-    private static final IntervalPolicy IDENTITY_POLICY = (path, requestedMs, nowMs) -> requestedMs;
+    private static final IntervalPolicy IDENTITY_POLICY = (key, requestedMs, nowMs) -> requestedMs;
 
     private static final ClockFormatter DEFAULT_CLOCK_FORMATTER = nowMs -> {
-        SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA);
-        f.setTimeZone(TimeZone.getTimeZone("GMT+8"));
-        return f.format(new Date(nowMs));
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+        format.setTimeZone(TimeZone.getDefault());
+        return format.format(new Date(nowMs));
     };
 
     private final class Task {
-        final Runnable userTask;
-        final long intervalMs;
-        final String path;
+        final Runnable action;
+        final long requestedIntervalMs;
+        final String key;
         final boolean immediate;
         final Runnable scheduled;
         boolean pending;
 
-        Task(Runnable userTask, long intervalMs, String path, boolean immediate) {
-            this.userTask = userTask;
-            this.intervalMs = intervalMs;
-            this.path = path;
+        Task(Runnable action, long intervalMs, String key, boolean immediate) {
+            this.action = action;
+            this.requestedIntervalMs = intervalMs;
+            this.key = key;
             this.immediate = immediate;
             this.scheduled = () -> runOnce(this);
         }
@@ -110,41 +104,40 @@ public final class PollingController {
 
     PollingController(LifecycleOwner owner, Scheduler scheduler,
                       IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
+        if (owner == null) throw new IllegalArgumentException("LifecycleOwner is required");
+        if (scheduler == null) throw new IllegalArgumentException("Scheduler is required");
         this.scheduler = scheduler;
         this.intervalPolicy = intervalPolicy != null ? intervalPolicy : IDENTITY_POLICY;
         this.clockFormatter = clockFormatter != null ? clockFormatter : DEFAULT_CLOCK_FORMATTER;
         owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
-            public void onStart(@NonNull LifecycleOwner owner) {
+            public void onStart(@NonNull LifecycleOwner lifecycleOwner) {
                 started = true;
                 resumeAll();
             }
 
             @Override
-            public void onStop(@NonNull LifecycleOwner owner) {
+            public void onStop(@NonNull LifecycleOwner lifecycleOwner) {
                 started = false;
                 pauseAll();
             }
 
             @Override
-            public void onDestroy(@NonNull LifecycleOwner owner) {
+            public void onDestroy(@NonNull LifecycleOwner lifecycleOwner) {
                 destroy();
             }
         });
-        // 页面可能已在 STARTED 之后才懒创建控制器：补齐初始状态标记（回调先到时为空转，安全）。
-        if (owner.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+        if (owner.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
             started = true;
             resumeAll();
         }
     }
 
-    /** 按注入的 IntervalPolicy 节流规则周期刷新；页面不在前台时自动暂停。 */
-    public void start(Runnable task, long intervalMs, String path) {
-        if (task == null || intervalMs <= 0) return;
-        addTask(new Task(task, intervalMs, path, false));
+    public void start(Runnable action, long intervalMs, String key) {
+        if (action == null || intervalMs <= 0) return;
+        addTask(new Task(action, intervalMs, key, false));
     }
 
-    /** 时钟：立即刷新，此后每秒跳动（文案由注入的 ClockFormatter 生成）；页面不可见时暂停。 */
     public void startClock(TextView textView) {
         if (textView == null) return;
         addTask(new Task(
@@ -165,7 +158,8 @@ public final class PollingController {
             scheduler.post(task.scheduled, 0L);
             return;
         }
-        long delay = intervalPolicy.resolveInterval(task.path, task.intervalMs, System.currentTimeMillis());
+        long delay = intervalPolicy.resolveInterval(
+                task.key, task.requestedIntervalMs, System.currentTimeMillis());
         if (delay > 0) {
             task.pending = true;
             scheduler.post(task.scheduled, delay);
@@ -175,8 +169,9 @@ public final class PollingController {
     private void scheduleNext(Task task) {
         if (task.pending || destroyed || !started) return;
         long delay = task.immediate
-                ? task.intervalMs
-                : intervalPolicy.resolveInterval(task.path, task.intervalMs, System.currentTimeMillis());
+                ? task.requestedIntervalMs
+                : intervalPolicy.resolveInterval(
+                        task.key, task.requestedIntervalMs, System.currentTimeMillis());
         if (delay > 0) {
             task.pending = true;
             scheduler.post(task.scheduled, delay);
@@ -187,17 +182,15 @@ public final class PollingController {
         task.pending = false;
         if (destroyed || !started) return;
         try {
-            task.userTask.run();
-        } catch (Exception ignored) {
-            // 面板级错误由各查询的 LiveState 呈现（与旧实现一致）
+            task.action.run();
+        } catch (RuntimeException ignored) {
+            // One task must not prevent other lifecycle-bound tasks from being scheduled.
         }
         scheduleNext(task);
     }
 
     private void resumeAll() {
-        for (Task task : tasks) {
-            scheduleInitial(task);
-        }
+        for (Task task : tasks) scheduleInitial(task);
     }
 
     private void pauseAll() {
@@ -207,7 +200,6 @@ public final class PollingController {
         }
     }
 
-    /** 幂等清理：取消全部待调度并丢弃任务（生命周期 DESTROYED 时自动调用）。 */
     public void destroy() {
         if (destroyed) return;
         destroyed = true;

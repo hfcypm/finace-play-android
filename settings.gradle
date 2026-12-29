@@ -1,7 +1,6 @@
 pluginManagement {
     includeBuild("build-logic")
     repositories {
-        // Aliyun mirrors first (fast downloads on CN networks); official repos below remain fallbacks.
         maven {
             url = uri("https://maven.aliyun.com/repository/google")
             content {
@@ -28,7 +27,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        // Aliyun mirrors first (fast downloads on CN networks); official repos below remain fallbacks.
         maven {
             url = uri("https://maven.aliyun.com/repository/google")
             content {
@@ -54,17 +52,15 @@ rootProject.name = "finace-play-android"
 
 include(":app")
 
-// Core foundation modules (mirrors android-play-java layering)
-// Tier-0 reusable (see core/REUSE.md): kernel = pure-JVM contracts, store = bounded async cache.
+// Tier-0 reusable runtime primitives; no product or backend policy.
 include(":core:kernel")
 include(":core:store")
+include(":core:runtime")
 include(":core:common")
 include(":core:model")
 include(":core:network")
 include(":core:datastore")
 
-// Vendored generic router (Alibaba ARouter source-level adaptation, see core/router-api/NOTICE):
-// annotations (pure JVM) + compiler (annotation processor) + api (Android library).
 include(":core:router-annotations")
 include(":core:router-compiler")
 include(":core:router-api")
@@ -72,7 +68,6 @@ include(":core:data")
 include(":core:designsystem")
 include(":core:ui")
 
-// Feature modules (1:1 with the nine web business modules of fiance-play)
 include(":feature:dashboard")
 include(":feature:market")
 include(":feature:stock")

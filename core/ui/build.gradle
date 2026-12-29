@@ -12,7 +12,7 @@ dependencies {
     api project(":core:router-api")
     api project(":core:model")
     api project(":core:designsystem")
-    // Composition edge: FinanceActivity exposes the AppServices locator to feature screens.
+    api project(":core:runtime")
     implementation project(":core:data")
 
     implementation libs.androidx.core

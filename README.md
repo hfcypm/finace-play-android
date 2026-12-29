@@ -1,91 +1,44 @@
 # finace-play-android
 
-Android port of [hfcypm/fiance-play](https://github.com/hfcypm/fiance-play) — a personal finance
-data terminal (A-share / index / fund / futures / options / HK IPO / news / specials).
+Android port of [hfcypm/fiance-play](https://github.com/hfcypm/fiance-play) — a personal finance data terminal.
 
-The whole product surface of the Web app is reproduced 1:1 in native Android:
+This repository is also being evolved into a reusable Android foundation. The product-specific app remains the integration host; reusable capabilities are extracted behind explicit module boundaries and host-supplied policies.
 
-- **Pages**: dashboard, market board (~1000/page) & watchlist, stock detail (7 tabs:
-  quote/fund-flow/valuation/financials/news/high-frequency/anomaly), indices & index detail,
-  funds (10 tabs incl. holdings, allocation, managers, diagnostics, strategy backtest),
-  futures & options (+detail), specials (11 tabs: limit pools, ladder, dragon-tiger, hot
-  ranks, abnormal, auction, chip shape, turnover prediction), news center (7×24 flash with
-  seq-cursor paging, topics, events, notices + PDF), A-share & HK IPO, data dump
-  (presigned links), API browser (130 endpoints), settings.
-- **Data layer**: same 130 GET endpoints, same envelope (`{code,message,data,request_id}`),
-  same proxy admission rules (param whitelist, 300/min budget, 45–50s timeout, retry ×1),
-  same cache tiers (12h / 1h / 5min / 15s) and market-session polling throttle.
-- **No fake data**: missing values render as `--`; restricted endpoints (`code 2004`) surface
-  the real error state instead of placeholder numbers.
-- **Preferences 1:1 with Web localStorage semantics**: theme (`terminal_theme`, dark default),
-  font scale (`terminal_font_size`: 0.9/1.0/1.1/1.2), watchlist (`terminal_watchlist`).
-  The API key is session-only (memory), exactly like the Web client.
+## Framework direction
 
-## Tech / architecture
+The frameworkization strategy, module tiers, host integration contract, migration sequence and acceptance criteria are documented in [docs/ANDROID_FRAMEWORK_BLUEPRINT.md](docs/ANDROID_FRAMEWORK_BLUEPRINT.md). Reuse tiers and copy/publish guidance remain in [core/REUSE.md](core/REUSE.md).
 
-Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
-[android-play-java](https://github.com/hfcypm/android-play-java):
+## Current architecture
 
-| Module | Role |
-|---|---|
-| `:app` | Application, launcher shell, manifest (all activities registered here) |
-| `:core:common` | Endpoint catalog (130), formatting, errors, cache policy, calendar |
-| `:core:model` | 1:1 response normalizers per domain |
-| `:core:network` | `FinanceApiClient` orchestration (admission/budget/transport/retry) split into `EndpointGuard`/`EnvelopeCodec`/`QueryCodec`/`RequestBudget`, OkHttp transport |
-| `:core:data` | Per-domain repositories returning `LiveState`, board paginator, notice-PDF client, `AppServices` locator |
-| `:core:datastore` | `FinancePrefs` (theme/font/watchlist/base-url/RPM) |
-| `:core:designsystem` | Colors/themes/dimens/drawables |
-| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router`, lifecycle `PollingController` |
-| `:feature:*` | dashboard / market / stock / indices / fund / derivatives / specials / news / meta |
+- `:core:kernel`: pure-JVM error/state/logging contracts.
+- `:core:store`: bounded async cache and request coalescing.
+- `:core:runtime`: lifecycle-aware scheduling primitives; policies are supplied by the host.
+- `:core:router-*`: NavCore routing API, annotations and compiler.
+- `:core:common`, `:core:model`, `:core:network`, `:core:data`: current product's domain and backend implementation.
+- `:core:designsystem`, `:core:ui`: Android presentation infrastructure (still being separated from product-specific UI).
+- `:feature:*`: product features; these are not framework modules.
 
-`./gradlew verifyArchitecture` enforces the module boundaries above.
+The architecture verification task enforces direct project dependency boundaries:
 
-Full architecture reference — module map, runtime data flow, network/cache contracts, secret
-handling, testing layout, iteration history and known debt — lives in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (theme implementation & switching:
-[docs/THEME.md](docs/THEME.md)). Recent architecture iterations: typed endpoint
-cache tiers + network-responsibility split, lifecycle-aware polling, ViewModel+UiState rollout
-on the fund and stock pages, Aliyun Maven mirrors ahead of the official repositories, and the
-P0–P2 hardening round (diagnostics logging and structured errors, container-based composition
-with bounded executors and credential-scoped LRU caching, DiffUtil lists, deep links, and a
-release build that excludes the embedded-key material and applies R8).
+```bash
+./gradlew verifyArchitecture
+```
 
 ## Build
 
-Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
+Requires JDK 17 and Android SDK 35.
 
 ```bash
-./gradlew :app:assembleDebug   # debug APK
-./gradlew testDebugUnitTest :core:common:test :core:model:test
+./gradlew :app:assembleDebug
+./gradlew verifyArchitecture
+./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test
 ./gradlew :app:lintDebug
 ```
 
-CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint and
-`assembleDebug` on every push/PR.
+## Frameworkization principles
 
-All builds sign with the fixed debug keystore committed at `keystore/debug.keystore`
-(public debug-only key, passwords `android`) so CI artifacts always carry the same
-signature and can overwrite-install each other. Switching from the old ephemeral CI
-debug keys requires a one-time uninstall of the previously installed build; after that,
-installs overwrite cleanly. Replace with your own release keystore before publishing —
-never commit a real release key.
-
-## Configuration
-
-Server base URL and requests-per-minute are persisted in Settings (`/settings` equivalent);
-the API client key is kept in memory only for the current process. The built-in default base
-URL is the official public API host `https://fuyao.aicubes.cn` (wired in `ApiSession` and as
-the `app/build.gradle` fallback when `finance.local.properties` has no `finance.base.url`);
-override it via that local file or the Settings page if you use a different deployment.
-
-
-## Local secrets (never committed)
-
-Copy `finance.local.properties.example` to `finance.local.properties` (gitignored) and fill in
-`finance.api.key` (and optionally `finance.base.url`). At build time the values are injected into
-`BuildConfig`; at startup `FinacePlayApplication` seeds them into the in-memory session only —
-mirroring the Web session-key semantics. CI and other checkouts build without the file: the base URL falls back to the built-in official
-default, and startup decrypts the embedded ciphertext key (`EmbeddedKey`, AES-256-CTR + HMAC;
-the repo stores ciphertext only) into the memory session when no local key is present. A key
-entered on the Settings page also lives in memory only. See the security model in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+1. Generic modules must not depend on product names, endpoint paths, business models, or backend error codes.
+2. Host-specific behavior is injected through small interfaces at the composition root.
+3. Keep existing package/API compatibility while extracting modules; deprecate adapters only after downstream migration.
+4. Every extracted module needs isolated tests, a minimal integration sample, and documented Android/Gradle requirements.
+5. Do not publish unstable APIs to Maven before a second real host app proves the contract.

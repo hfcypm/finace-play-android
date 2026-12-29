@@ -1,0 +1,12 @@
+plugins {
+    alias(libs.plugins.finace.android.library)
+}
+
+android {
+    namespace = "com.finaceplay.android.core.runtime"
+}
+
+dependencies {
+    api libs.androidx.lifecycle.runtime
+    implementation libs.androidx.annotation
+}
