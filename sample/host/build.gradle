@@ -1,0 +1,18 @@
+plugins {
+    alias(libs.plugins.finace.android.application)
+}
+
+android {
+    namespace = "io.finaceplay.sample.host"
+    defaultConfig {
+        applicationId = "io.finaceplay.sample.host"
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+}
+
+dependencies {
+    implementation project(":core:config")
+    implementation project(":core:runtime")
+    implementation libs.androidx.activity
+}

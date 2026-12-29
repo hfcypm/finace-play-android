@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, "arena/**" ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, "framework/**" ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
+          ./gradlew testDebugUnitTest :core:config:test :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
             grep -iE "(error:|not found|FAILURE:|What went wrong|FAILED|Exception:|AssertionError|could not|Build file|A problem occurred)" gradle-test.log | tail -n 40 | while IFS= read -r line; do
               echo "::error title=Gradle Test Failure::$line"
             done
@@ -58,7 +58,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml core/config/build/test-results/test/TEST-*.xml; do
             [ -f "$xml" ] || continue
             python3 - "$xml" <<'PY'
           import sys, xml.etree.ElementTree as ET
@@ -75,11 +75,11 @@ jobs:
           done
           true
 
-      - name: Run Android Lint on app module
+      - name: Run Android Lint
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee gradle-lint.log || {
+          ./gradlew :app:lintDebug :sample:host:lintDebug --stacktrace 2>&1 | tee gradle-lint.log || {
             grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED)" gradle-lint.log | tail -n 20 | while IFS= read -r line; do
               echo "::error title=Gradle Lint Failure::$line"
             done
@@ -115,11 +115,11 @@ jobs:
             echo "::notice title=Release APK skipped::Configure FINANCE_RELEASE_KEYSTORE_BASE64 and the other FINANCE_RELEASE_* secrets to enable signed release packaging."
           fi
 
-      - name: Assemble Debug APK
+      - name: Assemble Debug APKs
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log || {
+          ./gradlew :app:assembleDebug :sample:host:assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log || {
             grep -E "(error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-assemble.log | tail -n 20 | while IFS= read -r line; do
               echo "::error title=Assemble Debug Failure::$line"
             done
@@ -133,9 +133,11 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: warn
 
-      - name: Upload Debug APK artifact
+      - name: Upload Debug APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: finace-play-android-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: android-debug-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            sample/host/build/outputs/apk/debug/host-debug.apk
           if-no-files-found: error

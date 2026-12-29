@@ -52,6 +52,9 @@ rootProject.name = "finace-play-android"
 
 include(":app")
 
+// Platform-neutral configuration contracts.
+include(":core:config")
+
 // Tier-0 reusable runtime primitives; no product or backend policy.
 include(":core:kernel")
 include(":core:store")
@@ -77,3 +80,6 @@ include(":feature:derivatives")
 include(":feature:specials")
 include(":feature:news")
 include(":feature:meta")
+
+// Independent consumer app: intentionally excludes product features and app modules.
+include(":sample:host")

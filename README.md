@@ -10,6 +10,7 @@ The frameworkization strategy, module tiers, host integration contract, migratio
 
 ## Current architecture
 
+- `:core:config`: immutable, platform-neutral configuration contracts.
 - `:core:kernel`: pure-JVM error/state/logging contracts.
 - `:core:store`: bounded async cache and request coalescing.
 - `:core:runtime`: lifecycle-aware scheduling primitives; policies are supplied by the host.
@@ -17,22 +18,17 @@ The frameworkization strategy, module tiers, host integration contract, migratio
 - `:core:common`, `:core:model`, `:core:network`, `:core:data`: current product's domain and backend implementation.
 - `:core:designsystem`, `:core:ui`: Android presentation infrastructure (still being separated from product-specific UI).
 - `:feature:*`: product features; these are not framework modules.
-
-The architecture verification task enforces direct project dependency boundaries:
-
-```bash
-./gradlew verifyArchitecture
-```
+- `:sample:host`: independent consumer app with no dependency on finance business modules.
 
 ## Build
 
 Requires JDK 17 and Android SDK 35.
 
 ```bash
-./gradlew :app:assembleDebug
 ./gradlew verifyArchitecture
-./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test
-./gradlew :app:lintDebug
+./gradlew :core:config:test
+./gradlew :sample:host:assembleDebug :sample:host:lintDebug
+./gradlew :app:assembleDebug
 ```
 
 ## Frameworkization principles

@@ -4,11 +4,12 @@ plugins {
 }
 
 final Set<String> featureCore = [
-    ':core:kernel', ':core:store', ':core:runtime', ':core:common', ':core:model',
+    ':core:config', ':core:kernel', ':core:store', ':core:runtime', ':core:common', ':core:model',
     ':core:data', ':core:datastore', ':core:designsystem', ':core:ui',
     ':core:router-api', ':core:router-compiler'
 ] as Set
 final Map<String, Set<String>> coreEdges = [
+    ':core:config': [],
     ':core:kernel': [],
     ':core:store': [':core:kernel'],
     ':core:runtime': [],
@@ -33,6 +34,7 @@ tasks.register('verifyArchitecture') {
             configuration.dependencies.withType(ProjectDependency).each { dependency ->
                 String target = dependency.path
                 boolean allowed = origin == ':app' ? (coreEdges.containsKey(target) || target.startsWith(':feature:')) :
+                    origin == ':sample:host' ? [':core:config', ':core:runtime'].contains(target) :
                     origin.startsWith(':feature:') ? featureCore.contains(target) :
                     (coreEdges[origin]?.contains(target) ?: false)
                 if (origin != target && !allowed) {
