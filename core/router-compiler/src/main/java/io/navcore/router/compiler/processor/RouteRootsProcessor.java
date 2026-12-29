@@ -22,7 +22,6 @@ import javax.annotation.processing.Messager;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedAnnotationTypes;
-import javax.annotation.processing.SupportedSourceVersion;
 import javax.annotation.processing.TypeElement;
 import javax.lang.model.SourceVersion;
 import javax.tools.Diagnostic;
@@ -60,8 +59,12 @@ import javax.tools.JavaFileObject;
  * it is safe to leave registered in META-INF/services for all modules.
  */
 @SupportedAnnotationTypes("*")
-@SupportedSourceVersion(SourceVersion.latestSupported())
 public class RouteRootsProcessor extends AbstractProcessor {
+    @Override
+    public SourceVersion getSupportedSourceVersion() {
+        return SourceVersion.latestSupported();
+    }
+
     private static final String OPTION_HOLDER = "NAVCORE_ROOTS_HOLDER";
     private static final String ROUTES_PACKAGE_PATH = "io/navcore/router/routes";
     private static final String ROUTES_PACKAGE = "io.navcore.router.routes";
