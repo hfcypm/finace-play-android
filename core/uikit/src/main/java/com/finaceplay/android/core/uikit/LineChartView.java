@@ -50,7 +50,7 @@ public final class LineChartView extends View {
         for(Series s:series){
             if(s.points.size()<2)continue; Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(s.color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2f*getResources().getDisplayMetrics().density);
             Path path=new Path();boolean started=false;
-            for(Point point:s.points){if(!Double.isFinite(point.y))continue;float x=pad+(w-2*pad)*(float)((double)(point.x-minX)/(double)(maxX-minX));float y=pad+(h-2*pad)*(1f-(float)((point.y-min)/(max-min)));if(!started){path.moveTo(x,y);started=true;}else path.lineTo(x,y);}
+            for(Point point:s.points){if(!Double.isFinite(point.y))continue;float x=pad+(w-2*pad)*(float)(((double) point.x - (double) minX) / ((double) maxX - (double) minX));float y=pad+(h-2*pad)*(1f-(float)((point.y-min)/(max-min)));if(!started){path.moveTo(x,y);started=true;}else path.lineTo(x,y);}
             if(started)canvas.drawPath(path,p);
         }
     }

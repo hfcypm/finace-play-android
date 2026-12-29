@@ -11,12 +11,13 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Small, theme-neutral RecyclerView adapter. Hosts own formatting, colors and click behavior. */
+/** Theme-neutral RecyclerView adapter. Hosts own formatting, colors and click behavior. */
 public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> {
     public interface OnRowClick { void onClick(UiRow row, int position); }
     private OnRowClick listener;
@@ -28,13 +29,14 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
     public UiRowAdapter() {
         super(new DiffUtil.ItemCallback<UiRow>() {
             @Override public boolean areItemsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
+                if (!a.id.isEmpty() || !b.id.isEmpty()) {
+                    return !a.id.isEmpty() && a.id.equals(b.id);
+                }
                 return a.title.equals(b.title) && a.subtitle.equals(b.subtitle);
             }
             @Override public boolean areContentsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
                 return a.tone == b.tone && a.title.equals(b.title) && a.subtitle.equals(b.subtitle)
-                    && a.value.equals(b.value) && a.description.equals(b.description)
-                    && Objects.equals(a.payload == null ? null : a.payload.getClass(),
-                                      b.payload == null ? null : b.payload.getClass());
+                    && a.value.equals(b.value) && a.description.equals(b.description);
             }
         });
     }
@@ -43,7 +45,7 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
 
     public void setToneColors(int positive, int negative, int neutral, int accent) {
         positiveColor = positive; negativeColor = negative; neutralColor = neutral; accentColor = accent;
-        notifyItemRangeChanged(0, getItemCount());
+        if (getItemCount() > 0) notifyItemRangeChanged(0, getItemCount());
     }
 
     public void submitRows(List<UiRow> rows) {
@@ -85,13 +87,13 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         holder.itemView.setContentDescription(row.title + " " + row.subtitle + " " + row.value + " " + row.description);
         holder.itemView.setOnClickListener(v -> {
             int current = holder.getBindingAdapterPosition();
-            if (listener != null && current != androidx.recyclerview.widget.RecyclerView.NO_POSITION) {
+            if (listener != null && current != RecyclerView.NO_POSITION) {
                 listener.onClick(getItem(current), current);
             }
         });
     }
 
-    static final class Holder extends androidx.recyclerview.widget.RecyclerView.ViewHolder {
+    static final class Holder extends RecyclerView.ViewHolder {
         final TextView title, subtitle, description, value;
         Holder(View root, TextView title, TextView subtitle, TextView description, TextView value) {
             super(root); this.title = title; this.subtitle = subtitle; this.description = description; this.value = value;

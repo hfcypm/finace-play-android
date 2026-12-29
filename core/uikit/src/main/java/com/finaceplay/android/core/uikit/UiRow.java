@@ -4,6 +4,8 @@ package com.finaceplay.android.core.uikit;
 public final class UiRow {
     public enum Tone { POSITIVE, NEGATIVE, NEUTRAL, ACCENT }
 
+    /** Stable identity supplied by the host; empty means the adapter uses title + subtitle. */
+    public final String id;
     public final String title;
     public final String subtitle;
     public final String value;
@@ -11,7 +13,14 @@ public final class UiRow {
     public final Tone tone;
     public final Object payload;
 
+    /** Backward-compatible constructor for simple lists without a separate stable key. */
     public UiRow(String title, String subtitle, String value, String description, Tone tone, Object payload) {
+        this("", title, subtitle, value, description, tone, payload);
+    }
+
+    public UiRow(String id, String title, String subtitle, String value,
+                 String description, Tone tone, Object payload) {
+        this.id = safe(id);
         this.title = safe(title);
         this.subtitle = safe(subtitle);
         this.value = safe(value);
