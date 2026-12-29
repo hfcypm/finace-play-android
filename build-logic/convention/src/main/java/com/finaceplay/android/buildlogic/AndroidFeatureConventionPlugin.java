@@ -47,12 +47,12 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
 
         deps.add("testImplementation", libs.findLibrary("junit4").orElseThrow());
 
-        // Vendored ARouter compiler (source-level integration): every feature module
+        // Vendored NavCore compiler (source-level integration): every feature module
         // runs the route processor; module name = project name feeds the generated
-        // ARouter$$Root$$<module> class registered in LogisticsCenter.loadRouterMap().
+        // NavCore$$Root$$<module> class registered in LogisticsCenter.loadRouterMap().
         deps.add("annotationProcessor", deps.project(Map.of("path", ":core:router-compiler")));
         target.getExtensions().configure(LibraryExtension.class, ext ->
             ext.getDefaultConfig().getJavaCompileOptions().getAnnotationProcessorOptions().getArguments()
-                .put("AROUTER_MODULE_NAME", target.getName()));
+                .put("NAVCORE_MODULE_NAME", target.getName()));
     }
 }

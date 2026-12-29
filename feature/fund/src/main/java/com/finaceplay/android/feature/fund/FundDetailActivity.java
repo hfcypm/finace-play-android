@@ -1,6 +1,6 @@
 package com.finaceplay.android.feature.fund;
 
-import com.finaceplay.android.core.arouter.facade.annotation.Route;
+import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
 import android.view.View;

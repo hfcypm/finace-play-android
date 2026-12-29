@@ -1,27 +1,27 @@
 # The register plugin injects generated route-table class names as strings.
 # Keep their names and public constructors for Class.forName/newInstance.
--keep,allowoptimization class com.finaceplay.android.core.arouter.routes.** {
+-keep,allowoptimization class io.navcore.router.routes.** {
     public <init>();
 }
 
 # AutowiredServiceImpl resolves each generated injector from the target class name at runtime.
 # Keep the names of classes that declare injected fields so R8 cannot break that relationship.
 -keep,allowoptimization,allowshrinking class * {
-    @com.finaceplay.android.core.arouter.facade.annotation.Autowired <fields>;
+    @io.navcore.router.facade.annotation.Autowired <fields>;
 }
 
 # Generated injectors are loaded only through Class.forName(targetName + suffix).
--keep,allowoptimization class * implements com.finaceplay.android.core.arouter.facade.template.ISyringe {
+-keep,allowoptimization class * implements io.navcore.router.facade.template.ISyringe {
     public <init>();
     public void inject(java.lang.Object);
 }
 
 # Route metadata stores providers and interceptors as Class values, then creates them through
 # public no-argument constructors at runtime. Their class names may still be obfuscated.
--keepclassmembers,allowoptimization,allowobfuscation class * implements com.finaceplay.android.core.arouter.facade.template.IProvider {
+-keepclassmembers,allowoptimization,allowobfuscation class * implements io.navcore.router.facade.template.IProvider {
     public <init>();
 }
--keepclassmembers,allowoptimization,allowobfuscation class * implements com.finaceplay.android.core.arouter.facade.template.IInterceptor {
+-keepclassmembers,allowoptimization,allowobfuscation class * implements io.navcore.router.facade.template.IInterceptor {
     public <init>();
 }
 
@@ -35,4 +35,4 @@
 }
 
 # by-type provider lookup uses the interface's canonical name as the generated map key.
--keep,allowoptimization interface * implements com.finaceplay.android.core.arouter.facade.template.IProvider
+-keep,allowoptimization interface * implements io.navcore.router.facade.template.IProvider

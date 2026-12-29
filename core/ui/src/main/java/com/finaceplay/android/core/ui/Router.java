@@ -3,15 +3,15 @@ package com.finaceplay.android.core.ui;
 import android.content.Context;
 import android.content.Intent;
 
-import com.finaceplay.android.core.arouter.facade.Postcard;
-import com.finaceplay.android.core.arouter.facade.callback.NavigationCallback;
-import com.finaceplay.android.core.arouter.launcher.ARouter;
+import io.navcore.router.facade.Postcard;
+import io.navcore.router.facade.callback.NavigationCallback;
+import io.navcore.router.launcher.NavCore;
 import com.finaceplay.android.core.common.RouteKeys;
 
 /**
- * 跨模块路由（ARouter 源码级内嵌驱动，见 core/router-api/NOTICE）：
- * 各 feature 详情/列表页以 @Route(path) 注册到生成路由表（ARouter$$Root$$<module>），
- * 本类负责「标的分类 → 路径」映射与导航执行；ARouter 未命中或未初始化时回退到
+ * 跨模块路由（NavCore 源码级内嵌驱动，见 core/router-api/NOTICE）：
+ * 各 feature 详情/列表页以 @Route(path) 注册到生成路由表（NavCore$$Root$$<module>），
+ * 本类负责「标的分类 → 路径」映射与导航执行；NavCore 未命中或未初始化时回退到
  * 字符串类名 Intent 的旧路径（绞杀者过渡，保证深链与清单注册行为不变）。
  * 标的分类规则与 Web shell 一致：期权后缀→期权、期货交易所后缀→期货、
  * .OF→基金、.TI / 000xxx.SH / 399xxx.SZ / 899xxx.BJ→指数，其余→股票。
@@ -40,7 +40,7 @@ public final class Router {
     public static final String ACT_API_BROWSER = "com.finaceplay.android.feature.meta.ApiBrowserActivity";
     public static final String ACT_SETTINGS = "com.finaceplay.android.feature.meta.SettingsActivity";
 
-    // ARouter paths (must match @Route(path=...) on the activities; group = first segment).
+    // NavCore paths (must match @Route(path=...) on the activities; group = first segment).
     public static final String PATH_DASHBOARD = "/dashboard/main";
     public static final String PATH_MARKET = "/market/main";
     public static final String PATH_WATCHLIST = "/market/watchlist";
@@ -94,15 +94,15 @@ public final class Router {
     private static Postcard postcard(String path) {
         if (path == null) return null;
         try {
-            return ARouter.getInstance().build(path);
+            return NavCore.getInstance().build(path);
         } catch (Exception ignored) {
             return null;
         }
     }
 
     /**
-     * @return true 表示已由 ARouter 打开目标页；false 表示应走 Intent 回退。
-     * 注意：ARouter 的 navigation() 对 Activity 目标成功也返回 null（拦截器异步路径），
+     * @return true 表示已由 NavCore 打开目标页；false 表示应走 Intent 回退。
+     * 注意：NavCore 的 navigation() 对 Activity 目标成功也返回 null（拦截器异步路径），
      * 成功与否只能看回调：onArrival=已启动，onLost/onInterrupt=未命中。
      * 无拦截器时整条链同步执行（UI 线程调用），onArrival 在本次调用内即触发。
      */

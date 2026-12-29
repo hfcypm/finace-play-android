@@ -1,6 +1,6 @@
 package com.finaceplay.android.feature.stock;
 
-import com.finaceplay.android.core.arouter.facade.annotation.Route;
+import io.navcore.router.facade.annotation.Route;
 
 import android.content.Intent;
 import android.os.Bundle;

@@ -21,9 +21,9 @@ import org.robolectric.shadows.ShadowLooper;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import com.finaceplay.android.core.arouter.facade.Postcard;
-import com.finaceplay.android.core.arouter.facade.callback.NavigationCallback;
-import com.finaceplay.android.core.arouter.launcher.ARouter;
+import io.navcore.router.facade.Postcard;
+import io.navcore.router.facade.callback.NavigationCallback;
+import io.navcore.router.launcher.NavCore;
 import com.finaceplay.android.core.common.RouteKeys;
 import com.finaceplay.android.core.ui.Router;
 import com.finaceplay.android.core.ui.RouterNavigator;
@@ -97,24 +97,24 @@ public class DetailEntrySmokeTest {
 
     @Test
     public void arouterRouteTableResolvesStockDetail() {
-        // Direct ARouter check: generated root table must resolve the stock detail path.
+        // Direct NavCore check: generated root table must resolve the stock detail path.
         StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
         AtomicBoolean arrived = new AtomicBoolean(false);
         AtomicBoolean lost = new AtomicBoolean(false);
-        ARouter.getInstance().build(Router.PATH_STOCK_DETAIL).navigation(host, new NavigationCallback() {
+        NavCore.getInstance().build(Router.PATH_STOCK_DETAIL).navigation(host, new NavigationCallback() {
             @Override public void onFound(Postcard p) { }
             @Override public void onLost(Postcard p) { lost.set(true); }
             @Override public void onArrival(Postcard p) { arrived.set(true); }
             @Override public void onInterrupt(Postcard p) { lost.set(true); }
         });
         ShadowLooper.idleMainLooper();
-        assertTrue("expected onArrival from ARouter", arrived.get());
+        assertTrue("expected onArrival from NavCore", arrived.get());
         assertFalse("route must not be lost", lost.get());
     }
 
     @Test
     public void navigatorOpenStockStartsStockDetailExactlyOnce() {
-        // RouterNavigator -> Router -> ARouter: exactly one activity launch (no double-start fallback).
+        // RouterNavigator -> Router -> NavCore: exactly one activity launch (no double-start fallback).
         StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
         RouterNavigator.INSTANCE.openStock(host, "000858.SZ", "五粮液");
         ShadowLooper.idleMainLooper();

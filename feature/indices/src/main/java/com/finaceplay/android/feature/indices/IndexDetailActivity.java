@@ -1,6 +1,6 @@
 package com.finaceplay.android.feature.indices;
 
-import com.finaceplay.android.core.arouter.facade.annotation.Route;
+import io.navcore.router.facade.annotation.Route;
 
 import com.finaceplay.android.core.common.Endpoints;
 

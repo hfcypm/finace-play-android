@@ -4,8 +4,8 @@ import android.content.Context;
 
 
 /**
- * FinanceNavigator 的默认实现：全部走 Router（ARouter 驱动，Intent 回退）。
- * ARouter 在 FinacePlayApplication 中初始化；未初始化/未命中时 Router 自动回退。
+ * FinanceNavigator 的默认实现：全部走 Router（NavCore 驱动，Intent 回退）。
+ * NavCore 在 FinacePlayApplication 中初始化；未初始化/未命中时 Router 自动回退。
  */
 public final class RouterNavigator implements FinanceNavigator {
     public static final RouterNavigator INSTANCE = new RouterNavigator();

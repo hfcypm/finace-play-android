@@ -3,21 +3,21 @@ plugins {
 }
 
 android {
-    namespace = "com.finaceplay.android.core.arouter"
+    namespace = "io.navcore.router"
     defaultConfig {
         javaCompileOptions {
             annotationProcessorOptions {
-                // Internal @Route services (/arouter/service/*) generate the
-                // ARouter$$Root$$arouterapi table, registered first in loadRouterMap().
-                arguments += ["AROUTER_MODULE_NAME": "arouterapi"]
+                // Internal @Route services (/navcore/service/*) generate the
+                // NavCore$$Root$$navcoreapi table, registered first in loadRouterMap().
+                arguments += ["NAVCORE_MODULE_NAME": "navcoreapi"]
             }
         }
     }
 }
 
-// Vendored from Alibaba ARouter (arouter-api), package-relocated and adapted:
+// Vendored from Alibaba NavCore (navcore-api), package-relocated and adapted:
 // registration happens in LogisticsCenter.loadRouterMap() at source level
-// (no arouter-gradle-plugin). See NOTICE.
+// (no navcore-gradle-plugin). See NOTICE.
 dependencies {
     annotationProcessor project(":core:router-compiler")
     api project(":core:router-annotations")
