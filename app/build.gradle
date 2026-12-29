@@ -129,8 +129,9 @@ gradle.taskGraph.whenReady { graph ->
 // 生成类文件，产出 AppRouteRoots.ALL 并接进变体源码。新增 feature 模块（有 @Route 页）
 // 无需再改 FinacePlayApplication 注册清单；框架根 navcoreapi 由 RouterBootstrap
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
-// 扫描实现：各 feature 子项目本变体编译任务为上游依赖，扫描其 javac 类输出目录
-// （intermediates/javac）中 io/navcore/router/routes/ 下的 NavCore$$Root$$* 生成类。
+// 扫描实现：各 feature 子项目本变体编译任务为上游依赖，只扫描
+// intermediates/javac/<buildType>/compile<BuildType>JavaWithJavac/classes，
+// 不扫描其父目录，避免把 compileDebugUnitTestJavaWithJavac 等测试输出误纳入输入。
 // AGP 8.9 的变体 API 在本项目上处处别扭（onVariants 无参签名不存在、
 // ApplicationVariant 无 dependencies、addGeneratedSourceDirectory 的 Action
 // 在 Groovy 下绑定异常），故用最经典的接法：buildType sourceSet 挂生成目录 +
@@ -140,9 +141,15 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
     def btOutDir = layout.buildDirectory.dir("generated/source/routeRoots/${bt}")
     def scanTask = tasks.register("scanRouteRoots${bt.capitalize()}") {
         description = 'Scan feature javac outputs for NavCore$$Root$$* classes and generate AppRouteRoots.'
-        inputs.files(routeRootsFeatureProjects.collect { proj ->
-            proj.layout.buildDirectory.dir('intermediates/javac').get().asFile
-        })
+        // Restrict inputs to the main variant's javac classes directory. The old
+        // parent directory (intermediates/javac) also contained UnitTest compiler
+        // outputs, which caused Gradle's implicit-dependency validation to fail.
+        def routeRootClassDirs = routeRootsFeatureProjects.collect { proj ->
+            proj.layout.buildDirectory.dir(
+                "intermediates/javac/${bt}/compile${bt.capitalize()}JavaWithJavac/classes"
+            ).get().asFile
+        }
+        inputs.files(routeRootClassDirs)
         dependsOn routeRootsFeatureProjects.collect { proj ->
             "${proj.path}:compile${bt.capitalize()}JavaWithJavac"
         }
@@ -151,7 +158,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
             def roots = new TreeSet<String>()
             def prefix = 'io/navcore/router/routes/'
             def rootPrefix = 'NavCore$$Root$$'
-            inputs.files.files.each { File f ->
+            routeRootClassDirs.each { File f ->
                 if (f == null || !f.exists()) {
                     return
                 }
@@ -171,7 +178,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
                 // 空清单 = 静默导航全失效（运行时每跳一个 NoRouteFound Toast），必须在构建期爆掉，
                 // 而不是把坏包发出去。先查 feature 编译任务是否执行、intermediates/javac 路径是否一致。
                 throw new GradleException('scanRouteRoots[' + bt + ']: no NavCore$$Root$$* found in feature javac outputs '
-                    + inputs.files.files.join(', ') + ' -- check that :feature:* compile tasks ran and the AGP javac output layout.')
+                    + routeRootClassDirs.join(', ') + ' -- check that :feature:* compile tasks ran and the AGP javac output layout.')
             }
             def allInit = roots.isEmpty() ? 'new Class<?>[0];' : '{ ' + roots.collect { it + '.class' }.join(', ') + ' };'
             def lines = [
