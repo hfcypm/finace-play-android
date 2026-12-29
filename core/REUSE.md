@@ -11,7 +11,7 @@
 |---|---|---|---|
 | **Tier 0 · 直接复用** | `:core:kernel`（纯 JVM） | `ApiError`、`EventLogger`、`LiveState`、`RequestBudget` | 整模块拷贝/引入；新项目只需按自己后端调整错误分类（见路线图 1） |
 | **Tier 0 · 直接复用** | `:core:store`（纯 JVM） | `LiveStore`（有界异步缓存，512 条 LRU） | 只依赖 kernel 三类型，整模块搬 |
-| **Tier 0 · 直接复用** | `:core:router-annotations` / `:core:router-compiler` / `:core:router-api` | 阿里 ARouter 源码内嵌改造版（路由注解、注解处理器、运行时 + LogisticsCenter 源码级注册钩子） | 通用框架源码，整套搬；注册清单在 `LogisticsCenter.loadRouterMap()`，详见 router-api/NOTICE |
+| **Tier 0 · 直接复用** | `:core:router-annotations` / `:core:router-compiler` / `:core:router-api` | NavCore 通用路由（阿里 ARouter 内嵌改造，包名 `io.navcore.router`，宿主驱动注册） | 通用框架源码，整套搬；接入与使用指南见 `core/ROUTER.md` |
 | **Tier 1 · 模式复用** | `:core:designsystem` | 语义色板/主题/drawable 体系 | 搬体系，整表换令牌值（颜色、圆角、字号、品牌前缀） |
 | **Tier 1 · 模式复用** | `core:ui` 中的图表与列表件 | `RowAdapter`、`DisplayRow`、Line/Candle/Sparkline/Donut 图表、`SectionView` 骨架、`PollingController`（已解耦） | 逐个抽包发布（路线图 2）；类本身已项目无关或仅剩骨架耦合 |
 | **Tier 1 · 模式复用** | 构建基建 | build-logic 约定插件、版本目录组织、`verifyArchitecture`、镜像组过滤 | 改模块名后整套搬 |
@@ -52,16 +52,18 @@ include(":core:store")
 给 kernel/store 的 convention 插件加 `maven-publish`，定版本号与发布流水线。
 v1 阶段不发布，避免把未稳定的 API 冻进版本号语义。
 
-## 路由层改造（ARouter 源码内嵌，2026-12 完成）
+## 路由层改造（NavCore 通用路由，2026-12 完成）
 
-- 三模块内嵌上游源码并改包（`com.finaceplay.android.core.arouter.*`），去掉 arouter-gradle-plugin：
-  `LogisticsCenter.loadRouterMap()` 即上游字节码注入点，改造后直接在源码中注册 9 个 feature 模块的生成根类。
+- 三模块内嵌上游 ARouter 源码并品牌中立化为 **NavCore**（包名 `io.navcore.router`，生成根类 `NavCore$$Root$$<module>`，
+  选项键 `NAVCORE_MODULE_NAME`），不含任何业务信息；去掉 arouter-gradle-plugin：
+  改为宿主组合根调用 `LogisticsCenter.registerModuleRoots(...)` 以类引用注册全部生成根类（navcoreapi 居首），
+  框架核心零模块名知识。新项目接入/使用/排障指南见 `core/ROUTER.md`。
 - 处理器接线在 `AndroidFeatureConventionPlugin`：feature 模块统一加 annotationProcessor（router-compiler）
-  与 `AROUTER_MODULE_NAME=<project name>` 选项；架构门禁为编译器工具边开 featureCore 例外（仅 annotationProcessor 配置）。
-- 22 个 feature Activity 以 `@Route` 注册；`Router` 负责类名↔路径映射并优先 ARouter 导航，
+  与 `NAVCORE_MODULE_NAME=<project name>` 选项（AGP 8 走 `javaCompileOptions`）；架构门禁为编译器工具边开 featureCore 例外（仅 annotationProcessor 配置）。
+- 22 个 feature Activity 以 `@Route` 注册；`Router` 负责类名↔路径映射并优先 NavCore 导航（回调判成功），
   未命中回退旧 Intent；`FinanceNavigator` 接口与深链（清单 intent-filter + RouteKeys）全部不变，feature 代码零改动。
 - 拦截器/Provider 扩展点随源码保留；`@Autowired` 暂不迁移（保持 RouteKeys extras 契约）。
-- Release 由 router-api 的 consumer-rules.pro 保护生成类（反射注册），勿在 app 侧覆盖删除。
+- Release 由 router-api 的 consumer-rules.pro 保护生成类（反射装载），勿在 app 侧覆盖删除。
 
 ## 路线图（按顺序，每步可独立上线）
 

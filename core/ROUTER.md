@@ -1,0 +1,250 @@
+# NavCore 通用路由：新项目接入与使用指南
+
+> NavCore 是内嵌并改造自阿里 ARouter（上游 commit `08b926a`，Apache-2.0，见
+> `core/router-api/NOTICE` 与 `LICENSE-arouter`）的**项目无关通用路由框架**：
+> 包名 `io.navcore.router`，不含任何业务信息，任意 Android 项目均可源码引入、丝滑移植。
+> 本文档是新项目接入的唯一入口；finace-play 本仓的适配方式见 `learn/14-arouter-vendored-router.md`。
+
+## 1. 它包含什么（三个模块）
+
+| 模块 | 类型 | 职责 |
+|---|---|---|
+| `:core:router-annotations` | 纯 JVM | 注解（`@Route`/`@Autowired`/`@Interceptor`/`@Param`）与路由模型（RouteMeta 等） |
+| `:core:router-compiler` | 纯 JVM 注解处理器 | 编译期扫描 `@Route`，生成路由表类 `NavCore$$Root$$<module>`、拦截器表、Provider 表 |
+| `:core:router-api` | Android 库 | 运行时：门面 `NavCore`、注册中心 `LogisticsCenter`、导航卡 `Postcard`、拦截器链、参数注入服务 |
+
+与上游的差异（保持可移植性的关键改造）：
+
+1. **宿主驱动注册**：上游靠 Gradle 插件字节码注入注册代码；NavCore 改为宿主在组合根显式调用
+   `LogisticsCenter.registerModuleRoots(...)` 注册生成根类（类型安全、无插件、无 Dex 扫描）。
+   框架核心不知道任何模块名、路径或业务概念。
+2. **处理器零 AutoService**：`META-INF/services` 手写注册，JDK 17 友好。
+3. **品牌中立**：包名、生成类名、日志 TAG、内部服务路径全部为 `io.navcore.router` / `NavCore` 体系。
+
+## 2. 接入步骤（新项目，从零开始）
+
+### 2.1 引入三个模块源码
+
+把 `core/router-annotations`、`core/router-compiler`、`core/router-api` 三目录拷入新项目
+（保持相对路径），在根 `settings.gradle` 注册：
+
+```groovy
+include(":core:router-annotations")
+include(":core:router-compiler")
+include(":core:router-api")
+```
+
+不需要改任何包名（已是中立的 `io.navcore.router.*`）。
+
+### 2.2 版本目录补依赖（compiler 生成代码用）
+
+```toml
+# gradle/libs.versions.toml
+[versions]
+javapoet = "1.8.0"   # 与上游验证过的版本一致（纯字符串生成，JDK17 安全）
+
+[libraries]
+javapoet = { group = "com.squareup", name = "javapoet", version.ref = "javapoet" }
+# gson 若无现成坐标，照常新增：com.google.code.gson:gson（compiler 写 provider map 用）
+```
+
+router-compiler / router-api 的 `build.gradle` 均已自带所需声明（`libs.javapoet`、`libs.gson`、
+`libs.androidx.core`、`libs.androidx.fragment`），无现成版本目录的项目按名补齐即可。
+
+### 2.3 给每个业务模块接通处理器（两种方式，二选一）
+
+**方式 A：约定插件统一接线（推荐，多模块项目）**——在模块的 convention 插件中统一加两行，
+各业务模块零配置：
+
+```java
+deps.add("annotationProcessor", deps.project(Map.of("path", ":core:router-compiler")));
+target.getExtensions().configure(LibraryExtension.class, ext ->
+    ext.getDefaultConfig().getJavaCompileOptions().getAnnotationProcessorOptions().getArguments()
+        .put("NAVCORE_MODULE_NAME", target.getName()));   // 模块名 = 生成根类后缀，注册时要对齐
+```
+
+要点：
+
+- AGP 8.x 起 processor 选项位于 `javaCompileOptions.annotationProcessorOptions`
+  （老 `getAnnotationProcessorOptions()` 在 DefaultConfig 上已不存在，编译报错以此为准）。
+- 模块名会经处理器消毒（仅保留 `[0-9a-zA-Z_]`），生成的根类为 `NavCore$$Root$$<moduleName>`，
+  位于包 `io.navcore.router.routes`。
+
+**方式 B：逐模块手写（小型/单模块项目）**——每个要被路由的模块：
+
+```groovy
+android {
+    defaultConfig {
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["NAVCORE_MODULE_NAME": "yourmodule"]
+            }
+        }
+    }
+}
+dependencies {
+    annotationProcessor project(":core:router-compiler")
+    implementation project(":core:router-api")   // 页面调用导航 API 时需要
+}
+```
+
+注意：`router-api` 自身已接好处理器（moduleName `navcoreapi`）以生成内部服务表，
+拷贝后不要删除其 `build.gradle` 里的处理器声明。
+
+### 2.4 组合根注册 + 初始化（Application，顺序不可颠倒）
+
+```java
+public final class App extends Application {
+    @Override public void onCreate() {
+        super.onCreate();
+        // 1) 先注册全部生成根类（框架自身 navcoreapi 必须放第一位：内部服务在 init 时被解析）
+        LogisticsCenter.registerModuleRoots(
+            NavCore$$Root$$navcoreapi.class,
+            NavCore$$Root$$user.class,      // 每个带 @Route 的模块各一行；模块名与 NAVCORE_MODULE_NAME 一致
+            NavCore$$Root$$order.class);
+        // 2) 再 init（init 是静态方法；切勿写成 NavCore.getInstance().init(this) —— 会先触发未初始化守卫）
+        if (BuildConfig.DEBUG) { NavCore.openLog(); NavCore.openDebug(); }
+        NavCore.init(this);
+    }
+}
+```
+
+需要两个 import 来源：`io.navcore.router.core.LogisticsCenter`、`io.navcore.router.launcher.NavCore`
+与各生成根类 `io.navcore.router.routes.NavCore$$Root$$<module>`（宿主 app 模块需依赖各业务模块，
+类引用编译期可见——这正是类型安全注册的收益；类名含 `$$` 是合法 Java 标识符）。
+
+**为什么顺序是「先注册、再 init」**：init 内部的 `loadRouterMap()` 会排空注册队列并标记已注册、
+跳过 Dex 扫描；init 之后再注册的根类不会被自动装载。框架的内部拦截器/Autowired 服务在 init 的
+收尾阶段即被解析（`afterInit`），所以 `navcoreapi` 根类必须最先注册。
+
+## 3. 定义路由与导航（日常使用）
+
+### 3.1 定义页面路由
+
+```java
+import io.navcore.router.facade.annotation.Route;
+
+@Route(path = "/user/profile", name = "个人主页")   // path 至少两段：/<分组>/<页面>
+public class ProfileActivity extends AppCompatActivity { ... }
+```
+
+- 分组（第一段）决定路由表的懒加载粒度，建议按业务域命名（只在你的项目内有意义，框架无感知）。
+- 一个模块的全部 `@Route` 生成同一个根类。**新模块第一次加 `@Route` 时，记得回 2.4 注册清单补一行**，
+  否则该模块所有页面导航都会丢（症状见 §6）。
+
+### 3.2 基本导航与传参
+
+```java
+NavCore.getInstance()
+    .build("/user/profile")
+    .withString("userId", "42")
+    .withInt("tab", 0)
+    .navigation(this);          // this = 当前 Activity（或任意 Context，非 Activity 自动加 NEW_TASK）
+```
+
+参数键由目标页约定（建议在宿主侧用常量类统一管理，与框架无关）。
+
+### 3.3 成功/失败判定（必须看回调，别看返回值）
+
+`navigation()` 对页面目标**成功也返回 null**（拦截器异步路径），只用返回值判断会误判并二次启动。
+使用回调：
+
+```java
+postcard.navigation(context, new NavigationCallback() {
+    @Override public void onFound(Postcard p) { /* 命中路由（拦截前） */ }
+    @Override public void onLost(Postcard p) { /* 未命中：做你的回退 */ }
+    @Override public void onArrival(Postcard p) { /* 已启动目标页 */ }
+    @Override public void onInterrupt(Postcard p) { /* 被拦截器中断 */ }
+});
+```
+
+无拦截器时整条链同步执行，回调在本次调用内即触发；引入拦截器后 `onArrival` 可能异步到达，回退逻辑要容忍该语义。
+
+### 3.4 深链（Uri）导航
+
+```java
+NavCore.getInstance().build(Uri.parse("yourapp://user/profile?userId=42")).navigation(ctx);
+```
+
+框架从 Uri 提取路径段与查询参数（字符串/int/布尔自动识别）。Manifest 侧为目标页保留
+`intent-filter`（VIEW+BROWSABLE+自定义 scheme）即可与既有深链策略共存。
+**安全提示**：外部可达的深链参数必须在目标页做格式校验后使用，不得拼接到敏感操作。
+
+### 3.5 参数注入 @Autowired（可选）
+
+```java
+@Autowired(name = "userId") String userId;
+@Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    NavCore.getInstance().inject(this);   // 按字段注入 extras
+}
+```
+
+不使用注入时页面照常读 Intent extras，与导航传参完全兼容（本仓即走 extras 契约）。
+
+### 3.6 拦截器与服务（扩展点）
+
+```java
+@Interceptor(priority = 5, name = "登录拦截")
+public class LoginInterceptor implements IInterceptor {
+    @Override public void process(Postcard postcard, InterceptorCallback callback) {
+        if (!loggedIn) { /* 跳登录页后 callback.onInterrupt(new HandlerException(...)); return; */ }
+        callback.onContinue(postcard);
+    }
+    @Override public void init(Context context) { }
+}
+```
+
+- 新增拦截器模块时，其 `NavCore$$Interceptors$$<module>` 根类同样要在 2.4 注册（`registerModuleRoots` 按类型自动分发）。
+- 服务（跨模块接口+实现）用 `@Route(path="/svc/<name>")` + `IProvider` 实现，
+  调用方用 `NavCore.getInstance().navigation(IXxxService.class)` 按接口类型获取——接口放共享模块、实现放业务模块。
+- 降级：未注册任何 `DegradeService` 时导航失败仅回调 `onLost`；注册后由其统一兜底。
+
+## 4. Release / 混淆
+
+`router-api` 的 `consumer-rules.pro` 已随源码内嵌（保留生成根类与注入目标类名），
+约定插件会自动把它并入消费方构建。注意：
+
+- 不要在 app 侧再写一份「清理未使用规则」，尤其别放开 routes 包。
+- 宿主用类型引用注册根类后，R8 仍可能收缩未被导航代码触达的根类方法——consumer 规则中的构造器保留正为此存在。
+- 发布前真机走一条导航冒烟（Robolectric 只覆盖 debug 变体）。
+
+## 5. 测试建议
+
+页面冒烟可用 Robolectric 真实创建（宿主 Application 的注册+init 会在测试进程执行）；
+导航回归断言「只启动一个目标 Activity 且 extras 正确」：
+
+```java
+@Test public void navigatorStartsTargetExactlyOnce() {
+    SomeActivity host = Robolectric.buildActivity(SomeActivity.class).create().start().resume().get();
+    RouterNavigator.INSTANCE.openDetail(host, "42");          // 宿主自己的导航封装
+    ShadowLooper.idleMainLooper();
+    Intent started = Shadows.shadowOf(host).getNextStartedActivity();
+    assertEquals(TargetActivity.class.getName(), started.getComponent().getClassName());
+    assertNull(Shadows.shadowOf(host).peekNextStartedActivity());  // 无二次启动
+}
+```
+
+## 6. 故障速查
+
+| 症状 | 根因 | 修法 |
+|---|---|---|
+| `InitException: Invoke init(context) first!` | 在 init 前调用了 `getInstance()`（含误写 `getInstance().init(...)`) | 2.4 顺序：先 `registerModuleRoots`、再静态 `NavCore.init(this)` |
+| 编译期 `Annotation processor '...RouteProcessor' not found` | `META-INF/services` 与增量处理器注册表里的 FQN 与实际包名不一致（改包名时漏改资源文件） | 同步 `services/javax.annotation.processing.Processor` 与 `gradle/incremental.annotation.processors` 两处类名 |
+| 导航无反应、`onLost` | 模块根类未注册，或注册名与 `NAVCORE_MODULE_NAME` 对不上 | 2.4 清单补行；核对生成类 `NavCore$$Root$$<name>` 实际存在（看模块 generated sources） |
+| 页面叠两层（同目标启动两次） | 用 `navigation()` 返回值判成功，成功也为 null → 误走回退 Intent | 改用 §3.3 回调判定 |
+| 首次导航 NPE（拦截器服务） | `navcoreapi` 根类未注册或未居首 | 2.4 清单首行放 `NavCore$$Root$$navcoreapi`，且 router-api 自带处理器声明未被删 |
+| Release 导航丢失（Debug 正常） | consumer 规则被覆盖/删除，生成类被 R8 收缩 | 恢复 `consumer-rules.pro`，勿在 app 侧覆盖 |
+| processor 选项不生效（根类名不对） | AGP 8 用了已移除的 `getAnnotationProcessorOptions()` 或键名写错 | 用 `javaCompileOptions...arguments`，键名 `NAVCORE_MODULE_NAME` |
+
+## 7. 维护与上游同步
+
+- 源码基线 commit 记录在 `core/router-api/NOTICE`；同步上游时三方对比（包名替换 + §1 的三点改造），
+  更新基线 commit 与本节。
+- 本框架的公开面：注解、处理器选项键、生成类命名规则、`LogisticsCenter.registerModuleRoots`、
+  `NavCore` 门面与回调语义——改动须走版本意识：先在本仓 CI（导航回归测试）验证再合入。
+
+## 8. 与 finace-play 本仓的对应关系
+
+本仓类型引用注册清单在 `FinacePlayApplication`，路径表与回退导航在 `core:ui` 的 `Router`，
+`FinanceNavigator` 接口保持不变；细节见 `learn/14-arouter-vendored-router.md`。
