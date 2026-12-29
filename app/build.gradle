@@ -164,8 +164,10 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
             new File(targetDir, 'AppRouteRoots.java').text = lines.join('\n')
         }
     }
-    tasks.named("compile${bt.capitalize()}JavaWithJavac") {
-        dependsOn scanTask
+    tasks.configureEach {
+        if (name == "compile${bt.capitalize()}JavaWithJavac") {
+            dependsOn scanTask
+        }
     }
 }
 
