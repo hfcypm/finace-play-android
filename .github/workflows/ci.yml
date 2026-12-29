@@ -48,8 +48,26 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew publishFrameworkToBuildRepository --stacktrace 2>&1 | tee gradle-publish.log
-          test -s build/framework-repository/io/github/hfcypm/finaceplay/core-uikit/0.1.0-SNAPSHOT/core-uikit-0.1.0-SNAPSHOT.pom
-          test -s build/framework-repository/io/github/hfcypm/finaceplay/core-network-core/0.1.0-SNAPSHOT/core-network-core-0.1.0-SNAPSHOT.pom
+          repo="build/framework-repository/io/github/hfcypm/finaceplay"
+          version="0.1.0-SNAPSHOT"
+          # Every reusable publication must have metadata and a sources artifact.
+          for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
+            dir="$repo/$artifact/$version"
+            test -s "$dir/$artifact-$version.pom"
+            test -s "$dir/$artifact-$version-sources.jar"
+          done
+          # Android libraries publish AARs; JVM contracts/processor publish JARs.
+          for artifact in core-runtime core-uikit core-router-api; do
+            test -s "$repo/$artifact/$version/$artifact-$version.aar"
+          done
+          for artifact in core-config core-kernel core-store core-network-core core-network-okhttp core-router-annotations core-router-compiler; do
+            test -s "$repo/$artifact/$version/$artifact-$version.jar"
+          done
+          # Check Maven coordinates and the NavCore license declaration.
+          grep -q '<groupId>io.github.hfcypm.finaceplay</groupId>' "$repo/core-uikit/$version/core-uikit-$version.pom"
+          grep -q '<artifactId>core-uikit</artifactId>' "$repo/core-uikit/$version/core-uikit-$version.pom"
+          grep -q '<artifactId>core-router-api</artifactId>' "$repo/core-router-api/$version/core-router-api-$version.pom"
+          grep -q 'Apache License, Version 2.0' "$repo/core-router-api/$version/core-router-api-$version.pom"
 
       - name: Run JVM unit tests
         shell: bash

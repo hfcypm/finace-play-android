@@ -5,13 +5,15 @@ group = findProperty('frameworkGroup') ?: 'io.github.hfcypm.finaceplay'
 version = findProperty('frameworkVersion') ?: '0.1.0-SNAPSHOT'
 
 plugins.withId('com.android.library') {
-    def androidExtension = extensions.getByType(com.android.build.api.dsl.LibraryExtension)
-    androidExtension.publishing.singleVariant('release') { variant ->
-        variant.withSourcesJar()
+    // Resolve by extension name to avoid a compile-time AGP type reference in this
+    // shared applied script (AGP classes are loaded by the convention plugin).
+    def androidExtension = extensions.getByName('android')
+    androidExtension.publishing.singleVariant('release') {
+        withSourcesJar()
     }
 }
 plugins.withId('java-library') {
-    extensions.getByType(org.gradle.api.plugins.JavaPluginExtension).withSourcesJar()
+    extensions.getByName('java').withSourcesJar()
 }
 
 afterEvaluate {
