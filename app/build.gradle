@@ -104,7 +104,7 @@ android {
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
 // 注：AGP 8.9 的 androidComponents 兼容层无 onVariants()，用 legacy variant API 接线
 // （registerJavaGeneratingTask 在 AGP 9 移除前可用；升级 AGP 时迁移到 onVariants + sources）。
-applicationVariants.all { variant ->
+android.applicationVariants.all { variant ->
         if (!(variant.name in ['debug', 'release'])) {
             return
         }
