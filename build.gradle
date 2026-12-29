@@ -62,29 +62,28 @@ tasks.register('publishFrameworkToBuildRepository') {
     description = 'Publishes reusable modules to an isolated build-directory Maven repository.'
 }
 gradle.projectsEvaluated {
-    // Resolve from the root project explicitly. Inside a task configuration
-    // closure, an unqualified "subprojects" reference is not a reliable way
-    // to obtain the root project's module set.
-    def publicationTasks = rootProject.subprojects.collectMany { module ->
-        module.tasks.toList().findAll { candidate ->
-            candidate.name.startsWith('publish') &&
-                candidate.name.endsWith('ToFrameworkBuildRepository')
+    // Maven Publish registers publication tasks lazily. Inspect registered task
+    // names rather than iterating realized Task instances (which can be empty).
+    def publicationTaskPaths = rootProject.subprojects.collectMany { module ->
+        module.tasks.names.findAll { taskName ->
+            taskName.startsWith('publish') &&
+                taskName.contains('FrameworkBuildRepository')
+        }.collect { taskName ->
+            "${module.path}:${taskName}"
         }
-    }
+    }.sort()
 
     tasks.named('publishFrameworkToBuildRepository').configure {
-        dependsOn(publicationTasks)
+        dependsOn(publicationTaskPaths)
         doLast {
-            def expectedArtifacts = 10
-            logger.lifecycle("Framework publication tasks discovered: ${publicationTasks.size()}")
-            if (publicationTasks.size() != expectedArtifacts) {
+            logger.lifecycle("Framework publication tasks discovered: ${publicationTaskPaths.size()}")
+            if (publicationTaskPaths.size() != 10) {
                 throw new GradleException(
-                    "Expected ${expectedArtifacts} framework publication tasks, found ${publicationTasks.size()}: " +
-                        publicationTasks.collect { it.path }.sort().join(', ')
+                    "Expected 10 framework publication tasks, found ${publicationTaskPaths.size()}: " +
+                        publicationTaskPaths.join(', ')
                 )
             }
-            logger.lifecycle("Framework publication tasks configured: " +
-                publicationTasks.collect { it.path }.sort().join(', '))
+            logger.lifecycle("Framework publication tasks configured: " + publicationTaskPaths.join(', '))
         }
     }
 }
