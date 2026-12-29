@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.stock;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.ArticleParam;
 import com.finaceplay.android.core.ui.NoticeParam;
 import com.finaceplay.android.core.ui.TickerParam;
@@ -45,7 +47,7 @@ import java.util.List;
  * 本类只负责渲染与控件事件：全部加载编排与行构建在 {@link StockViewModel}，
  * 观察其 UiState 后在 {@link #render(StockViewModel.UiState)} 分区块更新。
  */
-@Route(path = "/stock/detail", name = "个股详情")
+@Route(path = RoutePaths.STOCK_DETAIL, name = "个股详情")
 public final class StockDetailActivity extends FinanceActivity {
     private ActivityStockDetailBinding binding;
     private StockViewModel viewModel;

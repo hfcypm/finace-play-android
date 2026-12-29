@@ -12,8 +12,9 @@ import com.finaceplay.android.core.common.RouteKeys;
 
 /**
  * 跨模块路由（NavCore 源码级内嵌驱动，见 core/router-api/NOTICE）：
- * 各 feature 详情/列表页以 @Route(path) 注册到生成路由表（NavCore$$Root$$<module>），
- * 本类负责「标的分类 → 路径」映射与导航执行；NavCore 未命中或未初始化时回退到
+ * 各 feature 详情/列表页以 @Route(path = RoutePaths.XXX) 注册到生成路由表（NavCore$$Root$$<module>），
+ * 路径字面量统一登记在 {@link RoutePaths}（唯一管理处）；本类负责「标的分类 → 路径」
+ * 映射与导航执行；NavCore 未命中或未初始化时回退到
  * 字符串类名 Intent 的旧路径（绞杀者过渡，保证深链与清单注册行为不变）。
  * 标的分类规则与 Web shell 一致：期权后缀→期权、期货交易所后缀→期货、
  * .OF→基金、.TI / 000xxx.SH / 399xxx.SZ / 899xxx.BJ→指数，其余→股票。
@@ -42,54 +43,30 @@ public final class Router {
     public static final String ACT_API_BROWSER = "com.finaceplay.android.feature.meta.ApiBrowserActivity";
     public static final String ACT_SETTINGS = "com.finaceplay.android.feature.meta.SettingsActivity";
 
-    // NavCore paths (must match @Route(path=...) on the activities; group = first segment).
-    public static final String PATH_DASHBOARD = "/dashboard/main";
-    public static final String PATH_MARKET = "/market/main";
-    public static final String PATH_WATCHLIST = "/market/watchlist";
-    public static final String PATH_STOCK_DETAIL = "/stock/detail";
-    public static final String PATH_INDICES = "/index/main";
-    public static final String PATH_INDEX_DETAIL = "/index/detail";
-    public static final String PATH_FUND = "/fund/main";
-    public static final String PATH_FUND_DETAIL = "/fund/detail";
-    public static final String PATH_FUTURES = "/futures/main";
-    public static final String PATH_FUTURES_DETAIL = "/futures/detail";
-    public static final String PATH_OPTIONS = "/options/main";
-    public static final String PATH_OPTION_DETAIL = "/option/detail";
-    public static final String PATH_SPECIALS = "/specials/main";
-    public static final String PATH_NEWS = "/news/main";
-    public static final String PATH_ARTICLE = "/news/article";
-    public static final String PATH_NOTICE = "/news/notice";
-    public static final String PATH_SEARCH = "/meta/search";
-    public static final String PATH_IPO = "/meta/ipo";
-    public static final String PATH_HK_IPO = "/meta/hkIpo";
-    public static final String PATH_DUMP = "/meta/dump";
-    public static final String PATH_API_BROWSER = "/meta/apiBrowser";
-    public static final String PATH_SETTINGS = "/meta/settings";
-
     /** Activity 全类名 → 路由路径；未登记返回 null（调用方走 Intent 回退）。 */
     public static String pathForActivity(String activityClass) {
-        if (ACT_DASHBOARD.equals(activityClass)) return PATH_DASHBOARD;
-        if (ACT_MARKET.equals(activityClass)) return PATH_MARKET;
-        if (ACT_WATCHLIST.equals(activityClass)) return PATH_WATCHLIST;
-        if (ACT_STOCK.equals(activityClass)) return PATH_STOCK_DETAIL;
-        if (ACT_INDICES.equals(activityClass)) return PATH_INDICES;
-        if (ACT_INDEX_DETAIL.equals(activityClass)) return PATH_INDEX_DETAIL;
-        if (ACT_FUND.equals(activityClass)) return PATH_FUND;
-        if (ACT_FUND_DETAIL.equals(activityClass)) return PATH_FUND_DETAIL;
-        if (ACT_FUTURES.equals(activityClass)) return PATH_FUTURES;
-        if (ACT_FUTURES_DETAIL.equals(activityClass)) return PATH_FUTURES_DETAIL;
-        if (ACT_OPTIONS.equals(activityClass)) return PATH_OPTIONS;
-        if (ACT_OPTION_DETAIL.equals(activityClass)) return PATH_OPTION_DETAIL;
-        if (ACT_SPECIALS.equals(activityClass)) return PATH_SPECIALS;
-        if (ACT_NEWS.equals(activityClass)) return PATH_NEWS;
-        if (ACT_ARTICLE.equals(activityClass)) return PATH_ARTICLE;
-        if (ACT_NOTICE.equals(activityClass)) return PATH_NOTICE;
-        if (ACT_SEARCH.equals(activityClass)) return PATH_SEARCH;
-        if (ACT_IPO.equals(activityClass)) return PATH_IPO;
-        if (ACT_HK.equals(activityClass)) return PATH_HK_IPO;
-        if (ACT_DUMP.equals(activityClass)) return PATH_DUMP;
-        if (ACT_API_BROWSER.equals(activityClass)) return PATH_API_BROWSER;
-        if (ACT_SETTINGS.equals(activityClass)) return PATH_SETTINGS;
+        if (ACT_DASHBOARD.equals(activityClass)) return RoutePaths.DASHBOARD;
+        if (ACT_MARKET.equals(activityClass)) return RoutePaths.MARKET;
+        if (ACT_WATCHLIST.equals(activityClass)) return RoutePaths.WATCHLIST;
+        if (ACT_STOCK.equals(activityClass)) return RoutePaths.STOCK_DETAIL;
+        if (ACT_INDICES.equals(activityClass)) return RoutePaths.INDICES;
+        if (ACT_INDEX_DETAIL.equals(activityClass)) return RoutePaths.INDEX_DETAIL;
+        if (ACT_FUND.equals(activityClass)) return RoutePaths.FUND;
+        if (ACT_FUND_DETAIL.equals(activityClass)) return RoutePaths.FUND_DETAIL;
+        if (ACT_FUTURES.equals(activityClass)) return RoutePaths.FUTURES;
+        if (ACT_FUTURES_DETAIL.equals(activityClass)) return RoutePaths.FUTURES_DETAIL;
+        if (ACT_OPTIONS.equals(activityClass)) return RoutePaths.OPTIONS;
+        if (ACT_OPTION_DETAIL.equals(activityClass)) return RoutePaths.OPTION_DETAIL;
+        if (ACT_SPECIALS.equals(activityClass)) return RoutePaths.SPECIALS;
+        if (ACT_NEWS.equals(activityClass)) return RoutePaths.NEWS;
+        if (ACT_ARTICLE.equals(activityClass)) return RoutePaths.ARTICLE;
+        if (ACT_NOTICE.equals(activityClass)) return RoutePaths.NOTICE;
+        if (ACT_SEARCH.equals(activityClass)) return RoutePaths.SEARCH;
+        if (ACT_IPO.equals(activityClass)) return RoutePaths.IPO;
+        if (ACT_HK.equals(activityClass)) return RoutePaths.HK_IPO;
+        if (ACT_DUMP.equals(activityClass)) return RoutePaths.DUMP;
+        if (ACT_API_BROWSER.equals(activityClass)) return RoutePaths.API_BROWSER;
+        if (ACT_SETTINGS.equals(activityClass)) return RoutePaths.SETTINGS;
         return null;
     }
 

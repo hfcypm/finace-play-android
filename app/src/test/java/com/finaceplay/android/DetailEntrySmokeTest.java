@@ -109,7 +109,7 @@ public class DetailEntrySmokeTest {
         StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
         AtomicBoolean arrived = new AtomicBoolean(false);
         AtomicBoolean lost = new AtomicBoolean(false);
-        NavCore.getInstance().build(Router.PATH_STOCK_DETAIL).navigation(host, new NavigationCallback() {
+        NavCore.getInstance().build(RoutePaths.STOCK_DETAIL).navigation(host, new NavigationCallback() {
             @Override public void onFound(Postcard p) { }
             @Override public void onLost(Postcard p) { lost.set(true); }
             @Override public void onArrival(Postcard p) { arrived.set(true); }

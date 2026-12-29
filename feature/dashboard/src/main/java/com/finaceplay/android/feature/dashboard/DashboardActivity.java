@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.dashboard;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.StockDetailParam;
 import com.finaceplay.android.core.ui.IndexDetailParam;
 import com.finaceplay.android.core.ui.ArticleParam;
@@ -38,7 +40,7 @@ import java.util.Map;
  * 涨跌分布计数环、成交额预测双线、指数涨跌表、涨停池/热股/龙虎榜前 10、快讯前 8、专题前 6、概念涨幅前 8。
  * 全部为真实接口数据；成交额预测受限时面板明确标注，不作任何填充。
  */
-@Route(path = "/dashboard/main", name = "首页")
+@Route(path = RoutePaths.DASHBOARD, name = "首页")
 public final class DashboardActivity extends FinanceActivity {
     private ActivityDashboardBinding binding;
     private SectionView secIndices, secSentiment, secBreadth, secPrediction, secLimit, secHot, secDragon, secFlash, secTopics, secConcepts;

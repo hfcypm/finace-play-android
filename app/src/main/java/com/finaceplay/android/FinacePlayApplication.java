@@ -6,15 +6,12 @@ import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
-import io.navcore.router.core.LogisticsCenter;
-import io.navcore.router.launcher.NavCore;
 import io.navcore.router.routes.NavCore$$Root$$dashboard;
 import io.navcore.router.routes.NavCore$$Root$$derivatives;
 import io.navcore.router.routes.NavCore$$Root$$fund;
 import io.navcore.router.routes.NavCore$$Root$$indices;
 import io.navcore.router.routes.NavCore$$Root$$market;
 import io.navcore.router.routes.NavCore$$Root$$meta;
-import io.navcore.router.routes.NavCore$$Root$$navcoreapi;
 import io.navcore.router.routes.NavCore$$Root$$news;
 import io.navcore.router.routes.NavCore$$Root$$specials;
 import io.navcore.router.routes.NavCore$$Root$$stock;
@@ -22,6 +19,7 @@ import com.finaceplay.android.core.common.ApiSession;
 import com.finaceplay.android.core.common.EmbeddedKey;
 import com.finaceplay.android.core.data.AppServices;
 import com.finaceplay.android.core.datastore.FinancePrefs;
+import com.finaceplay.android.core.ui.RouterBootstrap;
 
 /**
  * 应用入口（对应 Web layout 的主题/字号初始化）：
@@ -53,11 +51,10 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
-        // Generic router (NavCore): the composition root registers every module's
-        // generated route-table root by class reference, then inits the framework.
-        // The router core itself contains no module names (see core/ROUTER.md).
-        LogisticsCenter.registerModuleRoots(
-            NavCore$$Root$$navcoreapi.class,
+        // Generic router (NavCore): the bootstrap registers the framework root
+        // first, then this app's module roots, then inits the framework — the
+        // application only lists its own module roots (see core/ROUTER.md).
+        RouterBootstrap.init(this, BuildConfig.DEBUG,
             NavCore$$Root$$dashboard.class,
             NavCore$$Root$$market.class,
             NavCore$$Root$$stock.class,
@@ -67,11 +64,6 @@ public final class FinacePlayApplication extends Application {
             NavCore$$Root$$specials.class,
             NavCore$$Root$$news.class,
             NavCore$$Root$$meta.class);
-        if (BuildConfig.DEBUG) {
-            NavCore.openLog();
-            NavCore.openDebug();
-        }
-        NavCore.init(this);
         // 设置页保存的 RPM 立即生效（此前只落盘、预算对象不重建，形同虚设）。
         AppServices.get().applyRequestsPerMinute(FinancePrefs.getRequestsPerMinute(this));
     }

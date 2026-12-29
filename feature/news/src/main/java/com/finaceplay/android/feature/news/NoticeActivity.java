@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.NoticeParam;
 import io.navcore.router.PageParams;
 
@@ -29,7 +31,7 @@ import java.io.FileOutputStream;
  * 注意：与 Web 端一致，下载需经 news.10jqka.com.cn / notice.10jqka.com.cn / static.cninfo.com.cn 白名单与 %PDF 魔数校验，
  * 非法链接直接拒绝并提示。
  */
-@Route(path = "/news/notice", name = "公告详情")
+@Route(path = RoutePaths.NOTICE, name = "公告详情")
 public final class NoticeActivity extends FinanceActivity {
     private ActivityNoticeBinding binding;
     private String seq = "";

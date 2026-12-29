@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.StockDetailParam;
 
 import io.navcore.router.facade.annotation.Route;
@@ -33,7 +35,7 @@ import java.util.Map;
  * 指数详情（对应 Web `/indices/[code]`）：PE/PB 与行情快照、一年日 K（不复权）、
  * 半年与沪深 300 归一化对比、资金流分时（受限标注）、成分股批量行情。
  */
-@Route(path = "/index/detail", name = "指数详情")
+@Route(path = RoutePaths.INDEX_DETAIL, name = "指数详情")
 public final class IndexDetailActivity extends FinanceActivity {
     private ActivityIndexDetailBinding binding;
     private String code = "";

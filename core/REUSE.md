@@ -56,11 +56,12 @@ v1 阶段不发布，避免把未稳定的 API 冻进版本号语义。
 
 - 三模块内嵌上游 ARouter 源码并品牌中立化为 **NavCore**（包名 `io.navcore.router`，生成根类 `NavCore$$Root$$<module>`，
   选项键 `NAVCORE_MODULE_NAME`），不含任何业务信息；去掉 arouter-gradle-plugin：
-  改为宿主组合根调用 `LogisticsCenter.registerModuleRoots(...)` 以类引用注册全部生成根类（navcoreapi 居首），
+  改为宿主组合根经 `core:ui` 的 `RouterBootstrap.init(...)` 以类引用注册全部生成根类（框架根 navcoreapi 由 bootstrap 自动置首），
   框架核心零模块名知识。新项目接入/使用/排障指南见 `core/ROUTER.md`。
 - 处理器接线在 `AndroidFeatureConventionPlugin`：feature 模块统一加 annotationProcessor（router-compiler）
   与 `NAVCORE_MODULE_NAME=<project name>` 选项（AGP 8 走 `javaCompileOptions`）；架构门禁为编译器工具边开 featureCore 例外（仅 annotationProcessor 配置）。
-- 22 个 feature Activity 以 `@Route` 注册；`Router` 负责类名↔路径映射并优先 NavCore 导航（回调判成功），
+- 路径统一登记在 `core:ui` 的 `RoutePaths`（唯一管理处，22 个 feature Activity 以 `@Route(path = RoutePaths.XXX)` 注册）；
+  `Router` 负责类名↔路径映射并优先 NavCore 导航（回调判成功），
   未命中回退旧 Intent；全部站内跳转已迁移为页面级参数模型（`PageParam` 契约，§10），
   `FinanceNavigator` 为参数签名；深链的 intent-filter + RouteKeys extras 消费路径保留兜底。
 - 拦截器/Provider 扩展点随源码保留；`@Autowired` 暂不迁移（保持 RouteKeys extras 契约）。

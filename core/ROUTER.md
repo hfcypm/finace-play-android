@@ -16,8 +16,9 @@
 与上游的差异（保持可移植性的关键改造）：
 
 1. **宿主驱动注册**：上游靠 Gradle 插件字节码注入注册代码；NavCore 改为宿主在组合根显式调用
-   `LogisticsCenter.registerModuleRoots(...)` 注册生成根类（类型安全、无插件、无 Dex 扫描）。
-   框架核心不知道任何模块名、路径或业务概念。
+   `LogisticsCenter.registerModuleRoots(...)` 注册生成根类（类型安全、无插件、无 Dex 扫描）；
+   宿主侧推荐再包一层薄封装 `RouterBootstrap.init(...)`——框架根置首、注册顺序、调试开关与幂等
+   在封装类内收敛，组合根只传本应用的业务根类清单。框架核心不知道任何模块名、路径或业务概念。
 2. **处理器零 AutoService**：`META-INF/services` 手写注册，JDK 17 友好。
 3. **品牌中立**：包名、生成类名、日志 TAG、内部服务路径全部为 `io.navcore.router` / `NavCore` 体系。
 
@@ -97,25 +98,43 @@ dependencies {
 public final class App extends Application {
     @Override public void onCreate() {
         super.onCreate();
-        // 1) 先注册全部生成根类（框架自身 navcoreapi 必须放第一位：内部服务在 init 时被解析）
-        LogisticsCenter.registerModuleRoots(
-            NavCore$$Root$$navcoreapi.class,
-            NavCore$$Root$$user.class,      // 每个带 @Route 的模块各一行；模块名与 NAVCORE_MODULE_NAME 一致
+        // 框架根自动居首、注册→init 顺序与幂等都由 RouterBootstrap 内部收敛：
+        // 组合根只列本应用的业务模块根类（模块名与 NAVCORE_MODULE_NAME 一致）。
+        RouterBootstrap.init(this, BuildConfig.DEBUG,
+            NavCore$$Root$$user.class,
             NavCore$$Root$$order.class);
-        // 2) 再 init（init 是静态方法；切勿写成 NavCore.getInstance().init(this) —— 会先触发未初始化守卫）
-        if (BuildConfig.DEBUG) { NavCore.openLog(); NavCore.openDebug(); }
-        NavCore.init(this);
     }
 }
 ```
 
-需要两个 import 来源：`io.navcore.router.core.LogisticsCenter`、`io.navcore.router.launcher.NavCore`
-与各生成根类 `io.navcore.router.routes.NavCore$$Root$$<module>`（宿主 app 模块需依赖各业务模块，
-类引用编译期可见——这正是类型安全注册的收益；类名含 `$$` 是合法 Java 标识符）。
+`RouterBootstrap` 是宿主层薄封装类（约 30 行，照抄到你的宿主模块即可；本仓在 `core:ui`）。
+框架根置首、注册顺序、调试开关、幂等都在类内收敛，组合根不再手排顺序、也不会排错：
+
+```java
+public final class RouterBootstrap {
+    private static boolean initialized;
+
+    public static synchronized void init(Application application, boolean debug, Class<?>... moduleRoots) {
+        if (initialized || application == null) return;
+        initialized = true;
+        int extra = moduleRoots == null ? 0 : moduleRoots.length;
+        Class<?>[] roots = new Class<?>[extra + 1];
+        roots[0] = NavCore$$Root$$navcoreapi.class;            // 框架自身根永远居首
+        if (extra > 0) System.arraycopy(moduleRoots, 0, roots, 1, extra);
+        LogisticsCenter.registerModuleRoots(roots);            // ① 注册全部生成根类
+        if (debug) { NavCore.openLog(); NavCore.openDebug(); } // ② 调试开关
+        NavCore.init(application);                             // ③ 静态 init（切勿 getInstance().init(...)）
+    }
+}
+```
+
+组合根侧 import：宿主模块的 `RouterBootstrap` 与各生成根类 `io.navcore.router.routes.NavCore$$Root$$<module>`
+（宿主 app 模块需依赖各业务模块，类引用编译期可见——这正是类型安全注册的收益；类名含 `$$` 是合法 Java 标识符）。
+`LogisticsCenter`/`NavCore` 的 import 只出现在 `RouterBootstrap` 内部。
 
 **为什么顺序是「先注册、再 init」**：init 内部的 `loadRouterMap()` 会排空注册队列并标记已注册、
 跳过 Dex 扫描；init 之后再注册的根类不会被自动装载。框架的内部拦截器/Autowired 服务在 init 的
-收尾阶段即被解析（`afterInit`），所以 `navcoreapi` 根类必须最先注册。
+收尾阶段即被解析（`afterInit`），所以 `navcoreapi` 根类必须最先注册——该不变量由 `RouterBootstrap` 在类内保证。
 
 ## 3. 定义路由与导航（日常使用）
 
@@ -124,11 +143,19 @@ public final class App extends Application {
 ```java
 import io.navcore.router.facade.annotation.Route;
 
-@Route(path = "/user/profile", name = "个人主页")   // path 至少两段：/<分组>/<页面>
+// 路径常量集中登记在宿主路径表类（如本仓 core:ui 的 RoutePaths），改路径只改这一处
+public final class RoutePaths {
+    private RoutePaths() { }
+    public static final String USER_PROFILE = "/user/profile";   // path 至少两段：/<分组>/<页面>
+}
+
+@Route(path = RoutePaths.USER_PROFILE, name = "个人主页")
 public class ProfileActivity extends AppCompatActivity { ... }
 ```
 
 - 分组（第一段）决定路由表的懒加载粒度，建议按业务域命名（只在你的项目内有意义，框架无感知）。
+- 路径字面量集中登记在宿主的路径常量类（本仓为 `core:ui` 的 `RoutePaths`），页面用
+  `@Route(path = RoutePaths.XXX)` 引用常量、禁止散落字面量——改路径只改一处，全部引用方编译期可见。
 - 一个模块的全部 `@Route` 生成同一个根类。**新模块第一次加 `@Route` 时，记得回 2.4 注册清单补一行**，
   否则该模块所有页面导航都会丢（症状见 §6）。
 
@@ -136,7 +163,7 @@ public class ProfileActivity extends AppCompatActivity { ... }
 
 ```java
 NavCore.getInstance()
-    .build("/user/profile")
+    .build(RoutePaths.USER_PROFILE)
     .withString("userId", "42")
     .withInt("tab", 0)
     .navigation(this);          // this = 当前 Activity（或任意 Context，非 Activity 自动加 NEW_TASK）
@@ -195,7 +222,7 @@ public class LoginInterceptor implements IInterceptor {
 }
 ```
 
-- 新增拦截器模块时，其 `NavCore$$Interceptors$$<module>` 根类同样要在 2.4 注册（`registerModuleRoots` 按类型自动分发）。
+- 新增拦截器模块时，其 `NavCore$$Interceptors$$<module>` 根类同样要在 2.4 的 `RouterBootstrap.init` 清单加一行（底层 `registerModuleRoots` 按类型自动分发）。
 - 服务（跨模块接口+实现）用 `@Route(path="/svc/<name>")` + `IProvider` 实现，
   调用方用 `NavCore.getInstance().navigation(IXxxService.class)` 按接口类型获取——接口放共享模块、实现放业务模块。
 - 降级：未注册任何 `DegradeService` 时导航失败仅回调 `onLost`；注册后由其统一兜底。
@@ -229,11 +256,11 @@ public class LoginInterceptor implements IInterceptor {
 
 | 症状 | 根因 | 修法 |
 |---|---|---|
-| `InitException: Invoke init(context) first!` | 在 init 前调用了 `getInstance()`（含误写 `getInstance().init(...)`) | 2.4 顺序：先 `registerModuleRoots`、再静态 `NavCore.init(this)` |
+| `InitException: Invoke init(context) first!` | 在 init 前调用了 `getInstance()`（含误写 `getInstance().init(...)`) | 2.4：经 `RouterBootstrap.init` 先注册、再静态 `NavCore.init(this)` |
 | 编译期 `Annotation processor '...RouteProcessor' not found` | `META-INF/services` 与增量处理器注册表里的 FQN 与实际包名不一致（改包名时漏改资源文件） | 同步 `services/javax.annotation.processing.Processor` 与 `gradle/incremental.annotation.processors` 两处类名 |
 | 导航无反应、`onLost` | 模块根类未注册，或注册名与 `NAVCORE_MODULE_NAME` 对不上 | 2.4 清单补行；核对生成类 `NavCore$$Root$$<name>` 实际存在（看模块 generated sources） |
 | 页面叠两层（同目标启动两次） | 用 `navigation()` 返回值判成功，成功也为 null → 误走回退 Intent | 改用 §3.3 回调判定 |
-| 首次导航 NPE（拦截器服务） | `navcoreapi` 根类未注册或未居首 | 2.4 清单首行放 `NavCore$$Root$$navcoreapi`，且 router-api 自带处理器声明未被删 |
+| 首次导航 NPE（拦截器服务） | `navcoreapi` 根类未注册（走 `RouterBootstrap` 时不会发生，框架根自动置首） | 确认 router-api 自带处理器声明未被删（内部服务表靠它生成） |
 | Release 导航丢失（Debug 正常） | consumer 规则被覆盖/删除，生成类被 R8 收缩 | 恢复 `consumer-rules.pro`，勿在 app 侧覆盖 |
 | processor 选项不生效（根类名不对） | AGP 8 用了已移除的 `getAnnotationProcessorOptions()` 或键名写错 | 用 `javaCompileOptions...arguments`，键名 `NAVCORE_MODULE_NAME` |
 
@@ -246,7 +273,8 @@ public class LoginInterceptor implements IInterceptor {
 
 ## 8. 与 finace-play 本仓的对应关系
 
-本仓类型引用注册清单在 `FinacePlayApplication`，路径表与回退导航在 `core:ui` 的 `Router`，
+本仓类型引用注册在 `FinacePlayApplication` 经 `RouterBootstrap.init` 传业务根类清单（框架根由 bootstrap 自动置首），
+路径统一登记在 `core:ui` 的 `RoutePaths`（`@Route` 引用常量，唯一管理处）、回退导航在 `Router`，
 `FinanceNavigator` 接口保持不变；细节见 `learn/14-arouter-vendored-router.md`。
 
 ## 9. 手把手演练：从建模块到第一次跳转（逐步代码）
@@ -326,7 +354,13 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import io.navcore.router.facade.annotation.Route;
 
-@Route(path = "/user/profile", name = "个人主页")   // path 至少两段：/<分组>/<页面>
+// 路径常量集中登记在宿主路径表（见 §3.1），页面与发起方引用同一常量
+public final class RoutePaths {
+    private RoutePaths() { }
+    public static final String USER_PROFILE = "/user/profile";   // path 至少两段：/<分组>/<页面>
+}
+
+@Route(path = RoutePaths.USER_PROFILE, name = "个人主页")
 public class ProfileActivity extends AppCompatActivity {
 
     @Override
@@ -380,27 +414,16 @@ package com.example;
 
 import android.app.Application;
 
-import io.navcore.router.core.LogisticsCenter;
-import io.navcore.router.launcher.NavCore;
-import io.navcore.router.routes.NavCore$$Root$$navcoreapi;  // 框架自身（必须第一个）
 import io.navcore.router.routes.NavCore$$Root$$user;        // 本节模块（模块名与步骤 2 一致）
+// RouterBootstrap 为宿主层封装类（代码见 §2.4，照抄到宿主模块）：注册 + 调试开关 + init 一次收敛，框架根自动居首
 
 public final class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-
-        // ① 先注册（类型引用，改名编译期立刻报错；顺序：navcoreapi 居首，理由见 §2.4）
-        LogisticsCenter.registerModuleRoots(
-            NavCore$$Root$$navcoreapi.class,
+        // ①②③ 全在 bootstrap 内（框架根居首 → 注册 → init）；切勿 getInstance().init(...)
+        RouterBootstrap.init(this, BuildConfig.DEBUG,
             NavCore$$Root$$user.class);
-
-        // ② 再 init（静态方法；切勿 getInstance().init(...)）
-        if (BuildConfig.DEBUG) {
-            NavCore.openLog();
-            NavCore.openDebug();
-        }
-        NavCore.init(this);
     }
 }
 ```
@@ -412,7 +435,7 @@ public final class App extends Application {
 ```java
 // 调用方（任意 Activity 的点击回调里）
 NavCore.getInstance()
-    .build("/user/profile")                 // 与步骤 3 的 @Route path 完全一致
+    .build(RoutePaths.USER_PROFILE)         // 与步骤 3 的 @Route 引用同一路径表常量
     .withString("userId", "42")             // 与目标页读取的 extras 键对应
     .navigation(this, new NavigationCallback() {
         @Override public void onFound(Postcard p) { /* 命中路由 */ }
@@ -442,7 +465,7 @@ NavCore.getInstance()
 以新增 `order` 模块为例，骨架与步骤 2~5 完全相同，差异只有：
 
 1. `NAVCORE_MODULE_NAME` 改为 `"order"`（步骤 2 的选项值）；
-2. 页面 `@Route(path = "/order/list")` 等本模块路径；
+2. 先在 `RoutePaths` 登记本模块路径常量（如 `ORDER_LIST = "/order/list"`），页面以 `@Route(path = RoutePaths.ORDER_LIST)` 引用；
 3. Application 注册清单多一行 `NavCore$$Root$$order.class`（此时编译器会要求该类存在——
    先让该模块编译过、生成根类，再在宿主引用，顺序自然成立）。
 

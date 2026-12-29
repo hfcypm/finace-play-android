@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -27,7 +29,7 @@ import java.util.Map;
  * 「发送请求」走与全站相同的代理校验（FinanceApiClient），响应 JSON 原样展示；
  * 「复制 cURL / 复制链接」生成等价命令（占位域名替换为当前 base URL）。
  */
-@Route(path = "/meta/apiBrowser", name = "接口调试")
+@Route(path = RoutePaths.API_BROWSER, name = "接口调试")
 public final class ApiBrowserActivity extends FinanceActivity {
     private ActivityApiBrowserBinding binding;
     private RowAdapter adEndpoints;

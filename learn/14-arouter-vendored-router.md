@@ -38,8 +38,9 @@
 
 1. **注册宿主驱动化（最关键）**：上游靠 `arouter-gradle-plugin` 在构建期把 `register(...)` 调用字节码注入
    `LogisticsCenter.loadRouterMap()`。NavCore 删除插件依赖并外置该职责：框架核心只提供通用入口
-   `LogisticsCenter.registerModuleRoots(Class<?>...)`——宿主在组合根（本项目是 `FinacePlayApplication`）
-   以**类引用**方式注册全部生成根类（框架自身的 `navcoreapi` 必须居首，理由见坑 1），
+   `LogisticsCenter.registerModuleRoots(Class<?>...)`——宿主组合根再包一层薄封装（本项目是
+   `FinacePlayApplication` 经 `core:ui` 的 `RouterBootstrap.init(...)`，只传业务模块根类），
+   以**类引用**注册；框架自身的 `navcoreapi` 由封装类自动置首（理由见坑 1），
    `loadRouterMap()` 仅排空队列并标记已注册、跳过 Dex 扫描。收益是三重的：无构建插件、
    类型安全（改名编译期即报错）、框架核心零模块名知识（搬去任何项目不用改核心一行）。
 2. **处理器注册去 AutoService**：删三个 `@AutoService`，手写 `META-INF/services/javax.annotation.processing.Processor`
@@ -80,8 +81,9 @@
 > 新项目从零接入请直接跟 `core/ROUTER.md` §9「手把手演练」：建模块 → 接处理器 → 写页面 →
 > 自检生成根类 → 组合根注册 → 发起导航，每步含完整代码与预期结果。
 
-1. Activity 上加 `@Route(path = "/<group>/<name>", name = "中文名")`，组名与路径登记到 `Router.PATH_*` 与 `pathForActivity`。
-2. 若该 feature 模块此前无任何 `@Route`：在 `FinacePlayApplication` 的注册清单加一行根类引用。
+1. Activity 上加 `@Route(path = RoutePaths.XXX, name = "中文名")`：先在 `core:ui` 的 `RoutePaths` 登记路径常量
+   （全仓唯一管理处），并在 `Router.pathForActivity` 补类名↔路径映射。
+2. 若该 feature 模块此前无任何 `@Route`：在 `FinacePlayApplication` 的 `RouterBootstrap.init` 清单加一行根类引用。
 3. 清单注册 Activity（保持现有显式注册习惯）；如需深链再配 intent-filter 并沿用 RouteKeys 参数。
 4. 本地/CI 跑进入测试冒烟确认膨胀无虞；涉及跨模块调用时优先扩展 `FinanceNavigator` 接口而非直调 NavCore。
 

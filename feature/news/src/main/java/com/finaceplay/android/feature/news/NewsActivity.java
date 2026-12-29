@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.ArticleParam;
 import com.finaceplay.android.core.ui.NoticeParam;
 
@@ -29,7 +31,7 @@ import java.util.List;
  * 资讯中心（对应 Web `/news`）：标签 chips（携带 tag_id）+ 增量快讯流（seq 游标向上刷新/向下翻页、按日分组）、
  * 专题精选、重要事件、异动日期提示、个股公告列表。点击快讯/事件进入文章页，公告进入公告页（PDF/网页）。
  */
-@Route(path = "/news/main", name = "快讯资讯")
+@Route(path = RoutePaths.NEWS, name = "快讯资讯")
 public final class NewsActivity extends FinanceActivity {
     private ActivityNewsBinding binding;
     private SectionView secFlash, secTopics, secEvents, secAnomalyDates, secNotices;

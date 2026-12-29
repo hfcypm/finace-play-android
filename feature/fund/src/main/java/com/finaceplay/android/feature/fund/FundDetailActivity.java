@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.fund;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import com.finaceplay.android.core.ui.StockDetailParam;
 import com.finaceplay.android.core.ui.ArticleParam;
 
@@ -40,7 +42,7 @@ import java.util.Map;
  * 财务三表与诊断评分、在线指标策略回测。
  * 页面状态由 FundDetailViewModel 以分区块 UiState 发布，本类只负责渲染与控件事件（与 FundViewModel 同一推广模式）。
  */
-@Route(path = "/fund/detail", name = "基金详情")
+@Route(path = RoutePaths.FUND_DETAIL, name = "基金详情")
 public final class FundDetailActivity extends FinanceActivity {
     private ActivityFundDetailBinding binding;
     private String code = "";

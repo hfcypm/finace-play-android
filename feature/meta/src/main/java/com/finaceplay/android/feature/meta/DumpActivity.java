@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.ui.RoutePaths;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -17,7 +19,7 @@ import com.finaceplay.android.feature.meta.databinding.ActivityDumpBinding;
  * 数据导出（对应 Web `/dump`）：日 K 全量（近 10 年）、日 K 近 10 日、复权因子三份数据包，
  * 点击「生成预签名链接」向服务端请求约 5 分钟有效的下载链接（不缓存)，可直接复制/在浏览器打开。
  */
-@Route(path = "/meta/dump", name = "数据工具")
+@Route(path = RoutePaths.DUMP, name = "数据工具")
 public final class DumpActivity extends FinanceActivity {
     private ActivityDumpBinding binding;
     private SectionView secDailyK, secDailyK10d, secFactors;
