@@ -77,6 +77,9 @@
 
 ## 新增一个页面的标准动作（清单）
 
+> 新项目从零接入请直接跟 `core/ROUTER.md` §9「手把手演练」：建模块 → 接处理器 → 写页面 →
+> 自检生成根类 → 组合根注册 → 发起导航，每步含完整代码与预期结果。
+
 1. Activity 上加 `@Route(path = "/<group>/<name>", name = "中文名")`，组名与路径登记到 `Router.PATH_*` 与 `pathForActivity`。
 2. 若该 feature 模块此前无任何 `@Route`：在 `FinacePlayApplication` 的注册清单加一行根类引用。
 3. 清单注册 Activity（保持现有显式注册习惯）；如需深链再配 intent-filter 并沿用 RouteKeys 参数。

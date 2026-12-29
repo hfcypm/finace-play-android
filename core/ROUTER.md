@@ -248,3 +248,212 @@ public class LoginInterceptor implements IInterceptor {
 
 本仓类型引用注册清单在 `FinacePlayApplication`，路径表与回退导航在 `core:ui` 的 `Router`，
 `FinanceNavigator` 接口保持不变；细节见 `learn/14-arouter-vendored-router.md`。
+
+## 9. 手把手演练：从建模块到第一次跳转（逐步代码）
+
+> 目标：跟完本节，你会得到「一个新业务模块的页面被另一页面通过 NavCore 打开」的完整闭环。
+> 每步给出**完整代码片段**与**预期结果**，可以直接粘贴运行。示例以模块名 `user`、页面
+> `ProfileActivity`、路径 `/user/profile` 为例；换成你自己的名字即可，骨架不变。
+
+### 准备：确认目录就位
+
+```text
+your-app/
+├─ core/
+│  ├─ router-annotations/   ← 已拷贝（§2.1）
+│  ├─ router-compiler/      ← 已拷贝
+│  └─ router-api/           ← 已拷贝
+├─ feature/
+│  └─ user/                 ← 本节新建
+└─ app/                     ← 宿主（组合根）
+```
+
+### 步骤 1：在 settings.gradle 注册三个框架模块
+
+```groovy
+// settings.gradle（追加）
+include(":core:router-annotations")
+include(":core:router-compiler")
+include(":core:router-api")
+include(":feature:user")          // ← 本节新建的业务模块
+```
+
+### 步骤 2：给 user 模块建 build.gradle（手写接线版）
+
+> 用本仓约定插件体系的项目，这两处接线已被 `AndroidFeatureConventionPlugin` 统一完成，下文
+> 带 ★ 的两行可省略；非约定插件项目请照抄本步。
+
+```groovy
+// feature/user/build.gradle
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace "com.example.feature.user"
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 24
+        javaCompileOptions {
+            annotationProcessorOptions {
+                // ★ 把模块名喂给处理器：生成根类 NavCore$$Root$$user 的后缀来源
+                arguments += ["NAVCORE_MODULE_NAME": "user"]
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(":core:router-api")              // 页面要用 @Route 注解与（可选）注入服务
+    annotationProcessor project(":core:router-compiler")     // ★ 编译期生成路由表
+}
+```
+
+⚠️ 常见错误：模块名写错（如与注册清单对不上）→ §6「onLost」；用老式
+`defaultConfig.annotationProcessorOptions` → AGP 8 编译不过，用上面的 `javaCompileOptions` 写法。
+
+### 步骤 3：写下第一个被路由的页面
+
+```java
+// feature/user/src/main/java/com/example/feature/user/ProfileActivity.java
+package com.example.feature.user;
+
+import android.os.Bundle;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import io.navcore.router.facade.annotation.Route;
+
+@Route(path = "/user/profile", name = "个人主页")   // path 至少两段：/<分组>/<页面>
+public class ProfileActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        TextView tv = new TextView(this);
+        // 参数就是普通 Intent extras：导航方用 .withString("userId", ...) 传入
+        tv.setText("userId = " + getIntent().getStringExtra("userId"));
+        setContentView(tv);
+    }
+}
+```
+
+再到宿主清单登记该页面（框架只负责「打开」，系统仍需要清单声明）：
+
+```xml
+<!-- app/src/main/AndroidManifest.xml -->
+<activity android:name="com.example.feature.user.ProfileActivity" android:exported="true" />
+```
+
+### 步骤 4：确认生成路由表真的产出了（关键自检）
+
+编译一次该模块，然后找生成文件：
+
+```bash
+./gradlew :feature:user:assembleDebug
+find . -name "NavCore\$\$Root\$\$user.java" -path "*generated*"
+```
+
+预期存在 `.../generated/.../io/navcore/router/routes/NavCore$$Root$$user.java`，内容骨架为：
+
+```java
+package io.navcore.router.routes;
+
+public final class NavCore$$Root$$user implements IRouteRoot {
+    @Override
+    public void loadInto(Map<String, Class<? extends IRouteGroup>> routes) {
+        routes.put("user", NavCore$$Group$$user.class);   // 分组 = path 第一段
+    }
+}
+```
+
+**找不到生成文件 = 处理器没跑起来**：先查步骤 2 的两行接线与选项键名
+`NAVCORE_MODULE_NAME`，不要往下走注册步骤。
+
+### 步骤 5：在 Application（组合根）注册并初始化
+
+```java
+// app/src/main/java/com/example/App.java
+package com.example;
+
+import android.app.Application;
+
+import io.navcore.router.core.LogisticsCenter;
+import io.navcore.router.launcher.NavCore;
+import io.navcore.router.routes.NavCore$$Root$$navcoreapi;  // 框架自身（必须第一个）
+import io.navcore.router.routes.NavCore$$Root$$user;        // 本节模块（模块名与步骤 2 一致）
+
+public final class App extends Application {
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        // ① 先注册（类型引用，改名编译期立刻报错；顺序：navcoreapi 居首，理由见 §2.4）
+        LogisticsCenter.registerModuleRoots(
+            NavCore$$Root$$navcoreapi.class,
+            NavCore$$Root$$user.class);
+
+        // ② 再 init（静态方法；切勿 getInstance().init(...)）
+        if (BuildConfig.DEBUG) {
+            NavCore.openLog();
+            NavCore.openDebug();
+        }
+        NavCore.init(this);
+    }
+}
+```
+
+宿主模块需直接依赖业务模块（`implementation project(":feature:user")`），生成的根类才可见。
+
+### 步骤 6：在任意页面发起跳转
+
+```java
+// 调用方（任意 Activity 的点击回调里）
+NavCore.getInstance()
+    .build("/user/profile")                 // 与步骤 3 的 @Route path 完全一致
+    .withString("userId", "42")             // 与目标页读取的 extras 键对应
+    .navigation(this, new NavigationCallback() {
+        @Override public void onFound(Postcard p) { /* 命中路由 */ }
+        @Override public void onLost(Postcard p) {
+            // 未命中时的兜底写这里，例如 Toast 提示或你自己的旧 Intent 回退
+        }
+        @Override public void onArrival(Postcard p) { /* 已成功打开 */ }
+        @Override public void onInterrupt(Postcard p) { /* 被拦截器拦下 */ }
+    });
+```
+
+这里 `this` 是发起页的 Activity。运行后应直接进入 ProfileActivity 并显示 `userId = 42`。
+
+⚠️ 记住：**不要用 `navigation()` 的返回值判断成功**（页面目标成功也可能返回 null）——
+成败一律看回调（§3.3、§6）。
+
+### 步骤 7：验证清单（逐项打勾）
+
+- [ ] 步骤 4 找到 `NavCore$$Root$$user.java` 生成文件；
+- [ ] 真机/模拟器启动后，logcat 搜 `NavCore::` 能看到初始化与路由装载日志
+      （`adb logcat | grep NavCore`；注册生效时走「按清单装载」分支，不再扫 Dex）；
+- [ ] 点下入口，ProfileActivity 打开且参数正确，页面栈里**只有一层**目标页（无二次启动）；
+- [ ] 临时把路径写错一个字符（如 `/user/profil`），确认回调走 `onLost` 且应用不崩——这就是兜底位置。
+
+### 步骤 8：加第二个模块时，只改三处
+
+以新增 `order` 模块为例，骨架与步骤 2~5 完全相同，差异只有：
+
+1. `NAVCORE_MODULE_NAME` 改为 `"order"`（步骤 2 的选项值）；
+2. 页面 `@Route(path = "/order/list")` 等本模块路径；
+3. Application 注册清单多一行 `NavCore$$Root$$order.class`（此时编译器会要求该类存在——
+   先让该模块编译过、生成根类，再在宿主引用，顺序自然成立）。
+
+其余一切（初始化、导航写法、回调语义）原样复用。
+
+### 演练常见翻车点（按出现顺序）
+
+1. **生成的根类找不到** → 处理器没接上：查 `annotationProcessor` 依赖与 `NAVCORE_MODULE_NAME` 键名；
+2. **App 编译不过（找不到 NavCore$$Root$$ 类）** → 该模块还没成功编译出生成代码，或模块名对不上；
+3. **点击无反应、日志报无路由** → 注册清单漏了该模块一行（步骤 5），或 `navcoreapi` 没居首导致内部服务缺失；
+4. **页面叠了两层** → 在回调外又手写了一次 `startActivity`，或用了返回值判断（步骤 6 的警告）；
+5. **Debug 正常、Release 进不去** → 动了 consumer 规则（§4），恢复 `router-api/consumer-rules.pro` 的保留项。
+
+走完本节，你已经掌握该框架接入与日常使用的全部主路径；拦截器、服务、注入等高级用法见 §3.5~3.6。
