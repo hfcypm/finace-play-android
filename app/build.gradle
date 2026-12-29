@@ -107,7 +107,7 @@ android {
 // AGP 8.9 的变体 API 在本项目上处处别扭（onVariants 无参签名不存在、
 // ApplicationVariant 无 dependencies、addGeneratedSourceDirectory 的 Action
 // 在 Groovy 下绑定异常），故用最经典的接法：buildType sourceSet 挂生成目录 +
-// 编譯任务直接 dependsOn 扫描任务。新增 feature 模块自动纳入扫描（findAll :feature:*）。
+// 编译任务直接 dependsOn 扫描任务。新增 feature 模块自动纳入扫描（findAll :feature:*）。
 def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.startsWith(':feature:') }
 ['debug', 'release'].each { bt ->
     def btOutDir = layout.buildDirectory.dir("generated/source/routeRoots/${bt}")

@@ -83,7 +83,9 @@
 
 1. Activity 上加 `@Route(path = RoutePaths.XXX, name = "中文名")`：先在 `core:ui` 的 `RoutePaths` 登记路径常量
    （全仓唯一管理处），并在 `Router.pathForActivity` 补类名↔路径映射。
-2. 若该 feature 模块此前无任何 `@Route`：在 `FinacePlayApplication` 的 `RouterBootstrap.init` 清单加一行根类引用。
+2. 若该 feature 模块此前无任何 `@Route`：无需手动注册——`FinacePlayApplication` 只传
+   `AppRouteRoots.ALL`，清单由 `:app` 的 `scanRouteRoots` 任务构建期扫描各 feature 的
+   javac 输出自动生成；模块被 `:app` 依赖（implementation）后即纳入扫描。
 3. 清单注册 Activity（保持现有显式注册习惯）；如需深链再配 intent-filter 并沿用 RouteKeys 参数。
 4. 本地/CI 跑进入测试冒烟确认膨胀无虞；涉及跨模块调用时优先扩展 `FinanceNavigator` 接口而非直调 NavCore。
 

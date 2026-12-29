@@ -56,7 +56,8 @@ v1 阶段不发布，避免把未稳定的 API 冻进版本号语义。
 
 - 三模块内嵌上游 ARouter 源码并品牌中立化为 **NavCore**（包名 `io.navcore.router`，生成根类 `NavCore$$Root$$<module>`，
   选项键 `NAVCORE_MODULE_NAME`），不含任何业务信息；去掉 arouter-gradle-plugin：
-  改为宿主组合根经 `core:ui` 的 `RouterBootstrap.init(...)` 以类引用注册全部生成根类（框架根 navcoreapi 由 bootstrap 自动置首），
+  改为宿主组合根经 `core:ui` 的 `RouterBootstrap.init(...)` 以类引用注册全部生成根类（框架根 navcoreapi 由 bootstrap 自动置首）；
+  本仓根类清单由 `:app` 的 `scanRouteRoots` 任务构建期扫描各 feature 的 javac 输出自动生成（`AppRouteRoots.ALL`），新增模块零改动，
   框架核心零模块名知识。新项目接入/使用/排障指南见 `core/ROUTER.md`。
 - 处理器接线在 `AndroidFeatureConventionPlugin`：feature 模块统一加 annotationProcessor（router-compiler）
   与 `NAVCORE_MODULE_NAME=<project name>` 选项（AGP 8 走 `javaCompileOptions`）；架构门禁为编译器工具边开 featureCore 例外（仅 annotationProcessor 配置）。

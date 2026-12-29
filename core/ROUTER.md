@@ -128,7 +128,14 @@ public final class RouterBootstrap {
 }
 ```
 
-组合根侧 import：宿主模块的 `RouterBootstrap` 与各生成根类 `io.navcore.router.routes.NavCore$$Root$$<module>`
+多模块宿主可再进一步免维护：本仓 `:app` 用 `scanRouteRoots` Gradle 任务在构建期扫描各
+feature 模块的 javac 输出（`intermediates/javac` 下的 `NavCore$$Root$$*` 类文件），
+生成 `AppRouteRoots.ALL` 常量清单，组合根实际只写一行
+`RouterBootstrap.init(this, BuildConfig.DEBUG, AppRouteRoots.ALL)`——新增带 `@Route`
+的模块被 `:app` 依赖后自动纳入扫描，注册清单零改动（实现见 `app/build.gradle`，
+含 AGP 8.9 变体 API 的避坑记录）。这里的显式类引用写法保留给模块少、或无构建扫描的宿主。
+
+组合根侧 import（显式写法时）：宿主模块的 `RouterBootstrap` 与各生成根类 `io.navcore.router.routes.NavCore$$Root$$<module>`
 （宿主 app 模块需依赖各业务模块，类引用编译期可见——这正是类型安全注册的收益；类名含 `$$` 是合法 Java 标识符）。
 `LogisticsCenter`/`NavCore` 的 import 只出现在 `RouterBootstrap` 内部。
 
@@ -258,7 +265,7 @@ public class LoginInterceptor implements IInterceptor {
 |---|---|---|
 | `InitException: Invoke init(context) first!` | 在 init 前调用了 `getInstance()`（含误写 `getInstance().init(...)`) | 2.4：经 `RouterBootstrap.init` 先注册、再静态 `NavCore.init(this)` |
 | 编译期 `Annotation processor '...RouteProcessor' not found` | `META-INF/services` 与增量处理器注册表里的 FQN 与实际包名不一致（改包名时漏改资源文件） | 同步 `services/javax.annotation.processing.Processor` 与 `gradle/incremental.annotation.processors` 两处类名 |
-| 导航无反应、`onLost` | 模块根类未注册，或注册名与 `NAVCORE_MODULE_NAME` 对不上 | 2.4 清单补行；核对生成类 `NavCore$$Root$$<name>` 实际存在（看模块 generated sources） |
+| 导航无反应、`onLost` | 模块根类未注册，或注册名与 `NAVCORE_MODULE_NAME` 对不上 | 显式写法在 2.4 清单补行；扫描写法确认该模块被宿主依赖且 `scanRouteRoots` 已执行；核对生成类 `NavCore$$Root$$<name>` 实际存在（看模块 generated sources） |
 | 页面叠两层（同目标启动两次） | 用 `navigation()` 返回值判成功，成功也为 null → 误走回退 Intent | 改用 §3.3 回调判定 |
 | 首次导航 NPE（拦截器服务） | `navcoreapi` 根类未注册（走 `RouterBootstrap` 时不会发生，框架根自动置首） | 确认 router-api 自带处理器声明未被删（内部服务表靠它生成） |
 | Release 导航丢失（Debug 正常） | consumer 规则被覆盖/删除，生成类被 R8 收缩 | 恢复 `consumer-rules.pro`，勿在 app 侧覆盖 |
@@ -273,7 +280,8 @@ public class LoginInterceptor implements IInterceptor {
 
 ## 8. 与 finace-play 本仓的对应关系
 
-本仓类型引用注册在 `FinacePlayApplication` 经 `RouterBootstrap.init` 传业务根类清单（框架根由 bootstrap 自动置首），
+本仓类型引用注册在 `FinacePlayApplication` 经 `RouterBootstrap.init` 传 `AppRouteRoots.ALL`
+（`scanRouteRoots` 任务构建期扫描生成；框架根由 bootstrap 自动置首），
 路径统一登记在 `core:ui` 的 `RoutePaths`（`@Route` 引用常量，唯一管理处）、回退导航在 `Router`，
 `FinanceNavigator` 接口保持不变；细节见 `learn/14-arouter-vendored-router.md`。
 
@@ -429,6 +437,7 @@ public final class App extends Application {
 ```
 
 宿主模块需直接依赖业务模块（`implementation project(":feature:user")`），生成的根类才可见。
+（模块多了嫌清单长？宿主可用本仓的 `scanRouteRoots` 式构建期扫描自动生成根类清单，见 §2.4。）
 
 ### 步骤 6：在任意页面发起跳转
 
