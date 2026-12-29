@@ -1,4 +1,3 @@
 io.navcore.router.compiler.processor.RouteProcessor,aggregating
 io.navcore.router.compiler.processor.AutowiredProcessor,aggregating
 io.navcore.router.compiler.processor.InterceptorProcessor,aggregating
-io.navcore.router.compiler.processor.RouteRootsProcessor,aggregating

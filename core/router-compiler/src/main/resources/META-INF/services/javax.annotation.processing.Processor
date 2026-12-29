@@ -1,4 +1,3 @@
 io.navcore.router.compiler.processor.RouteProcessor
 io.navcore.router.compiler.processor.AutowiredProcessor
 io.navcore.router.compiler.processor.InterceptorProcessor
-io.navcore.router.compiler.processor.RouteRootsProcessor

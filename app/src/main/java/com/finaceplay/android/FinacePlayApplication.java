@@ -42,8 +42,8 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
-        // Generic router (NavCore): build-time classpath scan generates
-        // AppRouteRoots.ALL (RouteRootsProcessor); the bootstrap registers the
+        // Generic router (NavCore): the scanRouteRoots Gradle task scans the
+        // runtime classpath artifacts and generates AppRouteRoots.ALL; the bootstrap registers the
         // framework root first, then these module roots, then inits. Adding a
         // feature module with @Route pages needs no edit here (see core/ROUTER.md).
         RouterBootstrap.init(this, BuildConfig.DEBUG, AppRouteRoots.ALL);
