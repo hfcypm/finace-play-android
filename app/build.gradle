@@ -123,7 +123,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
         doLast {
             def roots = new TreeSet<String>()
             def prefix = 'io/navcore/router/routes/'
-            def rootPattern = ~/NavCore\$\$Root\$\$[A-Za-z0-9_]+/
+            def rootPrefix = 'NavCore$$Root$$'
             inputs.files.files.each { File f ->
                 if (f == null || !f.exists()) {
                     return
@@ -132,7 +132,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
                     f.eachFileRecurse(groovy.io.FileType.FILES) { File cf ->
                         if (cf.name.endsWith('.class') && cf.path.replace('\\', '/').contains('/' + prefix)) {
                             def simple = cf.name.substring(0, cf.name.length() - '.class'.length())
-                            if ((simple ==~ rootPattern)) {
+                            if (simple.startsWith(rootPrefix) && (simple.substring(rootPrefix.length()) ==~ /[A-Za-z0-9_]+/)) {
                                 roots.add('io.navcore.router.routes.' + simple)
                             }
                         }
