@@ -4,14 +4,10 @@ plugins {
 
 android {
     namespace = "com.finaceplay.android.core.runtime"
-    testOptions {
-        unitTests.includeAndroidResources = true
-    }
 }
 
 dependencies {
     api libs.androidx.lifecycle.runtime
     implementation libs.androidx.annotation
     testImplementation libs.junit4
-    testImplementation libs.robolectric
 }
