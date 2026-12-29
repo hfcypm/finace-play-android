@@ -27,6 +27,7 @@ import io.navcore.router.PageParam;
 import io.navcore.router.PageParams;
 import io.navcore.router.launcher.NavCore;
 import com.finaceplay.android.core.common.RouteKeys;
+import com.finaceplay.android.core.ui.RoutePaths;
 import com.finaceplay.android.core.ui.Router;
 import com.finaceplay.android.core.ui.FundDetailParam;
 import com.finaceplay.android.core.ui.FuturesDetailParam;
