@@ -46,7 +46,8 @@ jobs:
       - name: Verify framework Maven publications
         shell: bash
         run: |
-          set -o pipefail
+          # Trace each assertion so a missing or malformed artifact is identified precisely.
+          set -euxo pipefail
           ./gradlew publishFrameworkToBuildRepository --stacktrace 2>&1 | tee gradle-publish.log
           repo="build/framework-repository/io/github/hfcypm/finaceplay"
           version="0.1.0-SNAPSHOT"
