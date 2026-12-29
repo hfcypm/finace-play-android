@@ -1,3 +1,3 @@
-com.finaceplay.android.core.arouter.compiler.processor.RouteProcessor
-com.finaceplay.android.core.arouter.compiler.processor.AutowiredProcessor
-com.finaceplay.android.core.arouter.compiler.processor.InterceptorProcessor
+io.navcore.router.compiler.processor.RouteProcessor
+io.navcore.router.compiler.processor.AutowiredProcessor
+io.navcore.router.compiler.processor.InterceptorProcessor
