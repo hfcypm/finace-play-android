@@ -8,9 +8,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 查询缓存与状态分发（对应 Web useLive/useAsyncData 的 TanStack Query 语义）：
@@ -59,13 +62,22 @@ public final class LiveStore {
         this.logger = logger != null ? logger : EventLogger.NOOP;
     }
 
-    /** 有界 IO 线程池（替代此前无上限的 cached pool）：16 线程按需创建。 */
+    /**
+     * Bounded IO executor: 4 core / 8 max workers and 128 queued tasks.
+     * AbortPolicy is intentional: CallerRunsPolicy could execute network IO on the
+     * main thread because load() is commonly called from UI callbacks.
+     */
     static ExecutorService defaultIo() {
-        return Executors.newFixedThreadPool(16, r -> {
-            Thread t = new Thread(r, "finance-io");
-            t.setDaemon(true);
-            return t;
-        });
+        return new ThreadPoolExecutor(
+            4, 8, 60L, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(128),
+            r -> {
+                Thread t = new Thread(r, "finance-io");
+                t.setDaemon(true);
+                return t;
+            },
+            new ThreadPoolExecutor.AbortPolicy()
+        );
     }
 
     public Executor ioExecutor() {
@@ -103,7 +115,7 @@ public final class LiveStore {
             entry.pending = true;
             entry.callbacks.add(callback);
         }
-        io.execute(() -> {
+        Runnable fetchTask = () -> {
             long fetchStarted = System.currentTimeMillis();
             T result = null;
             ApiError failure = null;
@@ -144,12 +156,33 @@ public final class LiveStore {
             for (LiveState.Callback<T> cb : cbs) {
                 main.execute(() -> cb.onResult(emit));
             }
-        });
+        };
+        try {
+            io.execute(fetchTask);
+        } catch (RejectedExecutionException rejected) {
+            ApiError failure = new ApiError(ApiError.Kind.NETWORK, "请求队列繁忙，请稍后重试");
+            List<LiveState.Callback<T>> cbs;
+            LiveState<T> state;
+            synchronized (entry) {
+                entry.pending = false;
+                cbs = new ArrayList<>(entry.callbacks);
+                entry.callbacks.clear();
+                entry.error = failure;
+                state = entry.data != null
+                    ? LiveState.stale(entry.data, failure, entry.updatedAt)
+                    : LiveState.error(fallback, failure);
+            }
+            LiveState<T> emit = state;
+            for (LiveState.Callback<T> cb : cbs) {
+                main.execute(() -> cb.onResult(emit));
+            }
+        }
     }
 
     /** 一次性取数（快讯增量刷新/翻页等不走缓存的请求），仍经 IO 执行并回主线程。 */
     public <T> void fetchOnce(Fetcher<T> fetcher, LiveState.Callback<T> callback) {
-        io.execute(() -> {
+        try {
+            io.execute(() -> {
             try {
                 T result = fetcher.fetch();
                 long now = System.currentTimeMillis();
@@ -160,7 +193,11 @@ public final class LiveStore {
                 ApiError err = new ApiError(ApiError.Kind.NETWORK, "行情服务暂不可用");
                 main.execute(() -> callback.onResult(LiveState.error(null, err)));
             }
-        });
+            });
+        } catch (RejectedExecutionException rejected) {
+            ApiError err = new ApiError(ApiError.Kind.NETWORK, "请求队列繁忙，请稍后重试");
+            main.execute(() -> callback.onResult(LiveState.error(null, err)));
+        }
     }
 
     public void invalidate(String keyPrefix) {

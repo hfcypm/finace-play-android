@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
       checks: write
 
     steps:
@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
+          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
             grep -iE "(error:|not found|FAILURE:|What went wrong|FAILED|Exception:|AssertionError|could not|Build file|A problem occurred)" gradle-test.log | tail -n 40 | while IFS= read -r line; do
               echo "::error title=Gradle Test Failure::$line"
             done
@@ -86,16 +86,34 @@ jobs:
             exit 1
           }
 
-      - name: Assemble Release APK (R8 + lint release smoke)
+      - name: Assemble Release APK (requires production signing secrets)
         shell: bash
+        env:
+          FINANCE_RELEASE_KEYSTORE_BASE64: ${{ secrets.FINANCE_RELEASE_KEYSTORE_BASE64 }}
+          FINANCE_RELEASE_STORE_PASSWORD: ${{ secrets.FINANCE_RELEASE_STORE_PASSWORD }}
+          FINANCE_RELEASE_KEY_ALIAS: ${{ secrets.FINANCE_RELEASE_KEY_ALIAS }}
+          FINANCE_RELEASE_KEY_PASSWORD: ${{ secrets.FINANCE_RELEASE_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          ./gradlew :app:lintRelease :app:assembleRelease --stacktrace 2>&1 | tee gradle-release.log || {
-            grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
-              echo "::error title=Release Build Failure::$line"
-            done
-            exit 1
-          }
+          if [ -n "${FINANCE_RELEASE_KEYSTORE_BASE64:-}" ] && [ -n "${FINANCE_RELEASE_STORE_PASSWORD:-}" ] && \
+             [ -n "${FINANCE_RELEASE_KEY_ALIAS:-}" ] && [ -n "${FINANCE_RELEASE_KEY_PASSWORD:-}" ]; then
+            printf '%s' "$FINANCE_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/finance-release.keystore"
+            export FINANCE_RELEASE_KEYSTORE="$RUNNER_TEMP/finance-release.keystore"
+            ./gradlew :app:lintRelease :app:assembleRelease --stacktrace 2>&1 | tee gradle-release.log || {
+              grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
+                echo "::error title=Release Build Failure::$line"
+              done
+              exit 1
+            }
+          else
+            ./gradlew :app:lintRelease --stacktrace 2>&1 | tee gradle-release.log || {
+              grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-release.log | tail -n 20 | while IFS= read -r line; do
+                echo "::error title=Release Lint Failure::$line"
+              done
+              exit 1
+            }
+            echo "::notice title=Release APK skipped::Configure FINANCE_RELEASE_KEYSTORE_BASE64 and the other FINANCE_RELEASE_* secrets to enable signed release packaging."
+          fi
 
       - name: Assemble Debug APK
         shell: bash
@@ -113,7 +131,7 @@ jobs:
         with:
           name: finace-play-android-release
           path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4

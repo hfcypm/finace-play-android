@@ -11,6 +11,15 @@ if (localSecretsFile.exists()) {
 }
 def localApiKey = (localSecrets.getProperty("finance.api.key", "") ?: "").trim()
 def localBaseUrl = (localSecrets.getProperty("finance.base.url", "") ?: "").trim()
+
+// Release must use a dedicated production keystore; never fall back to the public debug keystore.
+def releaseStorePath = System.getenv("FINANCE_RELEASE_KEYSTORE")
+def releaseStorePassword = System.getenv("FINANCE_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = System.getenv("FINANCE_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("FINANCE_RELEASE_KEY_PASSWORD")
+def releaseStoreFile = releaseStorePath ? rootProject.file(releaseStorePath) : null
+def hasReleaseSigning = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+    .every { it != null && !it.trim().isEmpty() } && releaseStoreFile != null && releaseStoreFile.isFile()
 // 服务器地址为非敏感公开配置：本地未填时内置官方 API 基地址，避免未配置本地密钥文件的构建
 // 落到占位符而报“未配置行情服务地址”；finance.local.properties / 设置页仍可覆盖。
 if (localBaseUrl.isEmpty()) localBaseUrl = "https://fuyao.aicubes.cn"
@@ -21,7 +30,7 @@ android {
 
     defaultConfig {
         applicationId = "com.finaceplay.android"
-        buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
+        // API Key defaults to empty; only the debug variant overrides it.
         buildConfigField("String", "FINANCE_BASE_URL", buildConfigString(localBaseUrl))
         versionCode = 2
         versionName = "1.0.1"
@@ -40,27 +49,32 @@ android {
             keyPassword = "android"
             storeType = "PKCS12"
         }
-        // 正式 release 签名：CI Secrets 注入环境变量后自动切换；未注入时回退到仓内固定
-        // 调试密钥（仅内部测试分发），真实发布密钥不得写入仓库文件。
-        releaseKey {
-            def envStore = System.getenv("FINANCE_RELEASE_KEYSTORE")
-            storeFile = envStore ? file(envStore) : rootProject.file("keystore/debug.keystore")
-            storePassword = System.getenv("FINANCE_RELEASE_STORE_PASSWORD") ?: "android"
-            keyAlias = System.getenv("FINANCE_RELEASE_KEY_ALIAS") ?: "androiddebugkey"
-            keyPassword = System.getenv("FINANCE_RELEASE_KEY_PASSWORD") ?: "android"
-            storeType = "PKCS12"
+        // Create a release signing config only when all production signing inputs exist.
+        if (hasReleaseSigning) {
+            releaseKey {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                storeType = "PKCS12"
+            }
         }
     }
 
     buildTypes {
         debug {
+            // Local finance.local.properties credentials are injected into Debug only.
+            buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
             signingConfig = signingConfigs.stable
             minifyEnabled false
         }
         release {
+            // Release BuildConfig must never contain a shared API Key.
+            buildConfigField("String", "FINANCE_API_KEY", buildConfigString(""))
+            // The task-graph guard below rejects packaging when production signing is absent.
+            signingConfig = hasReleaseSigning ? signingConfigs.releaseKey : null
             // release 包不含内嵌密钥源码（EmbeddedKey 仅 debug 源码集 + release 空桩），开启
-            // R8 混淆与资源收缩。签名见 signingConfigs.releaseKey（环境变量优先）。
-            signingConfig = signingConfigs.releaseKey
+            // R8 混淆与资源收缩。
             minifyEnabled true
             shrinkResources true
             proguardFiles(
@@ -97,13 +111,27 @@ android {
     }
 }
 
+// Never produce a Release APK/AAB signed with the repository's public debug keystore.
+gradle.taskGraph.whenReady { graph ->
+    boolean releasePackagingRequested = graph.allTasks.any { task ->
+        task.project == project && task.name in ["assembleRelease", "bundleRelease", "packageRelease"]
+    }
+    if (releasePackagingRequested && !hasReleaseSigning) {
+        throw new GradleException(
+            "Release packaging requires FINANCE_RELEASE_KEYSTORE, FINANCE_RELEASE_STORE_PASSWORD, " +
+            "FINANCE_RELEASE_KEY_ALIAS and FINANCE_RELEASE_KEY_PASSWORD, plus an existing keystore file."
+        )
+    }
+}
+
 // 路由根类清单构建期自动生成：Gradle 任务扫描本变体 runtimeClasspath 的依赖产物
 // （AAR classes.jar / JAR / 目录）中的 io.navcore.router.routes.NavCore$$Root$$*
 // 生成类文件，产出 AppRouteRoots.ALL 并接进变体源码。新增 feature 模块（有 @Route 页）
 // 无需再改 FinacePlayApplication 注册清单；框架根 navcoreapi 由 RouterBootstrap
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
-// 扫描实现：各 feature 子项目本变体编译任务为上游依赖，扫描其 javac 类输出目录
-// （intermediates/javac）中 io/navcore/router/routes/ 下的 NavCore$$Root$$* 生成类。
+// 扫描实现：各 feature 子项目本变体编译任务为上游依赖，只扫描
+// intermediates/javac/<buildType>/compile<BuildType>JavaWithJavac/classes，
+// 不扫描其父目录，避免把 compileDebugUnitTestJavaWithJavac 等测试输出误纳入输入。
 // AGP 8.9 的变体 API 在本项目上处处别扭（onVariants 无参签名不存在、
 // ApplicationVariant 无 dependencies、addGeneratedSourceDirectory 的 Action
 // 在 Groovy 下绑定异常），故用最经典的接法：buildType sourceSet 挂生成目录 +
@@ -113,9 +141,15 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
     def btOutDir = layout.buildDirectory.dir("generated/source/routeRoots/${bt}")
     def scanTask = tasks.register("scanRouteRoots${bt.capitalize()}") {
         description = 'Scan feature javac outputs for NavCore$$Root$$* classes and generate AppRouteRoots.'
-        inputs.files(routeRootsFeatureProjects.collect { proj ->
-            proj.layout.buildDirectory.dir('intermediates/javac').get().asFile
-        })
+        // Restrict inputs to the main variant's javac classes directory. The old
+        // parent directory (intermediates/javac) also contained UnitTest compiler
+        // outputs, which caused Gradle's implicit-dependency validation to fail.
+        def routeRootClassDirs = routeRootsFeatureProjects.collect { proj ->
+            proj.layout.buildDirectory.dir(
+                "intermediates/javac/${bt}/compile${bt.capitalize()}JavaWithJavac/classes"
+            ).get().asFile
+        }
+        inputs.files(routeRootClassDirs)
         dependsOn routeRootsFeatureProjects.collect { proj ->
             "${proj.path}:compile${bt.capitalize()}JavaWithJavac"
         }
@@ -124,7 +158,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
             def roots = new TreeSet<String>()
             def prefix = 'io/navcore/router/routes/'
             def rootPrefix = 'NavCore$$Root$$'
-            inputs.files.files.each { File f ->
+            routeRootClassDirs.each { File f ->
                 if (f == null || !f.exists()) {
                     return
                 }
@@ -144,7 +178,7 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
                 // 空清单 = 静默导航全失效（运行时每跳一个 NoRouteFound Toast），必须在构建期爆掉，
                 // 而不是把坏包发出去。先查 feature 编译任务是否执行、intermediates/javac 路径是否一致。
                 throw new GradleException('scanRouteRoots[' + bt + ']: no NavCore$$Root$$* found in feature javac outputs '
-                    + inputs.files.files.join(', ') + ' -- check that :feature:* compile tasks ran and the AGP javac output layout.')
+                    + routeRootClassDirs.join(', ') + ' -- check that :feature:* compile tasks ran and the AGP javac output layout.')
             }
             def allInit = roots.isEmpty() ? 'new Class<?>[0];' : '{ ' + roots.collect { it + '.class' }.join(', ') + ' };'
             def lines = [
