@@ -48,10 +48,10 @@ public final class OkHttpNetworkTransport implements NetworkTransport {
 
         byte[] bytes = request.body();
         RequestBody body = bytes == null ? null
-                : RequestBody.create(bytes, MediaType.parse(
-                        request.headers().getOrDefault("Content-Type", "application/octet-stream")));
+                : RequestBody.create(MediaType.parse(
+                        request.headers().getOrDefault("Content-Type", "application/octet-stream")), bytes);
         builder.method(request.method(), requiresBody(request.method()) && body == null
-                ? RequestBody.create(new byte[0], null) : body);
+                ? RequestBody.create(null, new byte[0]) : body);
 
         Call call = client.newCall(builder.build());
         call.enqueue(new Callback() {
