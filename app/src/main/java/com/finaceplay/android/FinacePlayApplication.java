@@ -26,18 +26,19 @@ public final class FinacePlayApplication extends Application {
         AppCompatDelegate.setDefaultNightMode(
             "light".equals(theme) ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES);
         FinancePrefs.applyToSession(this);
-        // 本地构建注入的密钥/地址（finance.local.properties → BuildConfig，文件本身不入 git）：
-        // 仅灌入内存会话，Settings 页可覆盖或清除。
+        // Base URL is public configuration. API credentials are accepted from BuildConfig only in Debug.
         if (BuildConfig.FINANCE_BASE_URL != null && !BuildConfig.FINANCE_BASE_URL.isEmpty()) {
             ApiSession.setBaseUrl(BuildConfig.FINANCE_BASE_URL);
         }
-        if (BuildConfig.FINANCE_API_KEY != null && !BuildConfig.FINANCE_API_KEY.isEmpty()) {
-            ApiSession.setApiKey(BuildConfig.FINANCE_API_KEY);
-        } else {
-            // 无本地文件注入时（CI 构建）解内嵌密文：仓库只存密文，明文仅在进程内存中。
-            String embeddedKey = EmbeddedKey.embeddedApiKey();
-            if (embeddedKey != null && !embeddedKey.isEmpty()) {
-                ApiSession.setApiKey(embeddedKey);
+        if (BuildConfig.DEBUG) {
+            if (BuildConfig.FINANCE_API_KEY != null && !BuildConfig.FINANCE_API_KEY.isEmpty()) {
+                ApiSession.setApiKey(BuildConfig.FINANCE_API_KEY);
+            } else {
+                // A self-contained debug APK is still reverse-engineerable; use only for internal testing.
+                String embeddedKey = EmbeddedKey.embeddedApiKey();
+                if (embeddedKey != null && !embeddedKey.isEmpty()) {
+                    ApiSession.setApiKey(embeddedKey);
+                }
             }
         }
         Handler main = new Handler(Looper.getMainLooper());
