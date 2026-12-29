@@ -11,6 +11,15 @@ if (localSecretsFile.exists()) {
 }
 def localApiKey = (localSecrets.getProperty("finance.api.key", "") ?: "").trim()
 def localBaseUrl = (localSecrets.getProperty("finance.base.url", "") ?: "").trim()
+
+// Release must use a dedicated production keystore; never fall back to the public debug keystore.
+def releaseStorePath = System.getenv("FINANCE_RELEASE_KEYSTORE")
+def releaseStorePassword = System.getenv("FINANCE_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = System.getenv("FINANCE_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("FINANCE_RELEASE_KEY_PASSWORD")
+def releaseStoreFile = releaseStorePath ? rootProject.file(releaseStorePath) : null
+def hasReleaseSigning = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+    .every { it != null && !it.trim().isEmpty() } && releaseStoreFile != null && releaseStoreFile.isFile()
 // 服务器地址为非敏感公开配置：本地未填时内置官方 API 基地址，避免未配置本地密钥文件的构建
 // 落到占位符而报“未配置行情服务地址”；finance.local.properties / 设置页仍可覆盖。
 if (localBaseUrl.isEmpty()) localBaseUrl = "https://fuyao.aicubes.cn"
@@ -21,7 +30,7 @@ android {
 
     defaultConfig {
         applicationId = "com.finaceplay.android"
-        buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
+        // API Key defaults to empty; only the debug variant overrides it.
         buildConfigField("String", "FINANCE_BASE_URL", buildConfigString(localBaseUrl))
         versionCode = 2
         versionName = "1.0.1"
@@ -40,27 +49,32 @@ android {
             keyPassword = "android"
             storeType = "PKCS12"
         }
-        // 正式 release 签名：CI Secrets 注入环境变量后自动切换；未注入时回退到仓内固定
-        // 调试密钥（仅内部测试分发），真实发布密钥不得写入仓库文件。
-        releaseKey {
-            def envStore = System.getenv("FINANCE_RELEASE_KEYSTORE")
-            storeFile = envStore ? file(envStore) : rootProject.file("keystore/debug.keystore")
-            storePassword = System.getenv("FINANCE_RELEASE_STORE_PASSWORD") ?: "android"
-            keyAlias = System.getenv("FINANCE_RELEASE_KEY_ALIAS") ?: "androiddebugkey"
-            keyPassword = System.getenv("FINANCE_RELEASE_KEY_PASSWORD") ?: "android"
-            storeType = "PKCS12"
+        // Create a release signing config only when all production signing inputs exist.
+        if (hasReleaseSigning) {
+            releaseKey {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                storeType = "PKCS12"
+            }
         }
     }
 
     buildTypes {
         debug {
+            // Local finance.local.properties credentials are injected into Debug only.
+            buildConfigField("String", "FINANCE_API_KEY", buildConfigString(localApiKey))
             signingConfig = signingConfigs.stable
             minifyEnabled false
         }
         release {
+            // Release BuildConfig must never contain a shared API Key.
+            buildConfigField("String", "FINANCE_API_KEY", buildConfigString(""))
+            // The task-graph guard below rejects packaging when production signing is absent.
+            signingConfig = hasReleaseSigning ? signingConfigs.releaseKey : null
             // release 包不含内嵌密钥源码（EmbeddedKey 仅 debug 源码集 + release 空桩），开启
-            // R8 混淆与资源收缩。签名见 signingConfigs.releaseKey（环境变量优先）。
-            signingConfig = signingConfigs.releaseKey
+            // R8 混淆与资源收缩。
             minifyEnabled true
             shrinkResources true
             proguardFiles(
@@ -94,6 +108,19 @@ android {
             "NotifyDataSetChanged",
             "InflateParams",
         ]
+    }
+}
+
+// Never produce a Release APK/AAB signed with the repository's public debug keystore.
+gradle.taskGraph.whenReady { graph ->
+    boolean releasePackagingRequested = graph.allTasks.any { task ->
+        task.project == project && task.name in ["assembleRelease", "bundleRelease", "packageRelease"]
+    }
+    if (releasePackagingRequested && !hasReleaseSigning) {
+        throw new GradleException(
+            "Release packaging requires FINANCE_RELEASE_KEYSTORE, FINANCE_RELEASE_STORE_PASSWORD, " +
+            "FINANCE_RELEASE_KEY_ALIAS and FINANCE_RELEASE_KEY_PASSWORD, plus an existing keystore file."
+        )
     }
 }
 
