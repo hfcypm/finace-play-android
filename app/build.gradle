@@ -102,8 +102,9 @@ android {
 // 生成类文件，产出 AppRouteRoots.ALL 并接进变体源码。新增 feature 模块（有 @Route 页）
 // 无需再改 FinacePlayApplication 注册清单；框架根 navcoreapi 由 RouterBootstrap
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
-androidComponents {
-    onVariants { variant ->
+// 注：AGP 8.9 的 androidComponents 兼容层无 onVariants()，用 legacy variant API 接线
+// （registerJavaGeneratingTask 在 AGP 9 移除前可用；升级 AGP 时迁移到 onVariants + sources）。
+applicationVariants.all { variant ->
         if (!(variant.name in ['debug', 'release'])) {
             return
         }
@@ -187,10 +188,7 @@ androidComponents {
                 new File(targetDir, 'AppRouteRoots.java').text = lines.join('\n')
             }
         }
-        variant.sources.java?.addGeneratedSourceDirectory(scanTask) { output ->
-            output.set(outDir)
-        }
-    }
+        variant.registerJavaGeneratingTask(scanTask, outDir.get().asFile)
 }
 
 dependencies {
