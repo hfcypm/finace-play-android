@@ -122,6 +122,27 @@ public class DetailEntrySmokeTest {
     }
 
     @Test
+    public void routeRootsScanFindsAllFeatureModules() {
+        // scanRouteRoots (Gradle) 生成的 AppRouteRoots.ALL 必须覆盖全部 9 个 feature 模块根类；
+        // 少一个模块，该模块全部页面跳转都会 NoRouteFound（CI 此前只验了 stock 单点，这里全量锁定）。
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        for (Class<?> c : AppRouteRoots.ALL) {
+            names.add(c.getSimpleName());
+        }
+        assertEquals(java.util.Arrays.asList(
+                "NavCore$$Root$$dashboard",
+                "NavCore$$Root$$derivatives",
+                "NavCore$$Root$$fund",
+                "NavCore$$Root$$indices",
+                "NavCore$$Root$$market",
+                "NavCore$$Root$$meta",
+                "NavCore$$Root$$news",
+                "NavCore$$Root$$specials",
+                "NavCore$$Root$$stock"),
+            new java.util.ArrayList<>(names));
+    }
+
+    @Test
     public void navigatorOpenStockStartsStockDetailExactlyOnce() {
         // RouterNavigator -> Router -> NavCore: exactly one activity launch (no double-start fallback).
         StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");

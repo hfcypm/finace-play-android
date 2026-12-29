@@ -141,7 +141,10 @@ def routeRootsFeatureProjects = rootProject.subprojects.findAll { it.path.starts
             }
             roots.remove('io.navcore.router.routes.NavCore$$Root$$navcoreapi')
             if (roots.isEmpty()) {
-                logger.warn('scanRouteRoots: no NavCore$$Root$$* found in feature javac outputs for ' + bt + '; AppRouteRoots.ALL will be empty.')
+                // 空清单 = 静默导航全失效（运行时每跳一个 NoRouteFound Toast），必须在构建期爆掉，
+                // 而不是把坏包发出去。先查 feature 编译任务是否执行、intermediates/javac 路径是否一致。
+                throw new GradleException('scanRouteRoots[' + bt + ']: no NavCore$$Root$$* found in feature javac outputs '
+                    + inputs.files.files.join(', ') + ' -- check that :feature:* compile tasks ran and the AGP javac output layout.')
             }
             def allInit = roots.isEmpty() ? 'new Class<?>[0];' : '{ ' + roots.collect { it + '.class' }.join(', ') + ' };'
             def lines = [

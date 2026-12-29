@@ -1,6 +1,7 @@
 package com.finaceplay.android.core.ui;
 
 import android.app.Application;
+import android.util.Log;
 
 import io.navcore.router.core.LogisticsCenter;
 import io.navcore.router.launcher.NavCore;
@@ -38,6 +39,12 @@ public final class RouterBootstrap {
         }
         initialized = true;
 
+        if (moduleRoots == null || moduleRoots.length == 0) {
+            // 空清单意味着路由表将为空：每次跳转都会 NoRouteFound 并弹 Toast。
+            // 正常路径下由构建期 scanRouteRoots 生成 AppRouteRoots.ALL，不应走到这里。
+            Log.e("RouterBootstrap", "No module roots registered: navigation will fail. "
+                    + "Check the scanRouteRoots task / AppRouteRoots generation.");
+        }
         int extra = moduleRoots == null ? 0 : moduleRoots.length;
         Class<?>[] roots = new Class<?>[extra + 1];
         roots[0] = NavCore$$Root$$navcoreapi.class;

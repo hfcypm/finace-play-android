@@ -1,7 +1,11 @@
-# The register plugin injects generated route-table class names as strings.
-# Keep their names and public constructors for Class.forName/newInstance.
+# Generated route-table roots are instantiated reflectively (constructor) and their
+# loadInto(...) registrations are invoked through the IRouteRoot interface. Keeping
+# only the constructor lets R8 strip loadInto in full mode, which silently empties
+# Warehouse.groupsIndex and makes every navigation fail with NoRouteFoundException.
+# The generated classes are tiny -- keep everything (names included).
 -keep,allowoptimization class io.navcore.router.routes.** {
     public <init>();
+    *;
 }
 
 # AutowiredServiceImpl resolves each generated injector from the target class name at runtime.
