@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.ui.OptionDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -39,7 +41,7 @@ public final class OptionsActivity extends FinanceActivity {
         setupToolbar("期权");
 
         adapter = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof DerivativesModels.ContractInfo c) navigator.openOption(this, c.thscode, c.name);
+            if (row.tag instanceof DerivativesModels.ContractInfo c) navigator.openOptionDetail(this, new OptionDetailParam(c.thscode, c.name));
         });
         binding.listOptions.setLayoutManager(new LinearLayoutManager(this));
         binding.listOptions.setAdapter(adapter);

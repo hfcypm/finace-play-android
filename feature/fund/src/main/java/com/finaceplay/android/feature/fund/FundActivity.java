@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.fund;
 
+import com.finaceplay.android.core.ui.FundDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -55,7 +57,7 @@ public final class FundActivity extends FinanceActivity {
             String code = row.code;
             if ((code == null || code.isEmpty()) && row.tag instanceof FundModels.FundProfile p) code = p.thscode;
             if ((code == null || code.isEmpty()) && row.tag instanceof MetaModels.OfferingRow o) code = o.thscode;
-            if (code != null && !code.isEmpty()) navigator.openFund(this, code, row.title);
+            if (code != null && !code.isEmpty()) navigator.openFundDetail(this, new FundDetailParam(code, row.title));
         });
         binding.listFundMain.setLayoutManager(new LinearLayoutManager(this));
         binding.listFundMain.setAdapter(adapter);
@@ -65,7 +67,7 @@ public final class FundActivity extends FinanceActivity {
             if (!text.isEmpty()) {
                 // 搜索命中优先直达：先尝试以输入作为代码打开，未命中时由列表过滤提示
                 if (text.toUpperCase().matches("\\d{6}\\.(OF|SH|SZ)")) {
-                    navigator.openFund(this, text.toUpperCase(), text.toUpperCase());
+                    navigator.openFundDetail(this, new FundDetailParam(text.toUpperCase(), text.toUpperCase()));
                     return true;
                 }
             }

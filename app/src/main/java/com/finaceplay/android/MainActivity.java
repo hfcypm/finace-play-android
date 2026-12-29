@@ -1,5 +1,9 @@
 package com.finaceplay.android;
 
+import com.finaceplay.android.core.ui.IndexDetailParam;
+import com.finaceplay.android.core.ui.SearchParam;
+import com.finaceplay.android.core.ui.EntryParam;
+
 import com.finaceplay.android.core.common.Endpoints;
 
 import android.os.Bundle;
@@ -57,24 +61,24 @@ public final class MainActivity extends FinanceActivity {
 
         startClock(binding.tvClock);
 
-        binding.navDashboard.setOnClickListener(v -> Router.start(this, Router.ACT_DASHBOARD));
-        binding.navMarket.setOnClickListener(v -> Router.start(this, Router.ACT_MARKET));
-        binding.navWatchlist.setOnClickListener(v -> Router.start(this, Router.ACT_WATCHLIST));
-        binding.navIndices.setOnClickListener(v -> Router.start(this, Router.ACT_INDICES));
-        binding.navFund.setOnClickListener(v -> Router.start(this, Router.ACT_FUND));
-        binding.navFutures.setOnClickListener(v -> Router.start(this, Router.ACT_FUTURES));
-        binding.navOptions.setOnClickListener(v -> Router.start(this, Router.ACT_OPTIONS));
-        binding.navSpecials.setOnClickListener(v -> Router.start(this, Router.ACT_SPECIALS));
-        binding.navNews.setOnClickListener(v -> Router.start(this, Router.ACT_NEWS));
-        binding.navIpo.setOnClickListener(v -> Router.start(this, Router.ACT_IPO));
-        binding.navHk.setOnClickListener(v -> Router.start(this, Router.ACT_HK));
-        binding.navTools.setOnClickListener(v -> Router.start(this, Router.ACT_DUMP));
-        binding.navApi.setOnClickListener(v -> Router.start(this, Router.ACT_API_BROWSER));
-        binding.navSettings.setOnClickListener(v -> Router.start(this, Router.ACT_SETTINGS));
+        binding.navDashboard.setOnClickListener(v -> Router.openEntry(this, Router.ACT_DASHBOARD, EntryParam.of("bottom_nav")));
+        binding.navMarket.setOnClickListener(v -> Router.openEntry(this, Router.ACT_MARKET, EntryParam.of("bottom_nav")));
+        binding.navWatchlist.setOnClickListener(v -> Router.openEntry(this, Router.ACT_WATCHLIST, EntryParam.of("bottom_nav")));
+        binding.navIndices.setOnClickListener(v -> Router.openEntry(this, Router.ACT_INDICES, EntryParam.of("bottom_nav")));
+        binding.navFund.setOnClickListener(v -> Router.openEntry(this, Router.ACT_FUND, EntryParam.of("bottom_nav")));
+        binding.navFutures.setOnClickListener(v -> Router.openEntry(this, Router.ACT_FUTURES, EntryParam.of("bottom_nav")));
+        binding.navOptions.setOnClickListener(v -> Router.openEntry(this, Router.ACT_OPTIONS, EntryParam.of("bottom_nav")));
+        binding.navSpecials.setOnClickListener(v -> Router.openEntry(this, Router.ACT_SPECIALS, EntryParam.of("bottom_nav")));
+        binding.navNews.setOnClickListener(v -> Router.openEntry(this, Router.ACT_NEWS, EntryParam.of("bottom_nav")));
+        binding.navIpo.setOnClickListener(v -> Router.openEntry(this, Router.ACT_IPO, EntryParam.of("bottom_nav")));
+        binding.navHk.setOnClickListener(v -> Router.openEntry(this, Router.ACT_HK, EntryParam.of("bottom_nav")));
+        binding.navTools.setOnClickListener(v -> Router.openEntry(this, Router.ACT_DUMP, EntryParam.of("bottom_nav")));
+        binding.navApi.setOnClickListener(v -> Router.openEntry(this, Router.ACT_API_BROWSER, EntryParam.of("bottom_nav")));
+        binding.navSettings.setOnClickListener(v -> Router.openEntry(this, Router.ACT_SETTINGS, EntryParam.of("bottom_nav")));
 
         indexAdapter = new RowAdapter((row, pos) -> {
             if (row.tag instanceof MarketModels.Quote q) {
-                navigator.openIndex(this, q.thscode, q.name);
+                navigator.openIndexDetail(this, new IndexDetailParam(q.thscode, q.name));
             }
         });
         binding.mainIndexRecycler.setLayoutManager(new LinearLayoutManager(this));
@@ -164,7 +168,7 @@ public final class MainActivity extends FinanceActivity {
             holder.sub.setTextColor(q.changePct == null || q.changePct == 0
                 ? Ui.textTertiary(holder.itemView.getContext())
                 : (q.changePct > 0 ? Ui.upColor(holder.itemView.getContext()) : Ui.downColor(holder.itemView.getContext())));
-            holder.itemView.setOnClickListener(v -> navigator.openIndex(MainActivity.this, q.thscode, q.name));
+            holder.itemView.setOnClickListener(v -> navigator.openIndexDetail(MainActivity.this, new IndexDetailParam(q.thscode, q.name)));
         }
 
         @Override
@@ -194,11 +198,11 @@ public final class MainActivity extends FinanceActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_search) {
-            navigator.openSearch(this);
+            navigator.openSearch(this, new SearchParam(""));
             return true;
         }
         if (item.getItemId() == R.id.action_settings) {
-            Router.start(this, Router.ACT_SETTINGS);
+            Router.openEntry(this, Router.ACT_SETTINGS, EntryParam.of("main"));
             return true;
         }
         if (item.getItemId() == R.id.action_theme) {

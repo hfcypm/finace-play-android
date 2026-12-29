@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.market;
 
+import com.finaceplay.android.core.ui.TickerParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import com.finaceplay.android.core.common.Endpoints;
@@ -58,7 +60,7 @@ public final class WatchlistActivity extends FinanceActivity {
 
     private void RouterOpen(String code, String title) {
         if (code == null || code.isEmpty()) return;
-        com.finaceplay.android.core.ui.Router.openTicker(this, code, "", title);
+        com.finaceplay.android.core.ui.Router.openTicker(this, new TickerParam(code, "", title));
     }
 
     @Override

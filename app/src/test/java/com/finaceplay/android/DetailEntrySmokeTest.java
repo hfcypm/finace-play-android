@@ -28,7 +28,12 @@ import io.navcore.router.PageParams;
 import io.navcore.router.launcher.NavCore;
 import com.finaceplay.android.core.common.RouteKeys;
 import com.finaceplay.android.core.ui.Router;
+import com.finaceplay.android.core.ui.FundDetailParam;
+import com.finaceplay.android.core.ui.FuturesDetailParam;
+import com.finaceplay.android.core.ui.IndexDetailParam;
+import com.finaceplay.android.core.ui.OptionDetailParam;
 import com.finaceplay.android.core.ui.StockDetailParam;
+import com.finaceplay.android.core.ui.TickerParam;
 import com.finaceplay.android.core.ui.RouterNavigator;
 import com.finaceplay.android.feature.dashboard.DashboardActivity;
 import com.finaceplay.android.feature.derivatives.FuturesActivity;
@@ -163,6 +168,43 @@ public class DetailEntrySmokeTest {
         assertEquals("000858.SZ", p.code);
         assertEquals("五粮液", p.title);
         assertEquals("A_SH", p.assetType);
+        assertNull(shadow.peekNextStartedActivity());
+    }
+
+    private static <T extends Activity> T createWithParam(Class<T> cls, io.navcore.router.PageParam param) {
+        Intent intent = PageParams.write(new Intent(), param);
+        T activity = Robolectric.buildActivity(cls, intent).create().start().resume().get();
+        ShadowLooper.idleMainLooper();
+        assertNotNull(activity);
+        assertFalse(activity.isFinishing());
+        return activity;
+    }
+
+    @Test
+    public void detailPagesReadParamOnlyIntents() {
+        // 四详情页：只有参数模型、无 code/title extras 时应正常创建（消费侧参数优先逻辑）。
+        createWithParam(FundDetailActivity.class, new FundDetailParam("000001.OF", "测试基金"));
+        createWithParam(IndexDetailActivity.class, new IndexDetailParam("000001.SH", "上证指数"));
+        createWithParam(FuturesDetailActivity.class, new FuturesDetailParam("RB2605.SHF", "螺纹钢"));
+        createWithParam(OptionDetailActivity.class, new OptionDetailParam("10010001.SHO", "测试期权"));
+        createWithParam(ArticleActivity.class,
+            new com.finaceplay.android.core.ui.ArticleParam("seq1", "https://example.com/a", "测试文章"));
+    }
+
+    @Test
+    public void tickerNavigationClassifiesToFundDetail() {
+        // TickerParam(.OF) 应经 Router.classify 分发到基金详情页并转换为 FundDetailParam。
+        StockDetailActivity host = create(StockDetailActivity.class, "600519.SH", "贵州茅台");
+        RouterNavigator.INSTANCE.openTicker(host, new TickerParam("000001.OF", "", "测试基金"));
+        ShadowLooper.idleMainLooper();
+        ShadowActivity shadow = Shadows.shadowOf(host);
+        Intent started = shadow.getNextStartedActivity();
+        assertNotNull(started);
+        assertNotNull(started.getComponent());
+        assertEquals(FundDetailActivity.class.getName(), started.getComponent().getClassName());
+        Object delivered = PageParams.read(started, FundDetailParam.class);
+        assertNotNull(delivered);
+        assertEquals("000001.OF", ((FundDetailParam) delivered).code);
         assertNull(shadow.peekNextStartedActivity());
     }
 

@@ -1,5 +1,9 @@
 package com.finaceplay.android.feature.stock;
 
+import com.finaceplay.android.core.ui.ArticleParam;
+import com.finaceplay.android.core.ui.NoticeParam;
+import com.finaceplay.android.core.ui.TickerParam;
+
 import io.navcore.router.PageParams;
 import io.navcore.router.facade.annotation.Route;
 
@@ -90,14 +94,14 @@ public final class StockDetailActivity extends FinanceActivity {
         adStmt = new RowAdapter();
         adStmtBatch = new RowAdapter();
         adSectors = new RowAdapter((row, pos) -> {
-            if (!row.code.isEmpty()) navigator.openTicker(this, row.code, "", row.title);
-            else if (row.tag instanceof StockModels.SectorItem s) navigator.openTicker(this, s.thscode, "", s.name);
+            if (!row.code.isEmpty()) navigator.openTicker(this, new TickerParam(row.code, "", row.title));
+            else if (row.tag instanceof StockModels.SectorItem s) navigator.openTicker(this, new TickerParam(s.thscode, "", s.name));
         });
         adNotices = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NoticeRow n) navigator.openNotice(this, n.seq, n.title, n.url);
+            if (row.tag instanceof NewsModels.NoticeRow n) navigator.openNotice(this, new NoticeParam(n.seq, n.title, n.url));
         });
         adTimeline = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, n.id, n.url, n.title);
+            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, new ArticleParam(n.id, n.url, n.title));
         });
         adHfHist = new RowAdapter();
         adAnomaly = new RowAdapter((row, pos) -> {

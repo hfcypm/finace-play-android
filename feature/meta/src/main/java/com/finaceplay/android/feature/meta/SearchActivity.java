@@ -1,5 +1,9 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.ui.SearchParam;
+import com.finaceplay.android.core.ui.TickerParam;
+import io.navcore.router.PageParams;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -38,7 +42,7 @@ public final class SearchActivity extends FinanceActivity {
 
         adapter = new RowAdapter((row, pos) -> {
             if (row.tag instanceof MetaModels.Ticker t) {
-                navigator.openTicker(this, t.thscode, t.assetType, t.name);
+                navigator.openTicker(this, new TickerParam(t.thscode, t.assetType, t.name));
             }
         });
         binding.listSearchResults.setLayoutManager(new LinearLayoutManager(this));
@@ -64,13 +68,15 @@ public final class SearchActivity extends FinanceActivity {
         binding.etSearchQuery.setOnEditorActionListener((v, actionId, event) -> {
             String q = v.getText() == null ? "" : v.getText().toString().trim().toUpperCase();
             if (q.matches("\\d{6}\\.(SH|SZ|BJ|OF|TI|SHF|DCE|CFE|CZC|INE|GFEX)")) {
-                navigator.openTicker(this, q, "", q);
+                navigator.openTicker(this, new TickerParam(q, "", q));
                 return true;
             }
             return false;
         });
 
-        String preset = getIntent().getStringExtra(com.finaceplay.android.core.common.RouteKeys.EXTRA_QUERY);
+        SearchParam param = PageParams.read(getIntent(), SearchParam.class);
+        String preset = param != null && !param.query.isEmpty() ? param.query
+                : getIntent().getStringExtra(com.finaceplay.android.core.common.RouteKeys.EXTRA_QUERY);
         if (preset != null && !preset.isEmpty()) {
             binding.etSearchQuery.setText(preset);
         }

@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.ui.IndexDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import com.finaceplay.android.core.common.Endpoints;
@@ -44,7 +46,7 @@ public final class IndicesActivity extends FinanceActivity {
         setupToolbar("指数与板块");
 
         adapter = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof MetaModels.IndexInfo i) navigator.openIndex(this, i.thscode, i.name);
+            if (row.tag instanceof MetaModels.IndexInfo i) navigator.openIndexDetail(this, new IndexDetailParam(i.thscode, i.name));
         });
         binding.listIndices.setLayoutManager(new LinearLayoutManager(this));
         binding.listIndices.setAdapter(adapter);

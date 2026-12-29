@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.derivatives;
 
+import com.finaceplay.android.core.ui.FuturesDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -60,20 +62,20 @@ public final class FuturesActivity extends FinanceActivity {
         setupToolbar("期货");
 
         adContracts = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof DerivativesModels.ContractInfo c) navigator.openFutures(this, c.thscode, c.name);
+            if (row.tag instanceof DerivativesModels.ContractInfo c) navigator.openFuturesDetail(this, new FuturesDetailParam(c.thscode, c.name));
         });
         adPositions = new RowAdapter((row, pos) -> {
             if (row.tag instanceof DerivativesModels.PositionRow p && !p.thscode.isEmpty()) {
-                navigator.openFutures(this, p.thscode, p.name);
+                navigator.openFuturesDetail(this, new FuturesDetailParam(p.thscode, p.name));
             }
         });
         adCompany = new RowAdapter();
         adBasis = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof DerivativesModels.BasisLatest b) navigator.openFutures(this, b.thscode, b.name);
+            if (row.tag instanceof DerivativesModels.BasisLatest b) navigator.openFuturesDetail(this, new FuturesDetailParam(b.thscode, b.name));
         });
         adVarieties = new RowAdapter((row, pos) -> {
             if (row.tag instanceof DerivativesModels.VarietyInfo v && !v.thscode.isEmpty()) {
-                navigator.openFutures(this, v.thscode, v.name);
+                navigator.openFuturesDetail(this, new FuturesDetailParam(v.thscode, v.name));
             }
         });
         secF10List = SectionView.of(binding.cardFutF10List);

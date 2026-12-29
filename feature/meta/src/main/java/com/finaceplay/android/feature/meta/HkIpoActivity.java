@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.ui.TickerParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -101,7 +103,7 @@ public final class HkIpoActivity extends FinanceActivity {
                         + "每手股数 " + Format.fmtNum(h.lots, 0) + " · 状态 " + dash(h.statusText) + "\n"
                         + "上市日 " + dash(h.listingDate) + " · 招股截止 " + dash(h.subscribeEnd));
                 binding.btnHkDetailOpen.setVisibility(h.ticker.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
-                binding.btnHkDetailOpen.setOnClickListener(v -> navigator.openTicker(this, h.ticker, "hk", h.name));
+                binding.btnHkDetailOpen.setOnClickListener(v -> navigator.openTicker(this, new TickerParam(h.ticker, "hk", h.name)));
             }
             secDetail.update(state, has, binding.tvHkDetail);
         }, false);

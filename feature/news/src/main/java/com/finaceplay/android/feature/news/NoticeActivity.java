@@ -1,5 +1,8 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.ui.NoticeParam;
+import io.navcore.router.PageParams;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.content.Intent;
@@ -40,13 +43,15 @@ public final class NoticeActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityNoticeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar(extraTitle().isEmpty() ? "公告" : extraTitle());
+        NoticeParam param = PageParams.read(getIntent(), NoticeParam.class);
+        String initialTitle = param != null && !param.title.isEmpty() ? param.title : extraTitle();
+        setupToolbar(initialTitle.isEmpty() ? "公告" : initialTitle);
 
-        seq = getIntent().getStringExtra("seq");
+        seq = param != null && !param.seq.isEmpty() ? param.seq : getIntent().getStringExtra("seq");
         if (seq == null) seq = "";
-        pageTitle = getIntent().getStringExtra("title");
+        pageTitle = param != null && !param.title.isEmpty() ? param.title : getIntent().getStringExtra("title");
         if (pageTitle == null) pageTitle = "";
-        pageUrl = getIntent().getStringExtra("url");
+        pageUrl = param != null && !param.url.isEmpty() ? param.url : getIntent().getStringExtra("url");
         if (pageUrl == null) pageUrl = "";
 
         secNoticeDetail = SectionView.of(binding.cardNoticeDetail);

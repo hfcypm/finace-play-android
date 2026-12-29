@@ -61,7 +61,8 @@ v1 阶段不发布，避免把未稳定的 API 冻进版本号语义。
 - 处理器接线在 `AndroidFeatureConventionPlugin`：feature 模块统一加 annotationProcessor（router-compiler）
   与 `NAVCORE_MODULE_NAME=<project name>` 选项（AGP 8 走 `javaCompileOptions`）；架构门禁为编译器工具边开 featureCore 例外（仅 annotationProcessor 配置）。
 - 22 个 feature Activity 以 `@Route` 注册；`Router` 负责类名↔路径映射并优先 NavCore 导航（回调判成功），
-  未命中回退旧 Intent；`FinanceNavigator` 接口与深链（清单 intent-filter + RouteKeys）全部不变，feature 代码零改动。
+  未命中回退旧 Intent；全部站内跳转已迁移为页面级参数模型（`PageParam` 契约，§10），
+  `FinanceNavigator` 为参数签名；深链的 intent-filter + RouteKeys extras 消费路径保留兜底。
 - 拦截器/Provider 扩展点随源码保留；`@Autowired` 暂不迁移（保持 RouteKeys extras 契约）。
 - Release 由 router-api 的 consumer-rules.pro 保护生成类（反射装载），勿在 app 侧覆盖删除。
 

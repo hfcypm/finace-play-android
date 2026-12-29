@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.specials;
 
+import com.finaceplay.android.core.ui.StockDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -71,7 +73,7 @@ public final class SpecialsActivity extends FinanceActivity {
         adLadder = stockAdapter();
         adDragon = new RowAdapter((row, pos) -> {
             if (row.tag instanceof SpecialsModels.DragonTigerRow d && !d.thscode.isEmpty()) {
-                navigator.openStock(this, d.thscode, d.name);
+                navigator.openStockDetail(this, new StockDetailParam(d.thscode, d.name, ""));
             }
         });
         adDragon.setOnRowLongClick((row, pos) -> {
@@ -83,7 +85,7 @@ public final class SpecialsActivity extends FinanceActivity {
         adHot = new RowAdapter((row, pos) -> {
             if (row.tag instanceof SpecialsModels.HotRow h) {
                 loadHotTrend(h.thscode, h.name);
-                navigator.openStock(this, h.thscode, h.name);
+                navigator.openStockDetail(this, new StockDetailParam(h.thscode, h.name, ""));
             }
         });
         adSky = stockAdapter();
@@ -141,11 +143,11 @@ public final class SpecialsActivity extends FinanceActivity {
     private RowAdapter stockAdapter() {
         return new RowAdapter((row, pos) -> {
             String code = row.code;
-            if (code != null && !code.isEmpty()) navigator.openStock(this, code, row.title);
-            else if (row.tag instanceof SpecialsModels.PoolRow p) navigator.openStock(this, p.thscode, p.name);
-            else if (row.tag instanceof SpecialsModels.HotRow h) navigator.openStock(this, h.thscode, h.name);
-            else if (row.tag instanceof SpecialsModels.AbnormalRow a) navigator.openStock(this, a.thscode, a.name);
-            else if (row.tag instanceof SpecialsModels.AuctionOppRow a) navigator.openStock(this, a.thscode, a.name);
+            if (code != null && !code.isEmpty()) navigator.openStockDetail(this, new StockDetailParam(code, row.title, ""));
+            else if (row.tag instanceof SpecialsModels.PoolRow p) navigator.openStockDetail(this, new StockDetailParam(p.thscode, p.name, ""));
+            else if (row.tag instanceof SpecialsModels.HotRow h) navigator.openStockDetail(this, new StockDetailParam(h.thscode, h.name, ""));
+            else if (row.tag instanceof SpecialsModels.AbnormalRow a) navigator.openStockDetail(this, new StockDetailParam(a.thscode, a.name, ""));
+            else if (row.tag instanceof SpecialsModels.AuctionOppRow a) navigator.openStockDetail(this, new StockDetailParam(a.thscode, a.name, ""));
         });
     }
 

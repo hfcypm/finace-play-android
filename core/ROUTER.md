@@ -541,6 +541,21 @@ String title = param != null && !param.title.isEmpty() ? param.title : extraTitl
 1. 宿主层新建 `XxxParam implements PageParam`（含 VERSION 与 CREATOR）；
 2. `Router` 加模型字段映射路径 + `openWithParam` 已通用则只加门面方法，`FinanceNavigator` 加同名接口方法；
 3. 目标页 `onCreate` 按 §10.4 消费（参数优先、extras 兜底）；
-4. 调用点改传模型；保留 `(code, title)` 老入口不动（深链/未迁移页继续用）；
+4. 调用点改传模型；全量迁移完成后删除 `(code, title)` 字符串签名（本仓已完成，见 §10.7），
+    深链等外部入口继续走 extras 兜底路径不受影响；
 5. 补两类测试：参数-only Intent 渲染断言、门面导航参数完整性与单次启动断言（样例见 app 测试
    `stockDetailReadsPageParamOnlyIntent` / `navigatorOpenStockDetailDeliversParam`）。
+
+### 10.7 全量迁移现状（finace-play 仓，2026-12）
+
+全部站内跳转已切换为页面级参数模型，字符串签名已移除：
+
+| 类别 | 参数模型 | 入口 |
+|---|---|---|
+| 五详情页 | Stock/Fund/Index/Futures/OptionDetailParam | `FinanceNavigator.openXxxDetail` |
+| 标的统一入口 | TickerParam（Router 内分类转换为目标页参数；HK 走 EntryParam + extras 镜像） | `openTicker` |
+| 文章/公告/搜索 | ArticleParam / NoticeParam / SearchParam | `openArticle/openNotice/openSearch` |
+| 主页面/列表页 | EntryParam（source/tab，统一契约，页面当前忽略载荷） | `Router.openEntry`（底部导航等） |
+
+消费侧全部为「参数优先、extras 兜底」：站内导航带参数模型，站外深链只有 extras，
+两条路径同一套装载逻辑。参数-only 创建与分类分发的回归测试在 app 的 DetailEntrySmokeTest 中锁定。

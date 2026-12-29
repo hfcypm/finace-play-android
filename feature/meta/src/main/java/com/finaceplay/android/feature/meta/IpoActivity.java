@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.meta;
 
+import com.finaceplay.android.core.ui.StockDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -43,7 +45,7 @@ public final class IpoActivity extends FinanceActivity {
 
         adIpos = new RowAdapter((row, pos) -> {
             if (row.tag instanceof MetaModels.OfferingRow o && !o.thscode.isEmpty()) {
-                navigator.openStock(this, o.thscode, o.name);
+                navigator.openStockDetail(this, new StockDetailParam(o.thscode, o.name, ""));
             }
         });
         adCalendar = new RowAdapter();

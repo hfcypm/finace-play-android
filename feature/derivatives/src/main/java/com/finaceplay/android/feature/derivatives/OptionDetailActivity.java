@@ -13,6 +13,8 @@ import com.finaceplay.android.core.model.DerivativesModels;
 import com.finaceplay.android.core.model.MarketModels;
 import com.finaceplay.android.core.ui.DisplayRow;
 import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.OptionDetailParam;
+import io.navcore.router.PageParams;
 import com.finaceplay.android.core.ui.LineChartView;
 import com.finaceplay.android.core.ui.RowAdapter;
 import com.finaceplay.android.core.ui.SectionView;
@@ -39,8 +41,9 @@ public final class OptionDetailActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityOptionDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        code = extraCode();
-        displayName = extraTitle();
+        OptionDetailParam param = PageParams.read(getIntent(), OptionDetailParam.class);
+        code = param != null && !param.code.isEmpty() ? param.code : extraCode();
+        displayName = param != null && !param.title.isEmpty() ? param.title : extraTitle();
         setupToolbar(displayName.isEmpty() ? "期权详情" : displayName);
 
         secHeader = SectionView.of(binding.cardOptHeader);

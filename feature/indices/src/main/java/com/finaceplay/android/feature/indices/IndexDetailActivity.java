@@ -1,5 +1,7 @@
 package com.finaceplay.android.feature.indices;
 
+import com.finaceplay.android.core.ui.StockDetailParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import com.finaceplay.android.core.common.Endpoints;
@@ -15,6 +17,8 @@ import com.finaceplay.android.core.model.MarketModels;
 import com.finaceplay.android.core.model.MetaModels;
 import com.finaceplay.android.core.ui.DisplayRow;
 import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.IndexDetailParam;
+import io.navcore.router.PageParams;
 import com.finaceplay.android.core.ui.LineChartView;
 import com.finaceplay.android.core.ui.RowAdapter;
 import com.finaceplay.android.core.ui.SectionView;
@@ -43,8 +47,9 @@ public final class IndexDetailActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityIndexDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        code = extraCode();
-        displayName = extraTitle();
+        IndexDetailParam param = PageParams.read(getIntent(), IndexDetailParam.class);
+        code = param != null && !param.code.isEmpty() ? param.code : extraCode();
+        displayName = param != null && !param.title.isEmpty() ? param.title : extraTitle();
         setupToolbar(displayName.isEmpty() ? "指数详情" : displayName);
 
         secHeader = SectionView.of(binding.cardIndexHeader);
@@ -53,7 +58,7 @@ public final class IndexDetailActivity extends FinanceActivity {
         secFlow = SectionView.of(binding.cardIndexFlow);
         secConst = SectionView.of(binding.cardConstituents);
 
-        adConst = new RowAdapter((row, pos) -> navigator.openStock(this, row.code, row.title));
+        adConst = new RowAdapter((row, pos) -> navigator.openStockDetail(this, new StockDetailParam(row.code, row.title, "")));
         binding.listConstituents.setLayoutManager(new LinearLayoutManager(this));
         binding.listConstituents.setNestedScrollingEnabled(false);
         binding.listConstituents.setAdapter(adConst);

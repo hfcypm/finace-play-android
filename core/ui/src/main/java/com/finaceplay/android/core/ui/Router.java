@@ -134,22 +134,9 @@ public final class Router {
         return i;
     }
 
-    public static void start(Context context, String activityClass) {
-        if (navigate(context, postcard(pathForActivity(activityClass)))) return;
-        context.startActivity(intent(context, activityClass));
-    }
-
-    public static void start(Context context, String activityClass, String code, String title) {
-        Postcard postcard = postcard(pathForActivity(activityClass));
-        if (postcard != null) {
-            if (code != null) postcard.withString(RouteKeys.EXTRA_CODE, code);
-            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
-            if (navigate(context, postcard)) return;
-        }
-        Intent i = intent(context, activityClass);
-        if (code != null) i.putExtra(RouteKeys.EXTRA_CODE, code);
-        if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
-        context.startActivity(i);
+    /** 主页面/列表页入口：统一 EntryParam 契约（来源/入口位）。 */
+    public static void openEntry(Context context, String activityClass, EntryParam param) {
+        openWithParam(context, activityClass, param != null ? param : EntryParam.of("entry"));
     }
 
     public static String classify(String thscode, String assetType) {
@@ -174,7 +161,7 @@ public final class Router {
     /**
      * 页面级模型参数导航（类型安全）：经参数传递整屏快照。
      * 未命中路由时回退 Intent（同样携带参数），保证与旧路径行为一致。
-     * 已迁移页面用 PageParams.read 消费；未迁移页面不要使用本入口（只认常规 extras）。
+     * 页面统一用 PageParams.read 消费参数（深链等外部入口无参数时回退 extras）。
      */
     public static void openWithParam(Context context, String activityClass, PageParam param) {
         Postcard postcard = postcard(pathForActivity(activityClass));
@@ -192,51 +179,48 @@ public final class Router {
         openWithParam(context, ACT_STOCK, param);
     }
 
-    public static void openTicker(Context context, String thscode, String assetType, String title) {
-        String target = classify(thscode, assetType);
-        Postcard postcard = postcard(pathForActivity(target));
-        if (postcard != null) {
-            postcard.withString(RouteKeys.EXTRA_CODE, thscode == null ? "" : thscode);
-            postcard.withString(RouteKeys.EXTRA_THCODE, thscode == null ? "" : thscode);
-            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
-            if (assetType != null) postcard.withString(RouteKeys.EXTRA_ASSET_TYPE, assetType);
-            if (navigate(context, postcard)) return;
+    /**
+     * 标的入口（参数模型版）：按 classify 分发到目标详情页并转换为目标页的参数模型。
+     * HK 等列表页目标走 EntryParam 统一契约，并镜像 code/title extras 兜底。
+     */
+    public static void openTicker(Context context, TickerParam param) {
+        if (param == null) return;
+        String target = classify(param.thscode, param.assetType);
+        PageParam targetParam;
+        if (ACT_STOCK.equals(target)) {
+            targetParam = new StockDetailParam(param.thscode, param.title, param.assetType);
+        } else if (ACT_FUND_DETAIL.equals(target)) {
+            targetParam = new FundDetailParam(param.thscode, param.title);
+        } else if (ACT_INDEX_DETAIL.equals(target)) {
+            targetParam = new IndexDetailParam(param.thscode, param.title);
+        } else if (ACT_FUTURES_DETAIL.equals(target)) {
+            targetParam = new FuturesDetailParam(param.thscode, param.title);
+        } else if (ACT_OPTION_DETAIL.equals(target)) {
+            targetParam = new OptionDetailParam(param.thscode, param.title);
+        } else {
+            // 列表页目标（ACT_HK）：EntryParam + code/title extras 镜像。
+            Postcard postcard = postcard(pathForActivity(target));
+            if (postcard != null) {
+                PageParams.write(postcard, EntryParam.of("ticker"));
+                postcard.withString(RouteKeys.EXTRA_CODE, param.thscode);
+                postcard.withString(RouteKeys.EXTRA_TITLE, param.title);
+                if (navigate(context, postcard)) return;
+            }
+            Intent i = intent(context, target);
+            PageParams.write(i, EntryParam.of("ticker"));
+            i.putExtra(RouteKeys.EXTRA_CODE, param.thscode);
+            i.putExtra(RouteKeys.EXTRA_TITLE, param.title);
+            context.startActivity(i);
+            return;
         }
-        Intent i = intent(context, target);
-        i.putExtra(RouteKeys.EXTRA_CODE, thscode == null ? "" : thscode);
-        i.putExtra(RouteKeys.EXTRA_THCODE, thscode == null ? "" : thscode);
-        if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
-        if (assetType != null) i.putExtra(RouteKeys.EXTRA_ASSET_TYPE, assetType);
-        context.startActivity(i);
+        openWithParam(context, target, targetParam);
     }
 
-    public static void openArticle(Context context, String encodedSeq, String url, String title) {
-        Postcard postcard = postcard(PATH_ARTICLE);
-        if (postcard != null) {
-            if (encodedSeq != null) postcard.withString(RouteKeys.EXTRA_ID, encodedSeq);
-            if (url != null) postcard.withString(RouteKeys.EXTRA_URL, url);
-            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
-            if (navigate(context, postcard)) return;
-        }
-        Intent i = intent(context, ACT_ARTICLE);
-        if (encodedSeq != null) i.putExtra(RouteKeys.EXTRA_ID, encodedSeq);
-        if (url != null) i.putExtra(RouteKeys.EXTRA_URL, url);
-        if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
-        context.startActivity(i);
+    public static void openArticle(Context context, ArticleParam param) {
+        openWithParam(context, ACT_ARTICLE, param);
     }
 
-    public static void openNotice(Context context, String seq, String title, String url) {
-        Postcard postcard = postcard(PATH_NOTICE);
-        if (postcard != null) {
-            if (seq != null) postcard.withString(RouteKeys.EXTRA_SEQ, seq);
-            if (title != null) postcard.withString(RouteKeys.EXTRA_TITLE, title);
-            if (url != null) postcard.withString(RouteKeys.EXTRA_URL, url);
-            if (navigate(context, postcard)) return;
-        }
-        Intent i = intent(context, ACT_NOTICE);
-        if (seq != null) i.putExtra(RouteKeys.EXTRA_SEQ, seq);
-        if (title != null) i.putExtra(RouteKeys.EXTRA_TITLE, title);
-        if (url != null) i.putExtra(RouteKeys.EXTRA_URL, url);
-        context.startActivity(i);
+    public static void openNotice(Context context, NoticeParam param) {
+        openWithParam(context, ACT_NOTICE, param);
     }
 }

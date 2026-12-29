@@ -1,5 +1,8 @@
 package com.finaceplay.android.feature.fund;
 
+import com.finaceplay.android.core.ui.StockDetailParam;
+import com.finaceplay.android.core.ui.ArticleParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -18,6 +21,8 @@ import com.finaceplay.android.core.model.MarketModels;
 import com.finaceplay.android.core.model.NewsModels;
 import com.finaceplay.android.core.ui.DisplayRow;
 import com.finaceplay.android.core.ui.FinanceActivity;
+import com.finaceplay.android.core.ui.FundDetailParam;
+import io.navcore.router.PageParams;
 import com.finaceplay.android.core.ui.LineChartView;
 import com.finaceplay.android.core.ui.RowAdapter;
 import com.finaceplay.android.core.ui.SectionView;
@@ -61,8 +66,9 @@ public final class FundDetailActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityFundDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        code = extraCode().toUpperCase();
-        displayName = extraTitle();
+        FundDetailParam param = PageParams.read(getIntent(), FundDetailParam.class);
+        code = (param != null && !param.code.isEmpty() ? param.code : extraCode()).toUpperCase();
+        displayName = param != null && !param.title.isEmpty() ? param.title : extraTitle();
         setupToolbar(displayName.isEmpty() ? "基金详情" : displayName);
         viewModel = new ViewModelProvider(this,
             new FundDetailViewModel.Factory(services().fund())).get(FundDetailViewModel.class);
@@ -101,13 +107,13 @@ public final class FundDetailActivity extends FinanceActivity {
 
         adProfile = new RowAdapter();
         adNews = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, n.id, n.url, n.title);
+            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, new ArticleParam(n.id, n.url, n.title));
         });
         adReturns = new RowAdapter();
         adDrawdowns = new RowAdapter();
         adEtfQuote = new RowAdapter();
         adStockHold = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof FundModels.HoldingRow h && !h.thscode.isEmpty()) navigator.openStock(this, h.thscode, h.thscode);
+            if (row.tag instanceof FundModels.HoldingRow h && !h.thscode.isEmpty()) navigator.openStockDetail(this, new StockDetailParam(h.thscode, h.thscode, ""));
         });
         adBondHold = new RowAdapter();
         adAlloc = new RowAdapter();

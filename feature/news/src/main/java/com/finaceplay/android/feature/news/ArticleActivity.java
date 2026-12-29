@@ -1,5 +1,8 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.ui.ArticleParam;
+import io.navcore.router.PageParams;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.content.ClipData;
@@ -32,13 +35,16 @@ public final class ArticleActivity extends FinanceActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityArticleBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupToolbar(extraTitle().isEmpty() ? "资讯文章" : extraTitle());
+        ArticleParam param = PageParams.read(getIntent(), ArticleParam.class);
+        String initialTitle = param != null && !param.title.isEmpty() ? param.title : extraTitle();
+        setupToolbar(initialTitle.isEmpty() ? "资讯文章" : initialTitle);
 
-        encodedSeq = getIntent().getStringExtra(com.finaceplay.android.core.common.RouteKeys.EXTRA_ID);
+        encodedSeq = param != null && !param.id.isEmpty() ? param.id
+                : getIntent().getStringExtra(com.finaceplay.android.core.common.RouteKeys.EXTRA_ID);
         if (encodedSeq == null) encodedSeq = "";
-        pageUrl = getIntent().getStringExtra("url");
+        pageUrl = param != null && !param.url.isEmpty() ? param.url : getIntent().getStringExtra("url");
         if (pageUrl == null) pageUrl = "";
-        pageTitle = getIntent().getStringExtra("title");
+        pageTitle = param != null && !param.title.isEmpty() ? param.title : getIntent().getStringExtra("title");
         if (pageTitle == null) pageTitle = "";
 
         binding.btnArticleOpen.setOnClickListener(v -> {

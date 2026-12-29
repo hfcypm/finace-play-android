@@ -1,5 +1,9 @@
 package com.finaceplay.android.feature.dashboard;
 
+import com.finaceplay.android.core.ui.StockDetailParam;
+import com.finaceplay.android.core.ui.IndexDetailParam;
+import com.finaceplay.android.core.ui.ArticleParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import com.finaceplay.android.core.common.Endpoints;
@@ -59,25 +63,25 @@ public final class DashboardActivity extends FinanceActivity {
         secConcepts = SectionView.of(binding.cardConcepts);
 
         adIndex = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof MarketModels.Quote q) navigator.openIndex(this, q.thscode, q.name);
+            if (row.tag instanceof MarketModels.Quote q) navigator.openIndexDetail(this, new IndexDetailParam(q.thscode, q.name));
         });
         adLimit = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof SpecialsModels.PoolRow p) navigator.openStock(this, p.thscode, p.name);
+            if (row.tag instanceof SpecialsModels.PoolRow p) navigator.openStockDetail(this, new StockDetailParam(p.thscode, p.name, ""));
         });
         adHot = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof SpecialsModels.HotRow h) navigator.openStock(this, h.thscode, h.name);
+            if (row.tag instanceof SpecialsModels.HotRow h) navigator.openStockDetail(this, new StockDetailParam(h.thscode, h.name, ""));
         });
         adDragon = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof SpecialsModels.DragonTigerRow d) navigator.openStock(this, d.thscode, d.name);
+            if (row.tag instanceof SpecialsModels.DragonTigerRow d) navigator.openStockDetail(this, new StockDetailParam(d.thscode, d.name, ""));
         });
         adFlash = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, n.id, n.url, n.title);
+            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, new ArticleParam(n.id, n.url, n.title));
         });
         adTopics = new RowAdapter((row, pos) -> {
             if (row.tag instanceof NewsModels.TopicRow t) Ui.openUrl(this, t.url);
         });
         adConcepts = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof MetaModels.IndexInfo i) navigator.openIndex(this, i.thscode, i.name);
+            if (row.tag instanceof MetaModels.IndexInfo i) navigator.openIndexDetail(this, new IndexDetailParam(i.thscode, i.name));
         });
 
         setupList(binding.listIndexTable, adIndex);

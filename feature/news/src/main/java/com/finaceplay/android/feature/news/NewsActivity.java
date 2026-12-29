@@ -1,5 +1,8 @@
 package com.finaceplay.android.feature.news;
 
+import com.finaceplay.android.core.ui.ArticleParam;
+import com.finaceplay.android.core.ui.NoticeParam;
+
 import io.navcore.router.facade.annotation.Route;
 
 import android.os.Bundle;
@@ -49,19 +52,19 @@ public final class NewsActivity extends FinanceActivity {
         secNotices = SectionView.of(binding.cardNoticesList);
 
         adFlash = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, n.seq, n.url, n.title);
+            if (row.tag instanceof NewsModels.NewsItem n) navigator.openArticle(this, new ArticleParam(n.seq, n.url, n.title));
         });
         adTopics = new RowAdapter((row, pos) -> {
             if (row.tag instanceof NewsModels.TopicRow t) Ui.openUrl(this, t.url);
         });
         adEvents = new RowAdapter((row, pos) -> {
             if (row.tag instanceof NewsModels.EventRow e) {
-                if (e.id != null && !e.id.isEmpty()) navigator.openArticle(this, e.id, e.url, e.name);
+                if (e.id != null && !e.id.isEmpty()) navigator.openArticle(this, new ArticleParam(e.id, e.url, e.name));
                 else Ui.openUrl(this, e.url);
             }
         });
         adNotices = new RowAdapter((row, pos) -> {
-            if (row.tag instanceof NewsModels.NoticeRow n) navigator.openNotice(this, n.seq, n.title, n.url);
+            if (row.tag instanceof NewsModels.NoticeRow n) navigator.openNotice(this, new NoticeParam(n.seq, n.title, n.url));
         });
 
         setupList(binding.listNewsFlash, adFlash);
