@@ -58,7 +58,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml core/config/build/test-results/test/TEST-*.xml; do
+          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml core/config/build/test-results/test/TEST-*.xml core/runtime/build/test-results/test/TEST-*.xml core/network-core/build/test-results/test/TEST-*.xml core/network-okhttp/build/test-results/test/TEST-*.xml; do
             [ -f "$xml" ] || continue
             python3 - "$xml" <<'PY'
           import sys, xml.etree.ElementTree as ET

@@ -4,6 +4,9 @@ plugins {
 
 android {
     namespace = "com.finaceplay.android.core.runtime"
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
 }
 
 dependencies {
