@@ -62,17 +62,29 @@ tasks.register('publishFrameworkToBuildRepository') {
     description = 'Publishes reusable modules to an isolated build-directory Maven repository.'
 }
 gradle.projectsEvaluated {
-    tasks.named('publishFrameworkToBuildRepository').configure {
-        // Flatten task collections into concrete task providers. A nested list of
-        // TaskCollection instances is not reliably expanded by dependsOn.
-        def publicationTasks = subprojects.collectMany { module ->
-            module.tasks.matching {
-                it.name.startsWith('publish') && it.name.endsWith('ToFrameworkBuildRepository')
-            }.toList()
+    // Resolve from the root project explicitly. Inside a task configuration
+    // closure, an unqualified "subprojects" reference is not a reliable way
+    // to obtain the root project's module set.
+    def publicationTasks = rootProject.subprojects.collectMany { module ->
+        module.tasks.toList().findAll { candidate ->
+            candidate.name.startsWith('publish') &&
+                candidate.name.endsWith('ToFrameworkBuildRepository')
         }
+    }
+
+    tasks.named('publishFrameworkToBuildRepository').configure {
         dependsOn(publicationTasks)
         doLast {
-            logger.lifecycle("Framework publication tasks executed: ${publicationTasks.size()}")
+            def expectedArtifacts = 10
+            logger.lifecycle("Framework publication tasks discovered: ${publicationTasks.size()}")
+            if (publicationTasks.size() != expectedArtifacts) {
+                throw new GradleException(
+                    "Expected ${expectedArtifacts} framework publication tasks, found ${publicationTasks.size()}: " +
+                        publicationTasks.collect { it.path }.sort().join(', ')
+                )
+            }
+            logger.lifecycle("Framework publication tasks configured: " +
+                publicationTasks.collect { it.path }.sort().join(', '))
         }
     }
 }
