@@ -131,8 +131,10 @@ public class DetailEntrySmokeTest {
         assertNotNull(started);
         assertNotNull(started.getComponent());
         assertEquals(StockDetailActivity.class.getName(), started.getComponent().getClassName());
-        assertEquals("000858.SZ", started.getStringExtra(RouteKeys.EXTRA_CODE));
-        assertEquals("五粮液", started.getStringExtra(RouteKeys.EXTRA_TITLE));
+        StockDetailParam delivered = PageParams.read(started, StockDetailParam.class);
+        assertNotNull(delivered);
+        assertEquals("000858.SZ", delivered.code);
+        assertEquals("五粮液", delivered.title);
         assertNull("navigation must start exactly one activity", shadow.peekNextStartedActivity());
     }
 
