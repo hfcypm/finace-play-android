@@ -102,15 +102,23 @@ android {
 // 生成类文件，产出 AppRouteRoots.ALL 并接进变体源码。新增 feature 模块（有 @Route 页）
 // 无需再改 FinacePlayApplication 注册清单；框架根 navcoreapi 由 RouterBootstrap
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
-// AGP 8.9 变体 API：onVariants 必须带 selector 参数；variant.dependencies.
-// runtimeClasspath 自带变体属性与生产任务依赖，可直接作任务输入（裸 configurations
-// 解析缺属性会报 cannot choose between variants）。
+// AGP 8.9 变体 API：onVariants 必须带 selector 参数（无参签名不存在）；
+// ApplicationVariant 无 dependencies 属性、裸 configurations 解析缺变体属性，
+// 故扫描输入改走各 feature 子项目的编译任务与其 javac 输出目录（确定性来源）。
 def registerRouteRootsScan = { variant ->
         def variantName = variant.name
         def outDir = layout.buildDirectory.dir("generated/source/routeRoots/${variantName}")
         def scanTask = tasks.register("scanRouteRoots${variantName.capitalize()}") {
             description = 'Scan runtime classpath artifacts for NavCore$$Root$$* classes and generate AppRouteRoots.'
-            inputs.files(variant.dependencies.runtimeClasspath.get())
+            // 输入 = 各 feature 子项目本变体的 javac 类输出目录（新增模块自动纳入，
+            // 扫描时按类名模式过滤；不存在的目录在执行期为空，编译任务保证产物先就位）。
+            def featureProjects = rootProject.subprojects.findAll { it.path.startsWith(':feature:') }
+            inputs.files(featureProjects.collect { proj ->
+                proj.layout.buildDirectory.dir('intermediates/javac').get().asFile
+            })
+            dependsOn featureProjects.collect { proj ->
+                "${proj.path}:compile${variantName.capitalize()}JavaWithJavac"
+            }
             outputs.dir(outDir)
             doLast {
                 def roots = new TreeSet<String>()
