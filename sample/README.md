@@ -7,6 +7,7 @@ It demonstrates the smallest supported integration:
 
 - :core:config — immutable, platform-neutral host configuration.
 - :core:runtime — lifecycle-aware scheduling with host-supplied policies.
+- :core:uikit — domain-neutral sparkline View; the host supplies primitive values and owns presentation data.
 - ComponentActivity — the host retains ownership of its Activity and Android lifecycle.
 
 Build it with:

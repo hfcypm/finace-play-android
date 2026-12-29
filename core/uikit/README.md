@@ -16,4 +16,4 @@ No finance models, market calendars, endpoint catalogs, product formatters, glob
 implementation("io.github.hfcypm.finaceplay:core-uikit:0.1.0")
 ```
 
-This is an initial reusable View toolkit, not a Compose library. Existing product UI classes remain as compatibility facades until each call site migrates and behavior parity is verified.
+This is an initial reusable View toolkit, not a Compose library. Existing product UI classes remain unchanged as compatibility implementations until each call site migrates and behavior parity is verified.

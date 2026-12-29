@@ -130,7 +130,7 @@ The framework does not choose auth headers, retry rules, serialization, endpoint
 
 ## 9. UI Kit extraction boundary
 
-`:core:uikit` accepts presentation primitives only: caller-formatted strings, primitive chart values, colors and callbacks. It does not import Finance models, Format, endpoint data, market calendars, product navigation or the app theme. The original `:core:ui` classes remain compatibility facades for existing feature code; migrate call sites individually after parity tests rather than changing every screen in one pass.
+`:core:uikit` accepts presentation primitives only: caller-formatted strings, primitive chart values, colors and callbacks. It does not import Finance models, Format, endpoint data, market calendars, product navigation or the app theme. The original `:core:ui` chart/list implementations remain untouched for existing feature code. New consumers can use `:core:uikit` directly; migrate existing call sites one at a time after parity tests rather than changing every screen in one pass.
 
 ## 10. Maven publication policy
 
