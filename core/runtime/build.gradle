@@ -11,3 +11,5 @@ dependencies {
     implementation libs.androidx.annotation
     testImplementation libs.junit4
 }
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

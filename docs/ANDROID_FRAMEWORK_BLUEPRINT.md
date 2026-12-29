@@ -47,10 +47,11 @@ Product-bound `:core:common`, `:core:model`, `:core:network`, `:core:data`, `:co
 | `:core:kernel` | Platform-neutral result/error/logging primitives | Java 17 | Optional |
 | `:core:store` | Bounded async cache and request coalescing | kernel | Optional |
 | `:core:runtime` | Lifecycle-bound polling with injectable scheduler/clock | AndroidX Lifecycle, AndroidX Annotation | Optional |
+| `:core:uikit` | Domain-neutral RecyclerView rows and chart Views | AndroidX RecyclerView | Optional |
 | `:core:network-core` | Immutable HTTP request/response and async cancellation contracts | Java 17 | Optional |
 | `:core:network-okhttp` | OkHttp implementation of network-core transport | network-core, OkHttp | Optional |
 | `:core:router-*` | Typed routing and route registration | Android / annotation processor | Optional |
-| `:sample:host` | Independent Android consumer fixture | config, runtime | Validation only |
+| `:sample:host` | Independent Android consumer fixture | config, runtime, uikit | Validation only |
 
 The repository currently builds with JDK 17, AGP 8.9.0, Gradle wrapper, compile/target SDK 35 and minSdk 26. Runtime requires AndroidX Lifecycle 2.8.7 and Annotation 1.9.1. The optional OkHttp adapter uses OkHttp 4.12.0. A consuming app must use compatible Android Gradle Plugin / Gradle versions and resolve AndroidX Lifecycle transitively. These are the current repository constraints, not a promise of compatibility with every older toolchain.
 
@@ -107,13 +108,14 @@ The framework does not choose auth headers, retry rules, serialization, endpoint
 - Runtime scheduler and clock injection, explicit task cancellation, deterministic lifecycle tests.
 - Backend-neutral network contracts and optional asynchronous OkHttp adapter.
 - Contract and adapter unit tests.
+- Initial domain-neutral `:core:uikit` with row adapter and Line/Candle/Sparkline/Donut chart Views; sample host now consumes the module.
+- Maven publication metadata and CI publication-to-build-directory verification for reusable modules.
 - CI architecture, unit-test, lint, and APK build coverage for the new modules.
 
-### Still intentionally deferred
-- Kotlin sample host: requires adding and pinning a Kotlin Gradle plugin to a currently Java-only build; do this as a separately reviewed toolchain change.
-- Generic UI Kit extraction: current UI components still share product formatting/model dependencies; extraction requires per-component dependency audits.
-- Maven publishing and binary API validation: wait until a second independent real host consumes the modules.
-- Generic retry orchestration, auth/session adapters, serialization, cache policy and endpoint policy: remain explicit host responsibilities rather than hidden behavior in the transport.
+### Remaining decisions
+- Kotlin sample host: intentionally excluded by project decision; the build remains Java-only.
+- Public Maven release: local/CI Maven publication and POM generation are implemented; public release remains gated on choosing the repository license, a stable API baseline, and independent consumer/API compatibility review.
+- Generic retry orchestration, auth/session adapters, serialization, cache policy and endpoint policy remain explicit host responsibilities rather than hidden transport behavior.
 
 ## 8. Definition of done for a reusable module
 
@@ -124,3 +126,12 @@ The framework does not choose auth headers, retry rules, serialization, endpoint
 - Dependency graph and consumer rules are verified.
 - Build requires no host secrets.
 - Breaking API changes include migration notes and follow semantic versioning.
+
+
+## 9. UI Kit extraction boundary
+
+`:core:uikit` accepts presentation primitives only: caller-formatted strings, primitive chart values, colors and callbacks. It does not import Finance models, Format, endpoint data, market calendars, product navigation or the app theme. The original `:core:ui` classes remain compatibility facades for existing feature code; migrate call sites individually after parity tests rather than changing every screen in one pass.
+
+## 10. Maven publication policy
+
+Reusable modules have versioned Maven publications and source jars. CI publishes to an isolated repository under `build/framework-repository` and checks generated POMs. This is not a public release. Public distribution requires a repository-wide license decision, a stable API baseline, a second independent consumer, release notes, and a version without the `-SNAPSHOT` suffix.

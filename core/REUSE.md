@@ -9,19 +9,14 @@ The goal is to turn `core/` into a layered reusable Android foundation without b
 | Tier 0 · platform-neutral | `:core:config`, `:core:kernel`, `:core:store`, `:core:network-core` | Pure JVM contracts; no Android, OkHttp, or product dependency. |
 | Tier 0 · transport adapter | `:core:network-okhttp` | Optional async OkHttp implementation of network-core; host may supply another adapter instead. |
 | Tier 0 · Android runtime | `:core:runtime` | Lifecycle-bound scheduling with injectable scheduler, clock and interval policy. Requires AndroidX Lifecycle. |
-| Tier 0 · navigation | `:core:router-annotations`, `:core:router-compiler`, `:core:router-api` | Generic NavCore routing; host registers generated route roots at its composition root. |
-| Tier 1 · presentation patterns | `:core:designsystem`, generic pieces currently in `:core:ui` | Reuse the system after replacing brand tokens and extracting product-bound helpers. |
+| Tier 0 · UI primitives | `:core:uikit` | Domain-neutral RecyclerView row adapter and Line/Candle/Sparkline/Donut Views; host provides values, colors and formatting. |
+| Tier 0 · navigation | `:core:router-annotations`, `:core:router-compiler`, `:core:router-api` | Generic NavCore routing; host registers generated route roots at its composition root. Apache-2.0-derived source adaptation; preserve NOTICE and LICENSE. |
+| Tier 1 · presentation patterns | `:core:designsystem`, product-bound `:core:ui` facades | Brand/theme and existing Finance screens remain host-specific; migrate component call sites to uikit one at a time. |
 | Tier 2 · product-bound | `:core:common`, `:core:model`, `:core:network`, `:core:data`, `:core:datastore`, `:feature:*` | Keep in this application; do not transplant as framework dependencies. |
 
 ## FrameworkConfig
 
-`:core:config` is a pure-JVM module that exposes an immutable `FrameworkConfig`:
-
-- `Logger`: host-owned logging adapter.
-- `TimeSource`: host-owned clock abstraction.
-- `debug`: host build/runtime mode signal.
-
-It has no Android Context, global singleton, hidden initialization, network client or finance dependency. Defaults are no-op logging and system time.
+`:core:config` is a pure-JVM module that exposes immutable host configuration: Logger, TimeSource and debug mode. It has no Android Context, global singleton, hidden initialization, network client or finance dependency.
 
 ## Runtime scheduling
 
@@ -31,28 +26,41 @@ All controller calls are main-thread confined. Tasks pause when the LifecycleOwn
 
 ## Generic networking
 
-`:core:network-core` defines immutable `NetworkRequest` / `NetworkResponse` values, asynchronous `NetworkTransport`, `NetworkCallback`, `NetworkCall` cancellation, and an optional host-owned `RetryPolicy`. It has no dependency on OkHttp, Android, Gson, endpoints, auth, or finance models.
+`:core:network-core` defines immutable request/response values, asynchronous transport, callbacks and cancellation handles. It has no dependency on OkHttp, Android, Gson, endpoints, auth, or finance models.
 
-`:core:network-okhttp` provides an optional OkHttp implementation. Hosts can instead implement `NetworkTransport` with another HTTP stack. Auth headers, serialization, endpoint allowlists, retry execution, error mapping and caching remain host responsibilities. Cancellation is best-effort and idempotent.
+`:core:network-okhttp` provides an optional OkHttp implementation. Hosts can instead implement `NetworkTransport` with another HTTP stack. Auth headers, serialization, endpoint allowlists, retry execution, error mapping and caching remain host responsibilities.
 
 The existing `:core:network` module remains the finance-specific API client. Do not depend on it from a reusable framework module.
 
+## UI Kit
+
+`:core:uikit` exposes `UiRow` / `UiRowAdapter`, `LineChartView`, `CandleChartView`, `SparklineView`, and `DonutChartView`. All models are primitive/presentation-only: the host formats values, supplies colors and maps business data to chart points. It has no Finance model, Format, market calendar, navigation or global theme dependency.
+
+The old `:core:ui` classes remain source-compatible for existing screens. New host projects should depend directly on `:core:uikit`; this repository's sample host demonstrates the independent dependency edge.
+
 ## Independent host sample
 
-`:sample:host` is intentionally independent from `:app` and all `:feature:*` modules. It consumes only `:core:config` and `:core:runtime`, and proves that a normal `ComponentActivity` can own the lifecycle while the framework provides optional scheduling.
+`:sample:host` is intentionally independent from `:app` and all `:feature:*` modules. It consumes only `:core:config`, `:core:runtime` and `:core:uikit`.
 
 Run:
 
 ```bash
 ./gradlew :sample:host:assembleDebug :sample:host:lintDebug
-./gradlew :core:config:test :core:runtime:test verifyArchitecture
+./gradlew :core:config:test :core:runtime:test :core:uikit:testDebugUnitTest verifyArchitecture
 ./gradlew :core:network-core:test :core:network-okhttp:test
+./gradlew publishFrameworkToBuildRepository
 ```
+
+## Maven publishing
+
+The publishable Tier-0 modules apply `gradle/framework-publishing.gradle`. Default coordinates use group `io.github.hfcypm.finaceplay` and version `0.1.0-SNAPSHOT`; override with `-PframeworkGroup=...` and `-PframeworkVersion=...`. Android libraries publish their release AAR and source JAR; JVM modules publish JAR and sources. CI writes to an isolated repository under `build/framework-repository`. This task does not upload to Maven Central or any remote repository.
+
+Public publishing is blocked until the repository owner selects a license for original framework code, a second independent host verifies the API, and an API compatibility baseline/release notes are reviewed. See `docs/FRAMEWORK_PUBLISHING.md`.
 
 ## Frameworkization rules
 
 - No Tier 0/1 module may import app packages, feature packages, endpoint catalogs, finance models, or market-session policies.
 - Host policy belongs in the host app and is passed through interfaces.
 - Keep compatibility facades during extraction; do not mass-rename packages in the same change.
-- A module is not considered reusable until it has module-level tests, a minimal host integration sample, and explicit dependency/version requirements.
-- Publish to Maven only after at least two independent host apps have integrated the same API successfully.
+- A module is not reusable until it has tests, an independent host integration sample and explicit dependency/version requirements.
+- Breaking API changes require migration notes and semantic versioning.

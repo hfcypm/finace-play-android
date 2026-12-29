@@ -2,8 +2,8 @@ plugins {
     alias(libs.plugins.finace.jvm.library)
 }
 
-// Tier-0 reusable bounded async cache (see core/REUSE.md): LiveStore depends
-// only on :core:kernel types (ApiError / EventLogger / LiveState).
 dependencies {
     api project(":core:kernel")
 }
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

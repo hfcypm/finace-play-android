@@ -14,5 +14,6 @@ android {
 dependencies {
     implementation project(":core:config")
     implementation project(":core:runtime")
+    implementation project(":core:uikit")
     implementation libs.androidx.activity
 }

@@ -13,3 +13,5 @@ dependencies {
     testImplementation libs.junit4
     testImplementation libs.okhttp.mockwebserver
 }
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

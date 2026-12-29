@@ -31,6 +31,7 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 | `:app` | Application, launcher shell, manifest (all activities registered here) |
 | `:core:config` | Immutable pure-JVM host configuration (logger, time source, debug mode) |
 | `:core:runtime` | Lifecycle-aware scheduling primitives with host-injected policies |
+| `:core:uikit` | Domain-neutral rows and chart Views (RecyclerView, line, candle, sparkline, donut) |
 | `:core:network-core` | Backend-neutral HTTP request/response, transport and cancellation contracts |
 | `:core:network-okhttp` | Optional asynchronous OkHttp adapter for network-core |
 | `:sample:host` | Independent Android consumer app proving framework adoption without finance modules |
@@ -63,13 +64,14 @@ This repository is being evolved into a reusable Android foundation. The product
 - Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
 - Independent consumer sample: [sample/README.md](sample/README.md)
 
-The independent host sample depends only on `:core:config` and `:core:runtime`; it does not depend on finance repositories, endpoint catalogs, business models, or feature modules.
+The independent host sample depends only on `:core:config`, `:core:runtime`, and `:core:uikit`; it does not depend on finance repositories, endpoint catalogs, business models, or feature modules.
 
 ```bash
 ./gradlew verifyArchitecture
 ./gradlew :core:config:test :core:runtime:test
 ./gradlew :core:network-core:test :core:network-okhttp:test
-./gradlew :sample:host:assembleDebug :sample:host:lintDebug
+./gradlew :sample:host:assembleDebug :sample:host:lintDebug :core:uikit:lintDebug
+./gradlew publishFrameworkToBuildRepository
 ```
 
 ## Build

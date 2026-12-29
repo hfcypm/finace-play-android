@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 
 import com.finaceplay.android.core.config.FrameworkConfig;
 import com.finaceplay.android.core.runtime.PollingController;
+import com.finaceplay.android.core.uikit.SparklineView;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -59,6 +60,11 @@ public final class SampleHostActivity extends ComponentActivity {
         TextView clock = new TextView(this);
         clock.setTextSize(18);
         content.addView(clock);
+
+        SparklineView sparkline = new SparklineView(this);
+        sparkline.setContentDescription("Sample framework sparkline");
+        sparkline.setValues(java.util.Arrays.asList(2d, 3d, 2.5d, 4d, 3.6d, 5d));
+        content.addView(sparkline, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, padding * 4));
         setContentView(content);
 
         PollingController polling = new PollingController(
