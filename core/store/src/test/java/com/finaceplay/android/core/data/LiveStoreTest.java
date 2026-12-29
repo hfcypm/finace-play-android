@@ -10,6 +10,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** LiveStore 缓存治理单测：LRU 上限淘汰、TTL 内复用、失败保旧数据（直通执行器同步驱动）。 */
@@ -56,6 +57,34 @@ public class LiveStoreTest {
             return "zero-again";
         }, false, noop);
         assertEquals(2, firstKeyFetches.get());
+    }
+
+    @Test
+    public void rejectedIoTaskReturnsErrorInsteadOfThrowingOnCallerThread() {
+        LiveStore store = new LiveStore(Runnable::run, command -> {
+            throw new RejectedExecutionException("queue full");
+        }, EventLogger.NOOP);
+        List<LiveState<String>> seen = new ArrayList<>();
+
+        store.load("busy", "fallback", 60_000, () -> "never", false, seen::add);
+
+        LiveState<String> last = seen.get(seen.size() - 1);
+        assertEquals(LiveState.Status.ERROR, last.status);
+        assertEquals("fallback", last.data);
+        assertEquals("请求队列繁忙，请稍后重试", last.message);
+    }
+
+    @Test
+    public void rejectedOneShotTaskReturnsError() {
+        LiveStore store = new LiveStore(Runnable::run, command -> {
+            throw new RejectedExecutionException("queue full");
+        }, EventLogger.NOOP);
+        List<LiveState<String>> seen = new ArrayList<>();
+
+        store.fetchOnce(() -> "never", seen::add);
+
+        assertEquals(LiveState.Status.ERROR, seen.get(0).status);
+        assertEquals("请求队列繁忙，请稍后重试", seen.get(0).message);
     }
 
     @Test
