@@ -24,7 +24,7 @@ import java.util.TimeZone;
  */
 public final class PollingController {
 
-    interface Scheduler {
+    public interface Scheduler {
         void post(Runnable runnable, long delayMs);
         void remove(Runnable runnable);
     }
@@ -98,7 +98,7 @@ public final class PollingController {
         this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter);
     }
 
-    PollingController(LifecycleOwner owner, Scheduler scheduler) {
+    public PollingController(LifecycleOwner owner, Scheduler scheduler) {
         this(owner, scheduler, IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER);
     }
 
