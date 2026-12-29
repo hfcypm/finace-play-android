@@ -71,7 +71,7 @@ public class LiveStoreTest {
         LiveState<String> last = seen.get(seen.size() - 1);
         assertEquals(LiveState.Status.ERROR, last.status);
         assertEquals("fallback", last.data);
-        assertEquals("请求队列繁忙，请稍后重试", last.message);
+        assertEquals("请求队列繁忙，请稍后重试", last.error);
     }
 
     @Test
@@ -84,7 +84,7 @@ public class LiveStoreTest {
         store.fetchOnce(() -> "never", seen::add);
 
         assertEquals(LiveState.Status.ERROR, seen.get(0).status);
-        assertEquals("请求队列繁忙，请稍后重试", seen.get(0).message);
+        assertEquals("请求队列繁忙，请稍后重试", seen.get(0).error);
     }
 
     @Test
