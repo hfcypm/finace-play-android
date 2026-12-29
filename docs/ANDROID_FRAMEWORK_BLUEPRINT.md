@@ -4,61 +4,59 @@
 
 Evolve this repository from a well-modularized finance app into a reusable Android foundation that can be adopted by existing Java or Kotlin applications incrementally. “Seamless migration” means a host app can adopt one capability at a time without replacing its Activity stack, UI toolkit, networking stack, or dependency-injection framework.
 
-This is not a promise that every Android app can be migrated with zero integration work. Existing apps differ in minSdk, AGP/Gradle, Kotlin/Java, navigation, lifecycle, UI toolkit, network stack, and product conventions. The framework must expose adapters and explicit compatibility constraints instead of assuming one universal setup.
+This is not a promise that every Android app can be migrated with zero integration work. Existing apps differ in minSdk, AGP/Gradle, Kotlin/Java, navigation, lifecycle, UI toolkit, network stack, and product conventions. The framework exposes adapters and explicit compatibility constraints rather than assuming one universal setup.
 
-## 2. Architecture: separate framework from product
+## 2. Architecture
 
 ```text
 Host Android Application
   ├── Host composition root / configuration
   ├── Host features and business repositories
-  └── Framework adapters
-       ├── core:config       (immutable host configuration)
-       ├── core:kernel       (pure JVM contracts)
-       ├── core:store        (bounded cache / request coalescing)
-       ├── core:runtime      (lifecycle scheduling)
-       ├── core:router-*     (routing)
-       ├── core:network-*    (optional transport adapters; not yet generic)
-       └── core:uikit        (future extraction from core:ui)
+  └── Optional framework modules
+       ├── core:config          immutable host configuration
+       ├── core:kernel          pure JVM result/error/logging contracts
+       ├── core:store           bounded cache / request coalescing
+       ├── core:runtime         lifecycle-aware scheduling
+       ├── core:network-core    backend-neutral request/response/cancellation contracts
+       ├── core:network-okhttp  optional OkHttp transport adapter
+       ├── core:router-*        routing
+       └── core:uikit           future generic UI extraction
 
 Independent sample consumer
   └── sample:host -> core:config + core:runtime
 ```
 
-The existing `:core:common`, `:core:model`, `:core:network`, `:core:data`, `:core:datastore`, and all `:feature:*` modules remain product-owned until their domain types and backend assumptions have been removed.
+Product-bound `:core:common`, `:core:model`, `:core:network`, `:core:data`, `:core:datastore`, and `:feature:*` remain owned by this application. The existing `:core:network` is a finance API client and is not the generic framework network module.
 
 ## 3. Non-negotiable design rules
 
-1. **Host owns the application.** The framework must not own the host Application class, manifest entry points, theme, navigation graph, or global process lifecycle.
-2. **No hidden initialization.** Every framework capability is created from an explicit configuration object at the host composition root.
-3. **Policies are injected.** Retry, cache TTL, clock, logging, error classification, auth, base URL and scheduling policy are host decisions.
-4. **Small modules, optional adoption.** A host may use kernel/store without adopting router or UI components.
-5. **Compatibility first.** Keep existing APIs through adapters while moving implementations; avoid broad package renames and forced migrations.
-6. **Observable failures.** Configuration errors fail early with actionable messages; runtime overload and network errors are typed results.
-7. **No secrets in SDKs.** A reusable client library must never ship a shared production API key.
-8. **No framework dependency on a specific DI or UI stack.** Provide plain Java constructors first; offer Hilt/Koin/Compose adapters separately only when demand is demonstrated.
+1. Host owns Application, manifest entry points, theme, navigation graph, and process lifecycle.
+2. No hidden initialization or mandatory global singleton.
+3. Retry, cache TTL, clock, logging, error classification, auth, base URL and scheduling policy are host decisions.
+4. Modules are small and optional; adopting runtime does not require adopting networking or UI.
+5. Keep existing APIs through adapters while moving implementations.
+6. Failures are observable and typed; never log credentials or sensitive query values.
+7. Reusable libraries must not ship shared production API keys.
+8. No mandatory DI, UI toolkit, or networking implementation.
 
-## 4. Target module map
+## 4. Module contract and compatibility
 
-| Module | Responsibility | State |
-|---|---|---|
-| `:core:config` | Immutable host configuration, logger and time-source contracts | Implemented; pure JVM |
-| `:core:kernel` | Result/error/logging primitives | Existing Tier 0 |
-| `:core:store` | Bounded async cache and request coalescing | Existing Tier 0 |
-| `:core:runtime` | Lifecycle-bound task scheduling | Extracted in phase 1 |
-| `:core:router-*` | Typed navigation contracts and route registration | Existing; sample validation pending |
-| `:core:network-core` | Request/response contracts, cancellation, retry policy | Future; current network remains product-bound |
-| `:core:network-okhttp` | Optional OkHttp adapter | Future |
-| `:core:diagnostics` | Structured logging, redaction, performance hooks | Future |
-| `:core:uikit` | Generic RecyclerView adapters, section state views, charts | Future extraction |
-| `:core:designsystem` | Brand-neutral design tokens/components | Partially generic today |
-| `:sample:host` | Minimal app proving adoption without finance code | Implemented as CI integration fixture |
+| Module | Responsibility | Dependencies | Adoption |
+|---|---|---|---|
+| `:core:config` | Immutable host logger/time/debug configuration | Java 17 | Optional |
+| `:core:kernel` | Platform-neutral result/error/logging primitives | Java 17 | Optional |
+| `:core:store` | Bounded async cache and request coalescing | kernel | Optional |
+| `:core:runtime` | Lifecycle-bound polling with injectable scheduler/clock | AndroidX Lifecycle, AndroidX Annotation | Optional |
+| `:core:network-core` | Immutable HTTP request/response and async cancellation contracts | Java 17 | Optional |
+| `:core:network-okhttp` | OkHttp implementation of network-core transport | network-core, OkHttp | Optional |
+| `:core:router-*` | Typed routing and route registration | Android / annotation processor | Optional |
+| `:sample:host` | Independent Android consumer fixture | config, runtime | Validation only |
 
-Do not create empty modules merely to match this diagram. Add a module only when it owns a stable contract and can be tested independently.
+The repository currently builds with JDK 17, AGP 8.9.0, Gradle wrapper, compile/target SDK 35 and minSdk 26. Runtime requires AndroidX Lifecycle 2.8.7 and Annotation 1.9.1. The optional OkHttp adapter uses OkHttp 4.12.0. A consuming app must use compatible Android Gradle Plugin / Gradle versions and resolve AndroidX Lifecycle transitively. These are the current repository constraints, not a promise of compatibility with every older toolchain.
 
-## 5. Host integration contract
+## 5. Host integration
 
-The host creates one immutable configuration and passes it to the framework capabilities it chooses to adopt:
+The host creates configuration explicitly:
 
 ```java
 FrameworkConfig config = FrameworkConfig.builder()
@@ -68,62 +66,61 @@ FrameworkConfig config = FrameworkConfig.builder()
     .build();
 ```
 
-Implemented in `:core:config`, `FrameworkConfig` is pure JVM and has no Android Context, global singleton, hidden initialization, or product dependencies. Defaults are safe no-op logging and system time. Hosts may inject their own logger and time source.
-
-Lifecycle-aware scheduling remains an optional capability in `:core:runtime`:
+For lifecycle polling, the host owns its LifecycleOwner and may inject a deterministic scheduler and clock:
 
 ```java
 PollingController polling = new PollingController(
-    lifecycleOwner,
-    mainHandler,
-    (key, requestedMs, nowMs) -> requestedMs,
-    nowMs -> formatter.format(config.timeSource().nowMillis())
-);
-polling.start(() -> repository.refresh(), 30_000L, "home-feed");
+    lifecycleOwner, scheduler, intervalPolicy, clockFormatter, timeSource);
+PollingController.TaskHandle handle =
+    polling.schedule(() -> repository.refresh(), 30_000L, "home-feed");
+// Cancel when the feature no longer needs the task.
+handle.cancel();
 ```
 
-The sample host demonstrates this wiring. There is intentionally no mandatory mega-initializer or framework-owned Application class.
+For generic networking, a host may choose the contract and adapter independently:
 
-## 6. Migration path for an existing app
+```java
+NetworkTransport transport = new OkHttpNetworkTransport();
+NetworkCall call = transport.enqueue(
+    NetworkRequest.builder("GET", url).timeoutMillis(10_000L).build(),
+    callback);
+// Cancellation is best-effort and idempotent.
+call.cancel();
+```
 
-1. Add only the framework modules required by the host to `settings.gradle`.
-2. Adopt `:core:config` to centralize host logger/time/debug policies if useful.
-3. Adopt `:core:kernel`; map host errors/logging at the boundary.
-4. Adopt `:core:store` only where cache semantics match; configure TTL, key scope and eviction deliberately.
-5. Adopt `:core:runtime` for lifecycle-bound polling; inject the host's scheduling and clock policies.
-6. Adopt NavCore only if the host wants its route model; keep existing navigation behind an adapter during migration.
-7. Adopt UI components one at a time after removing finance-specific model/format dependencies.
+The framework does not choose auth headers, retry rules, serialization, endpoint allowlists, or error mapping. Those remain host-owned policies.
 
-## 7. Highest-value next improvements
+## 6. Migration path
 
-### P0 — API and dependency contracts
-- Add a second independent host sample (Java and Kotlin) to validate interop.
-- Declare minSdk, compileSdk, AGP/Gradle, Java bytecode and AndroidX requirements per module.
-- Add binary API compatibility checks before publishing artifacts.
-- Review vendored router licensing, notices and upstream synchronization process.
+1. Include only modules needed by the host.
+2. Adopt config/kernel contracts and provide host adapters.
+3. Adopt store only where cache semantics and key scope match.
+4. Adopt runtime for lifecycle-bound work; retain ownership of the lifecycle.
+5. Adopt network-core plus one transport adapter; keep backend-specific API clients in the host.
+6. Adopt NavCore only if its route model fits; otherwise bridge the existing navigation stack.
+7. Adopt UI components individually after domain models and formatting are removed.
 
-### P1 — runtime correctness
-- Add request cancellation handles and propagate cancellation from ViewModel to transport.
-- Add injectable clock and deterministic scheduler tests to `:core:runtime`.
-- Add cache key namespaces, invalidation contracts and concurrency tests.
-- Make initialization idempotency and multi-process behavior explicit.
-- Redact credentials and sensitive query values from diagnostics.
+## 7. Quality gates and remaining roadmap
 
-### P2 — adoption experience
-- Extract generic UI components into `:core:uikit` with no domain model imports.
-- Provide a version-catalog / convention-plugin starter template.
-- Publish to an internal Maven repository only after two independent host apps validate the API.
+### Completed in this phase
+- Independent Java Android sample host.
+- Runtime scheduler and clock injection, explicit task cancellation, deterministic lifecycle tests.
+- Backend-neutral network contracts and optional asynchronous OkHttp adapter.
+- Contract and adapter unit tests.
+- CI architecture, unit-test, lint, and APK build coverage for the new modules.
+
+### Still intentionally deferred
+- Kotlin sample host: requires adding and pinning a Kotlin Gradle plugin to a currently Java-only build; do this as a separately reviewed toolchain change.
+- Generic UI Kit extraction: current UI components still share product formatting/model dependencies; extraction requires per-component dependency audits.
+- Maven publishing and binary API validation: wait until a second independent real host consumes the modules.
+- Generic retry orchestration, auth/session adapters, serialization, cache policy and endpoint policy: remain explicit host responsibilities rather than hidden behavior in the transport.
 
 ## 8. Definition of done for a reusable module
 
-- No dependency on `:app`, `:feature:*`, finance endpoint constants, finance models, or product-specific preferences.
-- Public API documented with examples and explicit threading/lifecycle behavior.
-- Unit tests for boundary cases and concurrency.
-- At least one independent sample host consumes it.
+- No dependency on `:app`, `:feature:*`, finance endpoint constants, finance models, or product preferences.
+- Public API documents threading, lifecycle, cancellation, and error behavior.
+- Boundary and concurrency cases have tests.
+- An independent host consumes the module.
 - Dependency graph and consumer rules are verified.
-- Release artifact can be built without any host app secrets.
-- API changes follow semantic versioning; breaking changes have migration notes.
-
-## 9. Current phase
-
-Phase 1 extracted lifecycle polling into `:core:runtime`. Phase 2 adds the pure-JVM `:core:config` contract and an independent Android consumer app. CI now verifies the sample's architecture edges, config unit tests, lint and debug APK assembly. The next high-value work is to prove router adoption in a second host, then add deterministic scheduler tests and request cancellation before extracting UI/network modules.
+- Build requires no host secrets.
+- Breaking API changes include migration notes and follow semantic versioning.
