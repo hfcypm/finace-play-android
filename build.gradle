@@ -63,8 +63,16 @@ tasks.register('publishFrameworkToBuildRepository') {
 }
 gradle.projectsEvaluated {
     tasks.named('publishFrameworkToBuildRepository').configure {
-        dependsOn(subprojects.collect { module ->
-            module.tasks.matching { it.name.startsWith('publish') && it.name.endsWith('ToFrameworkBuildRepository') }
-        })
+        // Flatten task collections into concrete task providers. A nested list of
+        // TaskCollection instances is not reliably expanded by dependsOn.
+        def publicationTasks = subprojects.collectMany { module ->
+            module.tasks.matching {
+                it.name.startsWith('publish') && it.name.endsWith('ToFrameworkBuildRepository')
+            }.toList()
+        }
+        dependsOn(publicationTasks)
+        doLast {
+            logger.lifecycle("Framework publication tasks executed: ${publicationTasks.size()}")
+        }
     }
 }
