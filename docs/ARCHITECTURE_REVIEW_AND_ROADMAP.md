@@ -184,6 +184,21 @@ Release 打包只有在正式签名文件和四个 `FINANCE_RELEASE_*` 环境变
 ./gradlew :app:assembleRelease
 ```
 
-## 9. 验收说明
+## 9. CI 问题修复记录
+
+首轮 CI 在 `:app:scanRouteRootsDebug` 失败。Gradle 8.13 检测到扫描任务把
+`:feature:dashboard` 与 `:feature:derivatives` 的
+`compileDebugUnitTestJavaWithJavac` 输出也包含在输入目录中，但扫描任务只依赖主变体
+`compileDebugJavaWithJavac`，因此触发 implicit dependency 校验错误。
+
+**修复方式：** 不扩大依赖到所有 UnitTest 编译任务，而是将扫描输入从整个
+`intermediates/javac` 父目录缩小为主变体专属目录：
+
+`intermediates/javac/<buildType>/compile<BuildType>JavaWithJavac/classes`
+
+这样扫描任务只读取主变体生成的路由根类，不会误读单元测试编译输出。Debug/Release
+仍分别依赖各 Feature 对应的主变体 Java 编译任务。
+
+## 10. 验收说明
 
 本次通过 GitHub 源码 API 提交代码变更；当前执行环境未实际 clone 仓库，也未运行 Gradle 构建、Lint 或 Android 真机测试。因此，代码变更应以 CI 结果为最终验收依据。若 CI 发现编译或行为问题，应在合并前修复。
