@@ -102,18 +102,15 @@ android {
 // 生成类文件，产出 AppRouteRoots.ALL 并接进变体源码。新增 feature 模块（有 @Route 页）
 // 无需再改 FinacePlayApplication 注册清单；框架根 navcoreapi 由 RouterBootstrap
 // 自动置首，生成清单中排除（见 core/ROUTER.md §2.4）。
-// 注：AGP 8.9 的 androidComponents 兼容层无 onVariants()，用 legacy variant API 接线
-// （registerJavaGeneratingTask 在 AGP 9 移除前可用；升级 AGP 时迁移到 onVariants + sources）。
-android.applicationVariants.all { variant ->
-        if (!(variant.name in ['debug', 'release'])) {
-            return
-        }
+// AGP 8.9 变体 API：onVariants 必须带 selector 参数；variant.dependencies.
+// runtimeClasspath 自带变体属性与生产任务依赖，可直接作任务输入（裸 configurations
+// 解析缺属性会报 cannot choose between variants）。
+def registerRouteRootsScan = { variant ->
         def variantName = variant.name
         def outDir = layout.buildDirectory.dir("generated/source/routeRoots/${variantName}")
         def scanTask = tasks.register("scanRouteRoots${variantName.capitalize()}") {
             description = 'Scan runtime classpath artifacts for NavCore$$Root$$* classes and generate AppRouteRoots.'
-            def deps = variantName == 'debug' ? configurations.debugRuntimeClasspath : configurations.releaseRuntimeClasspath
-            inputs.files(deps)
+            inputs.files(variant.dependencies.runtimeClasspath.get())
             outputs.dir(outDir)
             doLast {
                 def roots = new TreeSet<String>()
@@ -188,7 +185,13 @@ android.applicationVariants.all { variant ->
                 new File(targetDir, 'AppRouteRoots.java').text = lines.join('\n')
             }
         }
-        variant.registerJavaGeneratingTask(scanTask, outDir.get().asFile)
+        variant.sources.java?.addGeneratedSourceDirectory(scanTask) { output ->
+            output.set(outDir)
+        }
+}
+androidComponents {
+    onVariants(selector().withBuildType('debug')) { variant -> registerRouteRootsScan(variant) }
+    onVariants(selector().withBuildType('release')) { variant -> registerRouteRootsScan(variant) }
 }
 
 dependencies {
