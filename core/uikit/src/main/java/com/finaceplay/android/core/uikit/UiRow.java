@@ -1,10 +1,14 @@
 package com.finaceplay.android.core.uikit;
 
-/** Immutable, domain-neutral row presentation model. Values are already formatted by the host. */
+/**
+ * Immutable, domain-neutral row presentation model. Values are already formatted by the host.
+ */
 public final class UiRow {
-    public enum Tone { POSITIVE, NEGATIVE, NEUTRAL, ACCENT }
+    public enum Tone {POSITIVE, NEGATIVE, NEUTRAL, ACCENT}
 
-    /** Stable identity supplied by the host; empty means the adapter uses title + subtitle. */
+    /**
+     * Stable identity supplied by the host; empty means the adapter uses title + subtitle.
+     */
     public final String id;
     public final String title;
     public final String subtitle;
@@ -13,7 +17,9 @@ public final class UiRow {
     public final Tone tone;
     public final Object payload;
 
-    /** Backward-compatible constructor for simple lists without a separate stable key. */
+    /**
+     * Backward-compatible constructor for simple lists without a separate stable key.
+     */
     public UiRow(String title, String subtitle, String value, String description, Tone tone, Object payload) {
         this("", title, subtitle, value, description, tone, payload);
     }
@@ -29,5 +35,7 @@ public final class UiRow {
         this.payload = payload;
     }
 
-    private static String safe(String value) { return value == null ? "" : value; }
+    private static String safe(String value) {
+        return value == null ? "" : value;
+    }
 }

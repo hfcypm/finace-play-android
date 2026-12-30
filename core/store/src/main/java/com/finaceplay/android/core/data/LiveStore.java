@@ -38,7 +38,9 @@ public final class LiveStore {
         T fallback;
     }
 
-    /** 缓存条目上限（LRU）：按代码/日期组合的键长期运行不得无界增长。 */
+    /**
+     * 缓存条目上限（LRU）：按代码/日期组合的键长期运行不得无界增长。
+     */
     static final int MAX_ENTRIES = 512;
 
     // 访问序 LinkedHashMap 承载 LRU，所有结构性访问由 entries 监视器保护；
@@ -69,14 +71,14 @@ public final class LiveStore {
      */
     static ExecutorService defaultIo() {
         return new ThreadPoolExecutor(
-            4, 8, 60L, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(128),
-            r -> {
-                Thread t = new Thread(r, "finance-io");
-                t.setDaemon(true);
-                return t;
-            },
-            new ThreadPoolExecutor.AbortPolicy()
+                4, 8, 60L, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(128),
+                r -> {
+                    Thread t = new Thread(r, "finance-io");
+                    t.setDaemon(true);
+                    return t;
+                },
+                new ThreadPoolExecutor.AbortPolicy()
         );
     }
 
@@ -100,8 +102,8 @@ public final class LiveStore {
             LiveState<T> initial;
             if (entry.data != null && entry.updatedAt != null) {
                 initial = new LiveState<>(entry.data,
-                    entry.error != null && entry.error.isRetryable() ? LiveState.Status.STALE : LiveState.Status.LIVE,
-                    entry.error == null ? null : entry.error.getMessage(), true, entry.updatedAt);
+                        entry.error != null && entry.error.isRetryable() ? LiveState.Status.STALE : LiveState.Status.LIVE,
+                        entry.error == null ? null : entry.error.getMessage(), true, entry.updatedAt);
             } else if (entry.data != null) {
                 initial = new LiveState<>(entry.data, LiveState.Status.LOADING, null, true, null);
             } else {
@@ -169,8 +171,8 @@ public final class LiveStore {
                 entry.callbacks.clear();
                 entry.error = failure;
                 state = entry.data != null
-                    ? LiveState.stale(entry.data, failure, entry.updatedAt)
-                    : LiveState.error(fallback, failure);
+                        ? LiveState.stale(entry.data, failure, entry.updatedAt)
+                        : LiveState.error(fallback, failure);
             }
             LiveState<T> emit = state;
             for (LiveState.Callback<T> cb : cbs) {
@@ -179,20 +181,22 @@ public final class LiveStore {
         }
     }
 
-    /** 一次性取数（快讯增量刷新/翻页等不走缓存的请求），仍经 IO 执行并回主线程。 */
+    /**
+     * 一次性取数（快讯增量刷新/翻页等不走缓存的请求），仍经 IO 执行并回主线程。
+     */
     public <T> void fetchOnce(Fetcher<T> fetcher, LiveState.Callback<T> callback) {
         try {
             io.execute(() -> {
-            try {
-                T result = fetcher.fetch();
-                long now = System.currentTimeMillis();
-                main.execute(() -> callback.onResult(LiveState.live(result, now)));
-            } catch (ApiError e) {
-                main.execute(() -> callback.onResult(LiveState.error(null, e)));
-            } catch (Exception e) {
-                ApiError err = new ApiError(ApiError.Kind.NETWORK, "行情服务暂不可用");
-                main.execute(() -> callback.onResult(LiveState.error(null, err)));
-            }
+                try {
+                    T result = fetcher.fetch();
+                    long now = System.currentTimeMillis();
+                    main.execute(() -> callback.onResult(LiveState.live(result, now)));
+                } catch (ApiError e) {
+                    main.execute(() -> callback.onResult(LiveState.error(null, e)));
+                } catch (Exception e) {
+                    ApiError err = new ApiError(ApiError.Kind.NETWORK, "行情服务暂不可用");
+                    main.execute(() -> callback.onResult(LiveState.error(null, err)));
+                }
             });
         } catch (RejectedExecutionException rejected) {
             ApiError err = new ApiError(ApiError.Kind.NETWORK, "请求队列繁忙，请稍后重试");

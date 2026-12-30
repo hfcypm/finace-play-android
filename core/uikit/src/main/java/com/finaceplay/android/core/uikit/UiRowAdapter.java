@@ -17,9 +17,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Theme-neutral RecyclerView adapter. Hosts own formatting, colors and click behavior. */
+/**
+ * Theme-neutral RecyclerView adapter. Hosts own formatting, colors and click behavior.
+ */
 public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> {
-    public interface OnRowClick { void onClick(UiRow row, int position); }
+    public interface OnRowClick {
+        void onClick(UiRow row, int position);
+    }
+
     private OnRowClick listener;
     private int positiveColor = Color.rgb(30, 150, 90);
     private int negativeColor = Color.rgb(210, 65, 65);
@@ -28,23 +33,31 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
 
     public UiRowAdapter() {
         super(new DiffUtil.ItemCallback<UiRow>() {
-            @Override public boolean areItemsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
+            @Override
+            public boolean areItemsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
                 if (!a.id.isEmpty() || !b.id.isEmpty()) {
                     return !a.id.isEmpty() && a.id.equals(b.id);
                 }
                 return a.title.equals(b.title) && a.subtitle.equals(b.subtitle);
             }
-            @Override public boolean areContentsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
+
+            @Override
+            public boolean areContentsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
                 return Objects.equals(a.tone, b.tone) && a.title.equals(b.title) && a.subtitle.equals(b.subtitle)
-                    && a.value.equals(b.value) && a.description.equals(b.description);
+                        && a.value.equals(b.value) && a.description.equals(b.description);
             }
         });
     }
 
-    public void setOnRowClickListener(OnRowClick listener) { this.listener = listener; }
+    public void setOnRowClickListener(OnRowClick listener) {
+        this.listener = listener;
+    }
 
     public void setToneColors(int positive, int negative, int neutral, int accent) {
-        positiveColor = positive; negativeColor = negative; neutralColor = neutral; accentColor = accent;
+        positiveColor = positive;
+        negativeColor = negative;
+        neutralColor = neutral;
+        accentColor = accent;
         if (getItemCount() > 0) notifyItemRangeChanged(0, getItemCount());
     }
 
@@ -52,7 +65,9 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         submitList(rows == null ? List.of() : new ArrayList<>(rows));
     }
 
-    @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+    @NonNull
+    @Override
+    public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
         LinearLayout root = new LinearLayout(parent.getContext());
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setGravity(Gravity.CENTER_VERTICAL);
@@ -64,7 +79,9 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         TextView subtitle = new TextView(parent.getContext());
         TextView description = new TextView(parent.getContext());
-        left.addView(title); left.addView(subtitle); left.addView(description);
+        left.addView(title);
+        left.addView(subtitle);
+        left.addView(description);
         TextView value = new TextView(parent.getContext());
         value.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         root.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -72,7 +89,8 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         return new Holder(root, title, subtitle, description, value);
     }
 
-    @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
+    @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position) {
         UiRow row = getItem(position);
         holder.title.setText(row.title);
         holder.subtitle.setText(row.subtitle);
@@ -81,8 +99,8 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         holder.description.setVisibility(row.description.isEmpty() ? View.GONE : View.VISIBLE);
         holder.value.setText(row.value);
         int color = row.tone == UiRow.Tone.POSITIVE ? positiveColor
-            : row.tone == UiRow.Tone.NEGATIVE ? negativeColor
-            : row.tone == UiRow.Tone.ACCENT ? accentColor : neutralColor;
+                : row.tone == UiRow.Tone.NEGATIVE ? negativeColor
+                : row.tone == UiRow.Tone.ACCENT ? accentColor : neutralColor;
         holder.value.setTextColor(color);
         holder.itemView.setContentDescription(row.title + " " + row.subtitle + " " + row.value + " " + row.description);
         holder.itemView.setOnClickListener(v -> {
@@ -95,8 +113,13 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
 
     static final class Holder extends RecyclerView.ViewHolder {
         final TextView title, subtitle, description, value;
+
         Holder(View root, TextView title, TextView subtitle, TextView description, TextView value) {
-            super(root); this.title = title; this.subtitle = subtitle; this.description = description; this.value = value;
+            super(root);
+            this.title = title;
+            this.subtitle = subtitle;
+            this.description = description;
+            this.value = value;
         }
     }
 }
