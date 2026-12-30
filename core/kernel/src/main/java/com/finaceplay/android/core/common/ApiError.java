@@ -1,9 +1,11 @@
 package com.finaceplay.android.core.common;
 
 /**
- * 请求错误分类（1:1 移植自 fiance-play src/core/http/errors.ts）。
- * UI 不再靠中文关键词猜测错误类型：credentials / restricted / quota / rate /
- * timeout / network / contract / request；retryable 仅 network、timeout、rate。
+ * Finance-specific API error compatibility model.
+ *
+ * <p>Envelope-code classification, API-key/permission handling, localized
+ * messages and retryability are product policy. Generic Framework modules
+ * must keep their own error type and must not depend on this class.
  */
 public class ApiError extends Exception {
     public enum Kind { CREDENTIALS, RESTRICTED, QUOTA, RATE, TIMEOUT, NETWORK, CONTRACT, REQUEST }
