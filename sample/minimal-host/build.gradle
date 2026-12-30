@@ -6,6 +6,12 @@ android {
     namespace "io.finaceplay.sample.minimalhost"
     compileSdk 35
 
+    buildFeatures {
+        // AGP 8 disables BuildConfig generation by default. The host uses
+        // BuildConfig.DEBUG to configure FrameworkConfig for each build type.
+        buildConfig true
+    }
+
     defaultConfig {
         applicationId "io.finaceplay.sample.minimalhost"
         minSdk 26
