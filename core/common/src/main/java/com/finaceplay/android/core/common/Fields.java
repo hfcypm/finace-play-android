@@ -11,10 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Canonical JSON field-name constants used when decoding Finance API payloads.
+ * 解析 Finance API 负载时使用的标准 JSON 字段名常量。
  *
- * <p>These names describe the backend contract, not user-facing labels. Mapping code should
- * use these constants to reduce spelling drift when reading response objects.
+ * <p>这些名称描述后端契约，而非面向用户的标签。映射代码应使用这些常量读取响应对象，避免字段拼写不一致。
  */
 public final class Fields {
     private Fields() {

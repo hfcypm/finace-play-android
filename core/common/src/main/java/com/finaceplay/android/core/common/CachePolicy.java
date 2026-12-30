@@ -4,11 +4,9 @@ import java.util.Calendar;
 import java.util.TimeZone;
 
 /**
- * Defines product-specific cache freshness rules for Finance API resources.
+ * 定义 Finance API 资源的产品专属缓存时效规则。
  *
- * <p>Repository and data-client code consults this policy when deciding whether cached values
- * may be reused. It is not a generic cache implementation; generic storage mechanics live in
- * the store layer.
+ * <p>仓库和数据客户端代码依据此策略判断是否可以复用缓存值。它不是通用缓存实现；通用存储机制位于 store 层。
  */
 public final class CachePolicy {
     private CachePolicy() {

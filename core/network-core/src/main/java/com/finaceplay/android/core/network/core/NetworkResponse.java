@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Immutable HTTP response; body bytes are defensively copied. */
+/** 不可变的 HTTP 响应；响应体字节会进行防御性复制。 */
 public final class NetworkResponse {
     private final int statusCode;
     private final Map<String, String> headers;

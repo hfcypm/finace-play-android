@@ -7,10 +7,9 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * Finance-domain formatting helpers for values shown by the Android product UI.
+ * Android 产品 UI 展示 Finance 领域数值时使用的格式化辅助方法。
  *
- * <p>Formatting policy belongs to the product layer because units, precision, placeholders and
- * financial display conventions are domain decisions rather than generic UI-kit behavior.
+ * <p>格式策略属于产品层，因为单位、精度、占位符和金融展示约定均为领域决策，而非通用 UI kit 行为。
  */
 public final class Format {
     public static final String Dash = "--";
@@ -47,7 +46,7 @@ public final class Format {
                 double d = Double.parseDouble(s.trim());
                 if (Double.isFinite(d)) return d;
             } catch (NumberFormatException ignored) {
-                // fall through
+                // 忽略异常并继续执行后续逻辑。
             }
         }
         return fallback;

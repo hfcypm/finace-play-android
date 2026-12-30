@@ -1,11 +1,10 @@
 package com.finaceplay.android.core.network.core;
 
 /**
- * Handle for an asynchronous transport operation.
+ * 异步传输操作的句柄。
  *
- * <p>Implementations expose cancellation of work already submitted to a transport. Cancellation
- * is best-effort: callers must still tolerate a callback racing with cancellation unless the
- * concrete transport explicitly guarantees otherwise.
+ * <p>实现类提供取消已提交至传输层任务的能力。取消操作尽力而为：除非具体传输实现明确保证，
+ * 否则调用方仍须允许回调与取消操作发生竞态。
  */
 public interface NetworkCall {
     void cancel();

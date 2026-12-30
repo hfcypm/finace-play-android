@@ -1,10 +1,10 @@
 package com.finaceplay.android.core.network.core;
 
 /**
- * Receives the terminal result of an asynchronous network operation.
+ * 接收异步网络操作的最终结果。
  *
- * <p>Implementations should keep callback work lightweight and dispatch UI updates through the
- * host's main-thread mechanism. The transport contract does not prescribe a callback thread.
+ * <p>实现类应避免在回调中执行繁重工作，并通过宿主的主线程机制分发 UI 更新。
+ * 传输契约不规定回调所在的线程。
  */
 public interface NetworkCallback {
     void onResponse(NetworkResponse response);

@@ -75,7 +75,7 @@ public final class StockBoardClient {
     }
 
     /**
-     * With a declared total use bounded parallelism (3 workers). Otherwise require an explicit short final page.
+     * 声明了总数时使用有界并行（3 个工作线程）；否则要求明确返回较短的末页。
      */
     public static List<JsonElement> allPages(PageReader read) throws ApiError {
         return allPages(read, 1000);
@@ -316,7 +316,7 @@ public final class StockBoardClient {
         return data;
     }
 
-    /** mode=names：{ total, item:[{thscode,ticker,name}], fetchedAt } */
+    /** names 模式的数据结构：{ total, item:[{thscode,ticker,name}], fetchedAt } */
     public JsonObject namesData() throws ApiError {
         Entry e = snapshot(true);
         JsonArray item = new JsonArray();

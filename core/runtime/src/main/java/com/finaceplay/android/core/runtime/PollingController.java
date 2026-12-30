@@ -16,35 +16,35 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * Lifecycle-aware polling and clock scheduling.
+ * 感知生命周期的轮询和时钟调度。
  *
- * <p>All public methods must be called on the main thread. Work pauses while the owner is
- * stopped and is cancelled when it is destroyed. Scheduling and time policies are host-owned.
+ * <p>所有公共方法都必须在主线程调用。生命周期持有者停止时暂停任务，销毁时取消任务。
+ * 调度和时间策略由宿主负责。
  */
 public final class PollingController {
-    /** Abstraction over delayed task execution; the host may inject a deterministic scheduler. */
+    /** 延迟任务执行的抽象；宿主可以注入确定性调度器。 */
     public interface Scheduler {
         void post(Runnable runnable, long delayMs);
         void remove(Runnable runnable);
     }
 
-    /** Supplies the current wall-clock time used by clock and interval policies. */
+    /** 提供时钟和间隔策略使用的当前墙上时钟时间。 */
     public interface TimeSource {
         long nowMillis();
     }
 
-    /** Resolves a task's next delay; non-positive results pause that task until a later resume. */
+    /** 计算任务下一次延迟时间；结果不大于零时暂停该任务，直到后续恢复。 */
     public interface IntervalPolicy {
-        /** Return zero or a negative value to pause this task. */
+        /** 返回零或负数以暂停此任务。 */
         long resolveInterval(String key, long requestedMs, long nowMs);
     }
 
-    /** Converts a timestamp into host-presentable clock text. */
+    /** 将时间戳转换为可由宿主展示的时钟文本。 */
     public interface ClockFormatter {
         String format(long nowMs);
     }
 
-    /** Handle returned for explicit cancellation and cancellation-state inspection. */
+    /** 用于显式取消任务和检查取消状态的句柄。 */
     public interface TaskHandle {
         void cancel();
         boolean isCancelled();
@@ -109,24 +109,23 @@ public final class PollingController {
     private boolean started;
     private boolean destroyed;
 
-    /** Creates a controller using a Handler-backed scheduler and default policies. */
+    /** 使用基于 Handler 的调度器和默认策略创建控制器。 */
     public PollingController(LifecycleOwner owner, Handler handler) {
         this(owner, new HandlerScheduler(handler), IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER, SYSTEM_TIME);
     }
 
-    /** Creates a Handler-backed controller with host-defined interval and clock policies. */
+    /** 使用基于 Handler 的调度器以及宿主定义的间隔和时钟策略创建控制器。 */
     public PollingController(LifecycleOwner owner, Handler handler,
                              IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
         this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter, SYSTEM_TIME);
     }
 
-    /** Compatibility overload for hosts that already provide a scheduler. */
-    /** Creates a controller with a host scheduler and default interval/clock policies. */
+    /** 为已提供调度器的宿主保留的兼容重载；使用宿主调度器和默认间隔、时钟策略创建控制器。 */
     public PollingController(LifecycleOwner owner, Scheduler scheduler) {
         this(owner, scheduler, IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER, SYSTEM_TIME);
     }
 
-    /** Public injection point for deterministic tests and non-Handler host schedulers. */
+    /** 面向确定性测试和非 Handler 宿主调度器的公共注入入口。 */
     public PollingController(LifecycleOwner owner, Scheduler scheduler,
                              IntervalPolicy intervalPolicy, ClockFormatter clockFormatter,
                              TimeSource timeSource) {
@@ -159,12 +158,12 @@ public final class PollingController {
         }
     }
 
-    /** Compatibility API. Use schedule() when the caller needs explicit cancellation. */
+    /** 兼容 API。调用方需要显式取消时请使用 schedule()。 */
     public void start(Runnable action, long intervalMs, String key) {
         schedule(action, intervalMs, key);
     }
 
-    /** Registers a repeating task and returns a handle that can cancel it at any time. */
+    /** 注册重复任务并返回可随时取消该任务的句柄。 */
     public TaskHandle schedule(Runnable action, long intervalMs, String key) {
         if (action == null || intervalMs <= 0 || destroyed) return CancelledHandle.INSTANCE;
         Task task = new Task(action, intervalMs, key, false);
@@ -173,7 +172,7 @@ public final class PollingController {
         return task;
     }
 
-    /** Updates the supplied TextView once per second while the lifecycle owner is started. */
+    /** 生命周期持有者处于已启动状态时，每秒更新一次给定的 TextView。 */
     public void startClock(TextView textView) {
         if (textView == null || destroyed) return;
         Task task = new Task(
@@ -216,7 +215,7 @@ public final class PollingController {
         try {
             task.action.run();
         } catch (RuntimeException ignored) {
-            // Isolate task failures so one callback cannot break other scheduled work.
+            // 隔离任务异常，避免单个回调中断其他已调度任务。
         }
         scheduleNext(task);
     }
@@ -240,7 +239,7 @@ public final class PollingController {
         }
     }
 
-    /** Permanently cancels registered work; subsequent scheduling requests are ignored. */
+    /** 永久取消已注册任务；之后的调度请求将被忽略。 */
     public void destroy() {
         if (destroyed) return;
         destroyed = true;

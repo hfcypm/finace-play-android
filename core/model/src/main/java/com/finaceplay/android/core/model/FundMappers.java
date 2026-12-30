@@ -153,7 +153,7 @@ public final class FundMappers {
             Set<String> periods = new TreeSet<>();
             for (JsonElement x : items) periods.add(Fields.asStr(Fields.get(x, "report_period")));
             String latest = periods.stream().sorted(Comparator.reverseOrder()).findFirst().orElse("");
-            // TreeSet natural order sorting above mirrors .sort().reverse()[0]
+            // 上方按 TreeSet 自然顺序排序的逻辑等价于 .sort().reverse()[0]。
             List<FundModels.AllocItem> filtered = new ArrayList<>();
             for (JsonElement x : items) {
                 if (Fields.asStr(Fields.get(x, "report_period")).equals(latest)) {
