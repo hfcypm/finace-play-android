@@ -30,7 +30,7 @@ A score should not be raised just because documentation exists. Each item needs 
 | Module | Intended role | Adoption notes |
 |---|---|---|
 | `:core:config` | Host-supplied immutable configuration contracts | JVM-only; no Android Context or global singleton |
-| `:core:kernel` | Platform-neutral result/error/logging primitives | JVM-only; keep business semantics out; **semantic audit found remaining Finance policy in current public types** |
+| `:core:kernel` | Platform-neutral result/error/logging primitives | JVM-only; `kernel.state.DataState<T,E>` is now an additive host-neutral state contract; legacy Finance-shaped types remain for compatibility |
 | `:core:store` | Bounded cache and request coalescing | Document capacity, TTL, invalidation, concurrency and cancellation; **neutral error/state integration remains open** |
 | `:core:runtime` | Lifecycle-aware scheduling | AndroidX Lifecycle is a deliberate dependency |
 | `:core:network-core` | Transport-neutral request/response/cancellation contracts | No auth, endpoints, JSON stack or retry execution policy |
@@ -109,13 +109,24 @@ This is a confirmed semantic-coupling risk, not a claim that the algorithms are 
 
 **Migration rule:** do not rename/move existing public classes in place. Add neutral contracts and compatibility adapters first, then migrate Finance consumers and validate an independent Maven host before deprecating legacy APIs. See the audit document for evidence, affected consumers, phases and required tests.
 
+### 3.6 Additive host-neutral data-state contract
+
+The kernel now exposes `com.finaceplay.android.core.kernel.state.DataState<T, E>` as a new immutable state contract:
+
+- The host supplies `E`; the kernel does not prescribe an error class, code system, localized message or retry policy.
+- Its states are `IDLE`, `LOADING`, `SUCCESS`, `STALE` and `ERROR`; there is no Finance-specific permission/entitlement state.
+- Stale data and the host-owned failure value can be retained together after a failed refresh.
+- Existing `LiveState` and `ApiError` APIs are unchanged. This is an additive first step, not yet a migration of `:core:store`.
+
+JVM tests use a host-defined failure value to verify that the kernel preserves it without interpreting it. The generic store path, host-controlled clock, diagnostic sink and independent consumer integration remain open.
+
 ## 4. Required next gates before calling the Framework production-ready
 
 ### P0 — contract and artifact correctness
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
-- [ ] Add neutral kernel contracts and compatibility adapters for Finance-specific error/state/diagnostics/rate-limit policy; prove the neutral `:core:store` path with an independent host.
+- [ ] Complete neutral kernel contracts and compatibility adapters for Finance-specific error/state/diagnostics/rate-limit policy; the additive `DataState<T,E>` contract is in place, while neutral store integration and independent-host proof remain open.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
@@ -179,7 +190,7 @@ The repository already has meaningful foundations: modular reusable candidates, 
 
 The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-The semantic audit now makes an important limitation explicit: `:core:kernel` and `:core:store` are not yet fully domain-neutral despite their Gradle/JVM boundaries. The next P0 task is an additive migration to neutral contracts, not an in-place package rename.
+The semantic audit found that `:core:kernel` and `:core:store` are not yet fully domain-neutral despite their Gradle/JVM boundaries. An additive host-neutral `DataState<T,E>` contract is now available and tested, while legacy APIs remain untouched. The next P0 task is to provide a neutral store execution path and host-owned failure/diagnostic policies, not an in-place package rename.
 
 It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, neutral store integration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 
