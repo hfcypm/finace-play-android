@@ -64,6 +64,377 @@ Reusable Framework artifacts
 
 判断标准是依赖和业务语义，不是目录是否叫 `core`。
 
+
+## 2.3 各模块详细说明与接入决策
+
+本节用于帮助新项目判断“为什么需要这个模块、它提供什么、宿主需要做什么、什么情况下不应该引入”。不要只根据模块名称决定是否接入。
+
+### A. core:config — 宿主配置契约
+
+**解决的问题**
+
+不同 App 都需要日志和时间来源，但不应该要求所有 App 使用同一个日志库、全局单例或系统时钟。config 将这些宿主能力收敛成不可变对象，让 Framework 组件通过显式依赖获得配置。
+
+**当前公开能力**
+
+- FrameworkConfig：不可变配置对象，通过 builder() 创建。
+- FrameworkConfig.Logger：宿主日志适配接口，包含日志等级、tag、message 和 Throwable。
+- FrameworkConfig.TimeSource：宿主时间来源，提供毫秒时间戳。
+- debug：调试开关。
+- 默认 Logger 是 no-op；默认 TimeSource 使用系统时间。
+
+**宿主接入示例**
+
+~~~java
+FrameworkConfig.Logger logger =
+        (level, tag, message, error) ->
+                android.util.Log.println(
+                        mapAndroidPriority(level),
+                        tag,
+                        message + (error == null ? "" : " : " + error));
+
+FrameworkConfig config = FrameworkConfig.builder()
+        .debug(BuildConfig.DEBUG)
+        .logger(logger)
+        .timeSource(System::currentTimeMillis)
+        .build();
+~~~
+
+mapAndroidPriority 由宿主自行实现。不要把 token、密码、完整 Authorization header 或个人敏感数据写进日志。
+
+**适合场景**
+
+- Framework 不应直接依赖 Logcat、Timber 或某个第三方日志 SDK；
+- 测试中需要注入固定时间，避免依赖真实系统时钟；
+- 多个 Framework 能力需要共享同一套 debug/logging 约定。
+
+**不负责的事情**
+
+它不是 DI 容器，不负责初始化 Application，不保存网络配置，也不自动成为全局单例。宿主决定对象的创建、作用域和传递方式。
+
+**接入检查**
+
+- [ ] Logger 已接入宿主日志系统并做敏感字段脱敏；
+- [ ] TimeSource 使用毫秒作为统一时间单位；
+- [ ] 测试可注入固定时间；
+- [ ] 不把 FrameworkConfig 当作跨进程持久化配置。
+
+### B. core:kernel — 通用基础类型
+
+**解决的问题**
+
+多个模块如果各自定义 Result、错误或通用日志原语，会出现类型重复、错误语义不一致和模块之间互相适配的问题。kernel 用来承载平台无关、低层级、可被多个模块复用的基础类型。
+
+**边界**
+
+- 纯 JVM / Java 17；
+- 不依赖 Android Context、Activity、View；
+- 不依赖 Finance 业务模型、接口 DTO 或 endpoint；
+- 不应反向依赖 runtime、uikit、router 或具体网络实现。
+
+**什么时候引入**
+
+当新项目明确需要复用 kernel 对外公开的 Result / error / logging primitives，或其他 Framework 模块的传递依赖已经要求它时再引入。不要为了“看起来完整”而一次性添加所有底层模块。
+
+**使用注意**
+
+- 将它视为基础契约，而不是业务领域模型仓库；
+- 业务错误码、订单状态、用户状态等仍应由新项目定义；
+- 不要在 kernel 中加入 Android UI 文案、HTTP endpoint 或产品特定枚举；
+- 升级时重点检查公共类型的构造方式、空值语义、错误分类和序列化兼容性。
+
+### C. core:store — 有界缓存与请求合并原语
+
+**解决的问题**
+
+缓存和并发请求合并是常见基础能力，但缓存键、TTL、容量和失效时机具有业务语义。store 提供可复用的基础原语，宿主仍然决定缓存什么、缓存多久、何时失效。
+
+**模块关系**
+
+当前模块通过 api project(":core:kernel") 暴露 kernel 类型，因此消费 store 时需要确认 Maven POM 已正确声明 kernel 传递依赖；不要只复制 store 的 JAR 而漏掉它的 API 依赖。
+
+**典型使用场景**
+
+- 多个页面同时请求同一个资源，希望在同一时间窗口复用一次在途请求；
+- 需要对内存缓存设置容量边界，避免缓存无限增长；
+- 需要把缓存机制与具体 API Client 分离。
+
+**宿主必须明确的策略**
+
+- Cache key 是否包含用户、租户、语言、环境和权限范围；
+- TTL、最大容量和淘汰策略；
+- 用户登出、切换账号、权限变化时如何清理；
+- 请求失败是否缓存、是否允许 stale data；
+- 并发取消时，一个调用方取消是否会影响其他等待者。
+
+**安全提醒**
+
+不要把不同账号的数据放在同一个未隔离的缓存命名空间。不要把 access token 或密码作为普通缓存值。涉及隐私或金融数据时，先确认内存缓存的生命周期和清理要求。
+
+**接入检查**
+
+- [ ] key 有明确的用户/租户隔离策略；
+- [ ] 容量和过期策略有上限；
+- [ ] 账号切换/登出会清理相应数据；
+- [ ] 对并发合并、失败、取消和淘汰行为有测试。
+
+### D. core:runtime — 生命周期感知调度
+
+**解决的问题**
+
+页面轮询、时钟刷新等周期任务容易在 Activity/Fragment 停止后继续运行，或者页面销毁后仍然持有回调。runtime 提供基于 AndroidX Lifecycle 的调度控制器，避免每个页面重复编写 Handler 与生命周期监听逻辑。
+
+**当前核心类型**
+
+- PollingController：任务调度入口；
+- Scheduler：底层延迟执行/移除任务的抽象；
+- IntervalPolicy：根据任务 key、请求间隔和当前时间决定实际间隔；返回非正数可暂停；
+- ClockFormatter：把时间戳格式化为显示字符串；
+- TimeSource：提供当前时间；
+- TaskHandle：允许调用方取消任务并查询取消状态。
+
+**生命周期语义**
+
+- 公开方法要求在主线程调用；
+- LifecycleOwner 进入 STARTED 后任务恢复；
+- LifecycleOwner 进入 STOPPED 后任务暂停；
+- LifecycleOwner DESTROYED 后任务永久取消；
+- schedule(...) 返回 TaskHandle，业务不再需要时应主动 cancel；
+- 旧 start(...) 保留为兼容便利 API，但新接入优先使用可取消的 schedule(...)。
+
+**示意代码**
+
+~~~java
+PollingController controller = new PollingController(
+        getViewLifecycleOwner(),
+        scheduler,
+        intervalPolicy,
+        clockFormatter,
+        timeSource);
+
+PollingController.TaskHandle handle =
+        controller.schedule(
+                () -> viewModel.refresh(),
+                30_000L,
+                "home-feed");
+
+// 页面/功能不再需要该任务时：
+handle.cancel();
+~~~
+
+scheduler、intervalPolicy、clockFormatter、timeSource 由宿主按实际 API 契约提供；如使用默认 Handler 构造器，则可减少适配，但测试性和策略控制也会相应减少。
+
+**适合场景**
+
+- Activity/Fragment 页面可见期间的刷新；
+- 页面内时钟或轻量 UI 状态更新；
+- 需要按任务 key 动态调整刷新间隔的前台任务。
+
+**不适合场景**
+
+- 需要设备重启后仍保证执行的持久任务；
+- 需要 App 退到后台仍持续运行的长任务；
+- 精确闹钟、可靠延迟工作或大规模后台同步。
+
+这些场景应评估 WorkManager、AlarmManager 或合适的系统后台执行机制，不能把生命周期轮询当成后台任务框架。
+
+**接入检查**
+
+- [ ] 使用正确的 LifecycleOwner（Fragment View 场景优先 viewLifecycleOwner）；
+- [ ] 页面退出时取消不再需要的 TaskHandle；
+- [ ] 所有调用在主线程；
+- [ ] 任务本身具备幂等/防重入能力；
+- [ ] 不把耗时网络/磁盘工作直接放在主线程回调中；
+- [ ] 测试使用 fake Scheduler / TimeSource，不依赖真实等待。
+
+### E. core:network-core — 与 HTTP 客户端无关的网络契约
+
+**解决的问题**
+
+新项目可能使用 OkHttp、Cronet 或自研 HTTP 栈，但上层模块不应直接依赖某一种客户端。network-core 把请求、响应、异步执行和取消抽象成通用契约。
+
+**当前契约组成**
+
+- NetworkRequest：请求方法、URL、headers、body 和 timeout 等请求输入；
+- NetworkResponse：HTTP 状态码、响应 headers 和原始 bytes；
+- NetworkTransport：执行请求的传输接口；
+- NetworkCallback：异步成功/失败回调；
+- NetworkCall：请求取消句柄；
+- RetryPolicy：重试策略契约；重试判断/间隔由宿主决定，不应误认为框架自动重试。
+
+**推荐接入方式**
+
+如果宿主已经有网络客户端，可以自己实现 NetworkTransport，把 Framework 请求对象映射到现有客户端；如果宿主希望使用本仓 OkHttp adapter，再额外引入 network-okhttp。
+
+**它不负责的事情**
+
+- base URL 和 endpoint 管理；
+- 登录态、Token 刷新和鉴权；
+- JSON/Proto 等序列化与反序列化；
+- DTO、领域模型和 Repository；
+- 统一错误码映射；
+- 缓存、重试执行、熔断、限流和网络可用性策略。
+
+不要把它误解成 Retrofit 替代品或开箱即用的业务 API SDK。它是可供宿主适配的底层传输契约。
+
+**安全和可靠性**
+
+- 仅允许可信 endpoint；对外部输入 URL 做校验，防止 SSRF/任意地址访问；
+- 处理好请求体和响应体大小限制；
+- 取消是尽力而为，不代表服务端一定没有收到请求；
+- 对 POST 等非幂等操作，重试前必须判断服务端幂等机制；
+- 不要在日志中输出 Authorization、Cookie 或敏感 body；
+- 明确回调线程，必要时由宿主切换到 UI 线程。
+
+### F. core:network-okhttp — 可选 OkHttp 传输适配器
+
+**解决的问题**
+
+为已经选择 OkHttp 的宿主提供 NetworkTransport 实现，避免每个项目重复写 request/response 映射和异步取消包装。
+
+**当前行为**
+
+- 实现 network-core 的 NetworkTransport；
+- 支持通过构造器注入宿主的 OkHttpClient；
+- 将通用 request 的 method、URL、headers、body、timeout 映射到 OkHttp；
+- 使用 OkHttp 异步 enqueue；
+- 将 HTTP 状态、headers、body bytes 转换成 NetworkResponse；
+- 返回 NetworkCall，底层取消对应 OkHttp Call。
+
+**接入建议**
+
+优先把宿主已经配置好的 OkHttpClient 注入 adapter，而不是无条件使用默认构造器。这样宿主可以保留连接池、TLS、代理、证书校验、DNS、拦截器和超时基线。
+
+~~~java
+OkHttpClient client = hostConfiguredOkHttpClient;
+NetworkTransport transport = new OkHttpNetworkTransport(client);
+~~~
+
+上面只展示构造关系；具体 import 和请求构造请以当前版本 sources JAR 为准。
+
+**与宿主网络栈共存**
+
+如果宿主使用 Retrofit，通常 Retrofit 本身也可能基于 OkHttp。不要为了使用这个 adapter 再创建第二套互不共享连接池和拦截器的 OkHttpClient。评估能否复用现有 client，或直接实现 NetworkTransport 连接已有调用层。
+
+**不负责的事情**
+
+Adapter 不替宿主决定 token 刷新、重试、缓存、JSON 解析、API 错误模型或业务日志策略。HTTP 4xx/5xx 属于收到的 HTTP response，不应未经约定就当作传输层 IOException。
+
+### G. core:uikit — 与业务领域无关的 Android View 组件
+
+**解决的问题**
+
+把可以跨业务复用的基础展示组件从 Finance 页面中抽离，让新项目可以复用列表行和轻量图表，而不必引入 Finance Activity、主题、行情模型或业务格式化器。
+
+**当前组件**
+
+| 组件 | 主要用途 | 宿主输入/负责内容 |
+|---|---|---|
+| UiRow / UiRowAdapter | 两列信息行、列表展示和 payload 更新 | 文案、数值字符串、tone 颜色、点击语义 |
+| LineChartView | 多序列时间/数值折线展示 | 数据点、系列、颜色、坐标/显示格式 |
+| CandleChartView | OHLCV 蜡烛图和选中回调 | 开高低收量数据、颜色和选中行为 |
+| SparklineView | 紧凑趋势线 | 数值序列、颜色和显示样式 |
+| DonutChartView | 带权重的环形分段 | 分段权重、颜色和图例文案 |
+
+**接入方式**
+
+这是 Android AAR，宿主需要有兼容的 Android 构建环境，并解析其 AndroidX RecyclerView API 依赖。它是传统 Android View 工具包，不是 Jetpack Compose 组件库。
+
+**设计边界**
+
+- 输入应是已整理的展示数据/原始数值，而不是 Finance 股票、基金等业务模型；
+- 文案、货币、日期、小数位和百分比格式由宿主决定；
+- 颜色由宿主传入，不假定 Finance 品牌色或全局 Theme；
+- 无内置导航、DI、网络请求或业务点击路由；
+- 无障碍描述、内容说明和本地化文案应由宿主补齐。
+
+**适合场景**
+
+- 需要 RecyclerView 中通用的两列数据行；
+- 需要简单趋势线、折线、蜡烛或环形图；
+- 希望复用 View 绘制实现，但保留宿主的数据层和设计系统。
+
+**不适合场景**
+
+- 项目全部使用 Compose 且不准备嵌入 Android View；
+- 需要高度定制的交互图表、复杂坐标轴、缩放/拖拽/无障碍体验；
+- 组件外观必须严格遵循某个完整设计系统但尚未提供主题适配。
+
+### H. NavCore 三件套：router-annotations、router-compiler、router-api
+
+这三个模块构成一套可选的编译期路由方案，不能把它们理解为三个互不相关的普通库。
+
+#### H1. router-annotations — 路由声明契约
+
+提供页面/服务/拦截器等编译期注解和元数据类型。业务模块通过注解声明路由，不需要在运行时手动维护所有页面字符串注册表。
+
+- 类型是编译期声明契约；
+- 业务模块需要能在编译期看到对应注解；
+- 不负责 Activity 启动、路由查找或导航执行；
+- 若只想用 Navigation Component 或自研路由，则完全不需要它。
+
+#### H2. router-compiler — 注解处理器
+
+在 Java 编译阶段读取 annotations 中的声明，生成模块级路由根类/服务元数据。
+
+- 通过 annotationProcessor 配置，不是普通运行时 implementation；
+- 每个业务模块需要提供 NAVCORE_MODULE_NAME，并保证名称与生成根类注册一致；
+- 当前生成根类命名规则为 NavCore$Root$<moduleName>；
+- 需要保留处理器 service registration 资源和增量处理器声明；
+- 不应只在 app 模块配置 processor：带有路由注解的业务模块必须实际运行处理器。
+
+#### H3. router-api — 路由运行时
+
+负责运行时路由查找、参数传递、页面跳转、拦截器/服务解析和依赖注入入口。它依赖 annotations，并且自身也有内部生成根类，不能随意删掉其处理器配置。
+
+**初始化顺序是关键**
+
+1. 业务模块编译生成各自根类；
+2. 宿主组合根收集/显式引用这些根类；
+3. 先注册模块根类；
+4. 再调用 NavCore 初始化；
+5. 页面调用导航 API。
+
+当前仓库的 RouterBootstrap 是宿主侧薄封装，示例在 core/ROUTER.md；它不是说每个外部宿主自动就有该类。移植时按指南复制/实现宿主自己的 bootstrap，并核对当前公开 API。
+
+**何时值得采用**
+
+- 多业务模块需要统一路由声明和跨模块导航；
+- 希望编译期生成注册表，减少散落的手工字符串映射；
+- 愿意在宿主组合根承担模块根注册和初始化。
+
+**何时不值得采用**
+
+- 项目很小，页面少，现有导航已足够；
+- 已经全面采用 Navigation Component，迁移成本大于收益；
+- 不希望维护 annotation processor / Java 编译配置。
+
+**接入注意事项**
+
+- processor 必须放在每个声明路由的 Java 模块；
+- 生成根类的 module name 必须和宿主注册清单一致；
+- 初始化前不能调用 NavCore singleton；
+- 必须先 register roots 再 init；
+- 不要用 navigation() 的返回值单独判断导航成功，遵循 callback 语义；
+- Release 必须验证 consumer-rules 和 R8；
+- 深链参数必须在页面层校验，不能直接信任外部输入。
+
+### 2.4 依赖选择建议
+
+| 新项目需求 | 推荐模块 |
+|---|---|
+| 只需要统一 Logger / Clock / debug 配置 | config |
+| 多模块共享基础 Result / error 类型 | kernel（或由其他模块传递引入） |
+| 需要内存缓存/请求合并原语 | store + kernel |
+| 页面可见时定时刷新 | runtime |
+| 想定义统一 HTTP transport 契约 | network-core |
+| 现有网络栈是 OkHttp，且希望复用 adapter | network-core + network-okhttp |
+| 只需要通用列表行/轻量图表 | uikit |
+| 想使用 NavCore 编译期路由 | router-annotations + router-compiler + router-api |
+| 已有成熟网络/导航/DI/Compose 体系 | 只挑适配得上的模块，不要整体替换 |
+
+**依赖原则：** Maven POM 中的传递依赖应由发布元数据表达。宿主不应为了修复缺失的传递依赖而长期手动添加一堆底层模块；如果发布 POM 不完整，应修复 Framework 发布配置，而不是让每个消费者各自打补丁。
+
 ## 3. 接入前准备
 
 ### 3.1 工具链基线
