@@ -10,11 +10,32 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** LiveStore 缓存治理单测：LRU 上限淘汰、TTL 内复用、失败保旧数据（直通执行器同步驱动）。 */
+/** LiveStore 缓存治理单测：TTL、LRU、并发合并、失效边界与队列拒绝。 */
 public class LiveStoreTest {
+
+    /** 手动推进任务的确定性执行器，避免并发测试依赖 sleep 或真实线程调度。 */
+    private static final class ManualExecutor implements Executor {
+        private final List<Runnable> tasks = new ArrayList<>();
+
+        @Override
+        public void execute(Runnable command) {
+            tasks.add(command);
+        }
+
+        void runAll() {
+            while (!tasks.isEmpty()) {
+                tasks.remove(0).run();
+            }
+        }
+
+        int size() {
+            return tasks.size();
+        }
+    }
 
     private LiveStore directStore() {
         return new LiveStore(Runnable::run, Runnable::run, EventLogger.NOOP);
@@ -57,6 +78,89 @@ public class LiveStoreTest {
             return "zero-again";
         }, false, noop);
         assertEquals(2, firstKeyFetches.get());
+    }
+
+    @Test
+    public void recentlyAccessedEntrySurvivesLruEviction() {
+        LiveStore store = directStore();
+        AtomicInteger key0Fetches = new AtomicInteger();
+        AtomicInteger key1Fetches = new AtomicInteger();
+        LiveState.Callback<String> noop = state -> { };
+
+        for (int i = 0; i < LiveStore.MAX_ENTRIES; i++) {
+            String key = "key-" + i;
+            store.load(key, "", 3_600_000, () -> {
+                if ("key-0".equals(key)) key0Fetches.incrementAndGet();
+                if ("key-1".equals(key)) key1Fetches.incrementAndGet();
+                return key;
+            }, false, noop);
+        }
+
+        // 命中 key-0 会刷新 LinkedHashMap 的访问顺序，使其成为最近使用项。
+        store.load("key-0", "", 3_600_000, () -> {
+            key0Fetches.incrementAndGet();
+            return "unexpected-refetch";
+        }, false, noop);
+        store.load("key-extra", "", 3_600_000, () -> "extra", false, noop);
+
+        store.load("key-0", "", 3_600_000, () -> {
+            key0Fetches.incrementAndGet();
+            return "unexpected-refetch";
+        }, false, noop);
+        store.load("key-1", "", 3_600_000, () -> {
+            key1Fetches.incrementAndGet();
+            return "key-1-reloaded";
+        }, false, noop);
+
+        assertEquals(1, key0Fetches.get());
+        assertEquals(2, key1Fetches.get());
+    }
+
+    @Test
+    public void concurrentLoadsForSameKeyShareOneFetchAndBothReceiveResult() {
+        ManualExecutor io = new ManualExecutor();
+        LiveStore store = new LiveStore(Runnable::run, io, EventLogger.NOOP);
+        AtomicInteger fetches = new AtomicInteger();
+        List<LiveState<String>> first = new ArrayList<>();
+        List<LiveState<String>> second = new ArrayList<>();
+
+        store.load("shared", "fallback", 60_000, () -> {
+            fetches.incrementAndGet();
+            return "shared-value";
+        }, false, first::add);
+        store.load("shared", "fallback", 60_000, () -> {
+            fetches.incrementAndGet();
+            return "unexpected-second-fetch";
+        }, false, second::add);
+
+        assertEquals(1, io.size());
+        assertEquals(0, fetches.get());
+        io.runAll();
+
+        assertEquals(1, fetches.get());
+        assertEquals(LiveState.Status.LIVE, first.get(first.size() - 1).status);
+        assertEquals(LiveState.Status.LIVE, second.get(second.size() - 1).status);
+        assertEquals("shared-value", first.get(first.size() - 1).data);
+        assertEquals("shared-value", second.get(second.size() - 1).data);
+    }
+
+    @Test
+    public void invalidatingInFlightKeyDetachesOldEntryAndAllowsFreshLoad() {
+        ManualExecutor io = new ManualExecutor();
+        LiveStore store = new LiveStore(Runnable::run, io, EventLogger.NOOP);
+        List<LiveState<String>> oldRequest = new ArrayList<>();
+        List<LiveState<String>> newRequest = new ArrayList<>();
+
+        store.load("quote:ABC", "fallback", 60_000, () -> "old-value", false, oldRequest::add);
+        store.invalidate("quote:");
+        store.load("quote:ABC", "fallback", 60_000, () -> "new-value", false, newRequest::add);
+
+        // 失效不会取消已提交的任务；新 load 使用新缓存条目，不与旧请求合并。
+        assertEquals(2, io.size());
+        io.runAll();
+
+        assertEquals("old-value", oldRequest.get(oldRequest.size() - 1).data);
+        assertEquals("new-value", newRequest.get(newRequest.size() - 1).data);
     }
 
     @Test

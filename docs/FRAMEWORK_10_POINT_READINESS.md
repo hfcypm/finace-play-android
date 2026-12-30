@@ -84,6 +84,17 @@ The `core-network-core` JVM test suite now covers request and response snapshot 
 
 These tests protect the transport-neutral data contracts without introducing a concrete HTTP client or changing the public API. The optional OkHttp adapter also has a delayed-response cancellation test that verifies cancellation reaches the in-flight call, is observable through `NetworkCall.isCancelled()`, and completes through the failure callback path. Callback race behavior across arbitrary host-provided transports remains a separate open validation item.
 
+### 3.4 LiveStore cache concurrency and invalidation tests
+
+The `core:store` suite now uses a manually advanced executor to test concurrency deterministically without sleeps or timing assumptions:
+
+- Two overlapping loads for the same key enqueue one fetch and both subscribers receive the same successful value.
+- Invalidating a key while its fetch is in flight detaches the old cache entry. The already submitted fetch is not cancelled, while a subsequent load creates a new entry and starts an independent fetch.
+- LRU access order is verified: a recently accessed entry survives the next capacity eviction, while the least recently used entry is reloaded.
+- Existing tests continue to cover the capacity ceiling, TTL reuse, stale-data preservation and rejected IO work.
+
+These tests describe the current invalidation contract; they do not claim that invalidation cancels in-flight network work. A future cancellable store API would require a separate public contract and host-consumer tests.
+
 ## 4. Required next gates before calling the Framework production-ready
 
 ### P0 — contract and artifact correctness
@@ -103,7 +114,7 @@ These tests protect the transport-neutral data contracts without introducing a c
 - [ ] Add copy-paste minimal examples for each public module.
 - [ ] Document router annotation processor setup separately from runtime dependency setup.
 - [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
-- [ ] Add tests for cache concurrency, invalidation races, capacity and rejected work.
+- [x] Add deterministic tests for same-key request coalescing, in-flight invalidation semantics, LRU access-order eviction, and rejected work.
 - [ ] Test runtime behavior across Activity/Fragment stop, restart, destroy and configuration changes.
 
 ### P2 — long-term engineering maturity
@@ -151,8 +162,8 @@ Before tagging a Framework release:
 
 The repository already has meaningful foundations: modular reusable candidates, an internal sample host, a separate Maven consumer build, local Maven publication, and CI coverage for architecture, publication, consumer build, tests and lint.
 
-The current iteration strengthens one concrete weakness by adding a source-level import boundary to the existing Gradle dependency gate.
+The current iteration strengthens the cache candidate with deterministic tests for concurrent subscribers, in-flight invalidation behavior, and access-order eviction.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, a minified external consumer, a second independent host, complete publication metadata review, and formal license/release governance remain acceptance work.
+It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
