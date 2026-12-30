@@ -17,7 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Theme-neutral RecyclerView adapter. Hosts own formatting, colors and click behavior. */
+/**
+ * RecyclerView adapter that renders a list of generic {@link UiRow} presentation models.
+ *
+ * <p>The host supplies already-formatted row content and remains responsible for mapping
+ * domain data, styling and navigation actions into these presentation rows.
+ */
 public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> {
     public interface OnRowClick { void onClick(UiRow row, int position); }
     private OnRowClick listener;
