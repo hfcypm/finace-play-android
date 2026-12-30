@@ -172,3 +172,23 @@ Do not introduce a large generic abstraction layer merely to satisfy this table.
 ## 8. Current decision
 
 **Do not rename or move the existing public classes yet.** The right next implementation task is a reference/API inventory followed by additive neutral contracts and compatibility adapters. This keeps the recently merged LiveStore guarantees intact while turning the semantic-boundary finding into a controlled migration rather than a risky rewrite.
+
+
+## 9. Phase 1 implementation progress — additive neutral state contract
+
+The first additive kernel contract is now implemented at:
+
+`core/kernel/src/main/java/com/finaceplay/android/core/kernel/state/DataState.java`
+
+It is a generic immutable `DataState<T, E>` with `IDLE`, `LOADING`, `SUCCESS`, `STALE` and `ERROR` states. The host owns the type and meaning of `E`. The kernel does not parse error codes, create user-facing messages, classify retryability or define authorization states.
+
+The new contract intentionally lives in a new package and does not modify or relocate the existing `ApiError`, `LiveState`, `EventLogger` or `RequestBudget` public types. This keeps the first step additive and limits compatibility risk.
+
+A JVM test suite uses a host-defined failure value to verify:
+- successful values and freshness metadata;
+- preservation of an arbitrary host failure without interpretation;
+- stale-data retention after a failed refresh;
+- immutable loading-state copies;
+- idle/loading states with nullable fallback data.
+
+**Scope limitation:** this does not yet make `:core:store` neutral. The existing `LiveStore` still uses Finance-shaped `ApiError`, `LiveState` and `EventLogger`. The next implementation step is a separate neutral store path or a carefully designed generic engine with a compatibility facade, followed by an independent Maven consumer test. No legacy public API should be removed or changed as part of that step.
