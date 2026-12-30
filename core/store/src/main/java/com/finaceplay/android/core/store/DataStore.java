@@ -98,6 +98,19 @@ public final class DataStore<K, T, E> {
         }
     }
 
+    /**
+     * Chooses the fallback delivered when a fetch fails without retained data.
+     * The default keeps each subscriber's own fallback; compatibility adapters
+     * may preserve a legacy first-subscriber policy.
+     */
+    public interface FallbackPolicy<T> {
+        T select(T firstSubscriberFallback, T currentSubscriberFallback);
+
+        static <T> FallbackPolicy<T> perSubscriber() {
+            return (first, current) -> current;
+        }
+    }
+
     private static final class Subscriber<T, E> {
         final T fallback;
         final DataState.Callback<T, E> callback;
@@ -125,6 +138,7 @@ public final class DataStore<K, T, E> {
     private final ErrorMapper<E> errorMapper;
     private final Diagnostics<K> diagnostics;
     private final CachePolicy<? super T> cachePolicy;
+    private final FallbackPolicy<T> fallbackPolicy;
     private final int maxEntries;
 
     /**
@@ -148,7 +162,7 @@ public final class DataStore<K, T, E> {
             ErrorMapper<E> errorMapper,
             Diagnostics<K> diagnostics) {
         this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
-                CachePolicy.defaults());
+                CachePolicy.defaults(), FallbackPolicy.perSubscriber());
     }
 
     /**
@@ -165,6 +179,23 @@ public final class DataStore<K, T, E> {
             ErrorMapper<E> errorMapper,
             Diagnostics<K> diagnostics,
             CachePolicy<? super T> cachePolicy) {
+        this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
+                cachePolicy, FallbackPolicy.perSubscriber());
+    }
+
+    /**
+     * Full compatibility constructor for hosts that need explicit cache and
+     * subscriber-fallback semantics.
+     */
+    public DataStore(
+            Executor ioExecutor,
+            Executor callbackExecutor,
+            TimeSource timeSource,
+            int maxEntries,
+            ErrorMapper<E> errorMapper,
+            Diagnostics<K> diagnostics,
+            CachePolicy<? super T> cachePolicy,
+            FallbackPolicy<T> fallbackPolicy) {
         this.ioExecutor = Objects.requireNonNull(ioExecutor, "ioExecutor");
         this.callbackExecutor = Objects.requireNonNull(callbackExecutor, "callbackExecutor");
         this.timeSource = Objects.requireNonNull(timeSource, "timeSource");
@@ -175,6 +206,7 @@ public final class DataStore<K, T, E> {
         this.maxEntries = maxEntries;
         this.diagnostics = diagnostics != null ? diagnostics : Diagnostics.noop();
         this.cachePolicy = Objects.requireNonNull(cachePolicy, "cachePolicy");
+        this.fallbackPolicy = Objects.requireNonNull(fallbackPolicy, "fallbackPolicy");
     }
 
     /**
@@ -374,9 +406,11 @@ public final class DataStore<K, T, E> {
         // hold the cache monitor or block other subscribers from joining.
         E mappedFailure = failure == null ? null : errorMapper.map(failure);
         boolean retainedData;
+        T firstSubscriberFallback;
         synchronized (entry) {
             entry.pending = false;
             subscribers = new ArrayList<>(entry.subscribers);
+            firstSubscriberFallback = subscribers.isEmpty() ? fallback : subscribers.get(0).fallback;
             entry.subscribers.clear();
             if (failure == null) {
                 entry.data = value;
@@ -405,7 +439,9 @@ public final class DataStore<K, T, E> {
                     ? state
                     : retainedData
                             ? state
-                            : DataState.error(subscriber.fallback, mappedFailure);
+                            : DataState.error(
+                                    fallbackPolicy.select(firstSubscriberFallback, subscriber.fallback),
+                                    mappedFailure);
             dispatch(subscriber.callback, delivered);
         }
     }
