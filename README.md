@@ -64,6 +64,7 @@ This repository is being evolved into a reusable Android foundation. The product
 - Android CI learning guide: [docs/ANDROID_CI_GUIDE.md](docs/ANDROID_CI_GUIDE.md)
 - Framework architecture and migration plan: [docs/ANDROID_FRAMEWORK_BLUEPRINT.md](docs/ANDROID_FRAMEWORK_BLUEPRINT.md)
 - Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
+- Detailed new-project migration and integration guide: [core/NEW_PROJECT_INTEGRATION.md](core/NEW_PROJECT_INTEGRATION.md)
 - Independent consumer sample: [sample/README.md](sample/README.md)
 
 The independent host sample depends only on `:core:config`, `:core:runtime`, and `:core:uikit`; it does not depend on finance repositories, endpoint catalogs, business models, or feature modules.
