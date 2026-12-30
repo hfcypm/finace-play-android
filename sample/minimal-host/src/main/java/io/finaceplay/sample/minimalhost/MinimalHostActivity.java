@@ -7,7 +7,6 @@ import android.widget.TextView;
 import com.finaceplay.android.core.config.FrameworkConfig;
 import com.finaceplay.android.core.network.core.NetworkRequest;
 import com.finaceplay.android.core.network.core.NetworkTransport;
-import com.finaceplay.android.core.kernel.state.DataState;
 import com.finaceplay.android.core.store.DataStore;
 
 /**
