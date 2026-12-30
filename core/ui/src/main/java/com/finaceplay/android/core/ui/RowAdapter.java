@@ -20,6 +20,9 @@ import java.util.Objects;
  * P2：改用 ListAdapter + DiffUtil 增量刷新（此前 setRows 全量 notifyDataSetChanged，
  * 15 秒轮询时整表重绑闪烁）。同一标的以 code+title 认定同一行，展示字段全等才算内容未变；
  * tag 不参与内容比较（点击载荷由绑定时捕获的最新行提供）。
+ 
+ *
+ * Finance 产品 UI 与导航层：该类型属于当前 Finance 应用的页面承载、参数传递、导航适配或兼容展示组件。Activity/导航与生命周期由宿主集成，页面参数对象应保持轻量且只表达页面输入；通用可复用图表/列表能力优先沉淀在 core:uikit。该模块依赖 Finance 产品 UI 语义，不等同于宿主无关的基础 UI Framework。
  */
 public final class RowAdapter extends ListAdapter<DisplayRow, RowAdapter.Holder> {
 
