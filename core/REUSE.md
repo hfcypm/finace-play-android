@@ -8,7 +8,7 @@ The goal is to turn `core/` into a layered reusable Android foundation without b
 
 | Tier | Modules | Reuse contract |
 |---|---|---|
-| Tier 0 · platform-neutral | `:core:config`, `:core:kernel`, `:core:store`, `:core:network-core` | Pure JVM contracts; no Android, OkHttp, or product dependency. |
+| Tier 0 · platform-neutral | `:core:config`, neutral APIs in `:core:kernel` / `:core:store`, `:core:network-core` | JVM contracts have no Android/OkHttp dependency. Kernel/store still retain explicitly documented Finance compatibility types; new hosts should use the neutral APIs. |
 | Tier 0 · transport adapter | `:core:network-okhttp` | Optional async OkHttp implementation of network-core; host may supply another adapter instead. |
 | Tier 0 · Android runtime | `:core:runtime` | Lifecycle-bound scheduling with injectable scheduler, clock and interval policy. Requires AndroidX Lifecycle. |
 | Tier 0 · UI primitives | `:core:uikit` | Domain-neutral RecyclerView row adapter and Line/Candle/Sparkline/Donut Views; host provides values, colors and formatting. |
