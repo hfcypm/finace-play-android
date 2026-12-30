@@ -44,7 +44,7 @@ The neutral contracts are:
 | `DiagnosticLogger` | Minimal host-owned diagnostic sink contract. |
 | `DataStore<K,T,E>` | Cache/coalescing mechanics with host-owned executors, clock, errors, cache policy, fallback policy and diagnostics. |
 
-The existing `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` names remain available for compatibility. Their documentation now identifies their Finance-specific defaults and intended legacy role. `RequestBudget` delegates its counting algorithm to neutral `RequestLimiter`; `EventLogger` implements `DiagnosticLogger` and allows a host to configure retention, timezone and clock. Generic Framework code should not depend on Finance error classification or UI presentation.
+The existing `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` names remain available for compatibility. Their documentation now identifies their Finance-specific defaults and intended legacy role. `RequestBudget` delegates its counting algorithm to neutral `RequestLimiter`; `EventLogger.asDiagnosticLogger()` exposes the neutral `DiagnosticLogger` adapter and allows a host to configure retention, timezone and clock. Generic Framework code should not depend on Finance error classification or UI presentation.
 
 This is an additive semantic separation, not a destructive package move. Removing legacy types from the published kernel artifact would be a breaking API change and is deliberately not bundled into this migration.
 
