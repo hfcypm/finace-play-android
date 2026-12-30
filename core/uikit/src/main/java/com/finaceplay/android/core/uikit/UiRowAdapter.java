@@ -35,7 +35,7 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
                 return a.title.equals(b.title) && a.subtitle.equals(b.subtitle);
             }
             @Override public boolean areContentsTheSame(@NonNull UiRow a, @NonNull UiRow b) {
-                return a.tone == b.tone && a.title.equals(b.title) && a.subtitle.equals(b.subtitle)
+                return Objects.equals(a.tone, b.tone) && a.title.equals(b.title) && a.subtitle.equals(b.subtitle)
                     && a.value.equals(b.value) && a.description.equals(b.description);
             }
         });
