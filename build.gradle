@@ -51,28 +51,33 @@ final List<String> forbiddenFrameworkImports = [
     /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.FinacePlayApplication\s*;?\s*$/
 ]
 
+// Resolve source inputs during configuration. The task action below only reads
+// declared files and immutable patterns; it does not call back into the Gradle
+// script model, keeping it compatible with the configuration cache.
+final Map<String, List<File>> frameworkSourceFiles = reusableFrameworkModules.collectEntries { modulePath ->
+    File sourceRoot = rootProject.file(modulePath.replace(':', '/').replaceFirst('^/', ''))
+        .toPath().resolve('src/main').toFile()
+    List<File> files = sourceRoot.exists()
+        ? fileTree(sourceRoot).matching { include '**/*.java', '**/*.kt' }.files.toList().sort { it.path }
+        : []
+    [(modulePath): files]
+}
+
 tasks.register('verifyFrameworkSourceIsolation') {
     group = 'verification'
     description = 'Rejects source imports from Finance product modules inside reusable Framework modules.'
     inputs.property('frameworkModules', reusableFrameworkModules.toList().sort())
     inputs.property('forbiddenImportPatterns', forbiddenFrameworkImports.collect { it.toString() })
+    inputs.files(frameworkSourceFiles.values().flatten())
 
-    doLast {
+    doLast { task ->
         List<String> violations = []
-        reusableFrameworkModules.each { modulePath ->
-            File moduleDir = rootProject.file(modulePath.replace(':', '/').replaceFirst('^/', ''))
-            File sourceRoot = new File(moduleDir, 'src/main')
-            if (!sourceRoot.exists()) {
-                return
-            }
-            fileTree(sourceRoot) {
-                include '**/*.java'
-                include '**/*.kt'
-            }.files.each { sourceFile ->
+        frameworkSourceFiles.each { modulePath, sourceFiles ->
+            sourceFiles.each { sourceFile ->
                 String source = sourceFile.getText('UTF-8')
                 forbiddenFrameworkImports.each { pattern ->
-                    if (source =~ pattern) {
-                        violations.add("${modulePath}: ${rootProject.relativePath(sourceFile)} matches forbidden Finance import pattern")
+                    if (pattern.matcher(source).find()) {
+                        violations.add("${modulePath}: ${sourceFile.path} matches forbidden Finance import pattern")
                     }
                 }
             }
@@ -80,7 +85,7 @@ tasks.register('verifyFrameworkSourceIsolation') {
         if (!violations.isEmpty()) {
             throw new GradleException('Framework source isolation violations:\n - ' + violations.unique().sort().join('\n - '))
         }
-        logger.lifecycle("Framework source isolation verified across ${reusableFrameworkModules.size()} reusable modules.")
+        task.logger.lifecycle("Framework source isolation verified across ${frameworkSourceFiles.size()} reusable modules.")
     }
 }
 
