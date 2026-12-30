@@ -365,4 +365,81 @@ public class DataStoreTest {
         assertEquals(2, aFetches.get());
     }
 
+
+    @Test
+    public void nullSuccessIsDeliveredButNotReusedByDefaultPolicy() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 4);
+        AtomicInteger fetches = new AtomicInteger();
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return null;
+        }, false, states::add);
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "second";
+        }, false, states::add);
+
+        assertEquals(2, fetches.get());
+        assertEquals("second", states.get(states.size() - 1).data);
+    }
+
+    @Test
+    public void hostCanExplicitlyCacheNullValues() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore.CachePolicy<String> cacheNulls = new DataStore.CachePolicy<String>() {
+            @Override public boolean shouldCache(String value) { return true; }
+            @Override public boolean isFresh(long now, long updatedAt, long ttl) {
+                return now >= updatedAt && now - updatedAt < ttl;
+            }
+        };
+        DataStore<String, String, String> store = new DataStore<>(
+                Runnable::run, Runnable::run, clock, 4, Throwable::getMessage,
+                DataStore.Diagnostics.noop(), cacheNulls);
+        AtomicInteger fetches = new AtomicInteger();
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return null;
+        }, false, states::add);
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "unexpected";
+        }, false, states::add);
+
+        assertEquals(1, fetches.get());
+        assertEquals(DataState.Status.SUCCESS, states.get(states.size() - 1).status);
+        assertEquals(null, states.get(states.size() - 1).data);
+    }
+
+    @Test
+    public void hostCanPreserveLegacyClockRollbackFreshness() {
+        MutableClock clock = new MutableClock(100L);
+        DataStore.CachePolicy<String> legacyTime = new DataStore.CachePolicy<String>() {
+            @Override public boolean shouldCache(String value) { return value != null; }
+            @Override public boolean isFresh(long now, long updatedAt, long ttl) {
+                return now - updatedAt < ttl;
+            }
+        };
+        DataStore<String, String, String> store = new DataStore<>(
+                Runnable::run, Runnable::run, clock, 4, Throwable::getMessage,
+                DataStore.Diagnostics.noop(), legacyTime);
+        AtomicInteger fetches = new AtomicInteger();
+
+        store.load("clock", "", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "cached";
+        }, false, state -> { });
+        clock.now = 50L;
+        store.load("clock", "", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "unexpected";
+        }, false, state -> { });
+
+        assertEquals(1, fetches.get());
+    }
+
 }
