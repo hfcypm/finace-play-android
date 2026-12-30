@@ -22,7 +22,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** derivatives 域仓库（对应 modules/derivatives/queries.ts，含期货与期权）。 */
+/** derivatives 域仓库（对应 modules/derivatives/queries.ts，含期货与期权）。 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
+ */
 public final class DerivativesRepository extends BaseRepository {
     public DerivativesRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);

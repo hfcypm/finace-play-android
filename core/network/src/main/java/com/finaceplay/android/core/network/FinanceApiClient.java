@@ -22,6 +22,9 @@ import java.util.Map;
  * <p>职责拆分（行为与拆分前逐字一致）：查询编解码 {@link QueryCodec}、信封解析
  * {@link EnvelopeCodec}、准入校验 {@link EndpointGuard}、限流预算 {@link RequestBudget}；
  * 本类只负责编排（准入→预算→传输→重试）。原静态入口保留为委托，现有调用方无需改动。
+ 
+ *
+ * Finance 产品网络适配层：本模块实现产品 API 客户端及其 HTTP 传输/协议适配，负责把业务调用转换为请求、处理响应信封并执行产品级边界校验。通用请求/响应/取消契约属于 core:network-core；OkHttp 是可选传输实现。宿主不应因使用通用 Framework 而被迫依赖 FinanceApiClient 或 Finance endpoint。
  */
 public class FinanceApiClient {
 

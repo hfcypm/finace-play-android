@@ -2,7 +2,10 @@ package com.finaceplay.android.core.model;
 
 import com.google.gson.JsonElement;
 
-/** market 域模型（对应 fiance-play src/modules/market/types.ts）。缺失值用 null，不用 0 代替。 */
+/** market 域模型（对应 fiance-play src/modules/market/types.ts）。缺失值用 null，不用 0 代替。 
+ *
+ * Finance 产品领域模型层：Models 定义页面与业务层消费的数据结构，Mappers 负责把服务端 JSON 的字段差异、缺失值和兼容格式集中转换为稳定的应用内表示。调用方应优先使用归一化后的模型，不应在 Activity/View 中重复解析原始 JSON；这些类型是当前 Finance 产品契约，不自动构成通用 SDK API。
+ */
 public final class MarketModels {
     private MarketModels() {
     }

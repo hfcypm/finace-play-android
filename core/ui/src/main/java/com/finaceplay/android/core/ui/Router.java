@@ -18,6 +18,9 @@ import com.finaceplay.android.core.common.RouteKeys;
  * 字符串类名 Intent 的旧路径（绞杀者过渡，保证深链与清单注册行为不变）。
  * 标的分类规则与 Web shell 一致：期权后缀→期权、期货交易所后缀→期货、
  * .OF→基金、.TI / 000xxx.SH / 399xxx.SZ / 899xxx.BJ→指数，其余→股票。
+ 
+ *
+ * Finance 产品 UI 与导航层：该类型属于当前 Finance 应用的页面承载、参数传递、导航适配或兼容展示组件。Activity/导航与生命周期由宿主集成，页面参数对象应保持轻量且只表达页面输入；通用可复用图表/列表能力优先沉淀在 core:uikit。该模块依赖 Finance 产品 UI 语义，不等同于宿主无关的基础 UI Framework。
  */
 public final class Router {
     public static final String ACT_DASHBOARD = "com.finaceplay.android.feature.dashboard.DashboardActivity";

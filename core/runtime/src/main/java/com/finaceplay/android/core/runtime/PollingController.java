@@ -22,24 +22,29 @@ import java.util.TimeZone;
  * stopped and is cancelled when it is destroyed. Scheduling and time policies are host-owned.
  */
 public final class PollingController {
+    /** Abstraction over delayed task execution; the host may inject a deterministic scheduler. */
     public interface Scheduler {
         void post(Runnable runnable, long delayMs);
         void remove(Runnable runnable);
     }
 
+    /** Supplies the current wall-clock time used by clock and interval policies. */
     public interface TimeSource {
         long nowMillis();
     }
 
+    /** Resolves a task's next delay; non-positive results pause that task until a later resume. */
     public interface IntervalPolicy {
         /** Return zero or a negative value to pause this task. */
         long resolveInterval(String key, long requestedMs, long nowMs);
     }
 
+    /** Converts a timestamp into host-presentable clock text. */
     public interface ClockFormatter {
         String format(long nowMs);
     }
 
+    /** Handle returned for explicit cancellation and cancellation-state inspection. */
     public interface TaskHandle {
         void cancel();
         boolean isCancelled();
@@ -104,16 +109,19 @@ public final class PollingController {
     private boolean started;
     private boolean destroyed;
 
+    /** Creates a controller using a Handler-backed scheduler and default policies. */
     public PollingController(LifecycleOwner owner, Handler handler) {
         this(owner, new HandlerScheduler(handler), IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER, SYSTEM_TIME);
     }
 
+    /** Creates a Handler-backed controller with host-defined interval and clock policies. */
     public PollingController(LifecycleOwner owner, Handler handler,
                              IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
         this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter, SYSTEM_TIME);
     }
 
     /** Compatibility overload for hosts that already provide a scheduler. */
+    /** Creates a controller with a host scheduler and default interval/clock policies. */
     public PollingController(LifecycleOwner owner, Scheduler scheduler) {
         this(owner, scheduler, IDENTITY_POLICY, DEFAULT_CLOCK_FORMATTER, SYSTEM_TIME);
     }
@@ -165,6 +173,7 @@ public final class PollingController {
         return task;
     }
 
+    /** Updates the supplied TextView once per second while the lifecycle owner is started. */
     public void startClock(TextView textView) {
         if (textView == null || destroyed) return;
         Task task = new Task(
@@ -231,6 +240,7 @@ public final class PollingController {
         }
     }
 
+    /** Permanently cancels registered work; subsequent scheduling requests are ignored. */
     public void destroy() {
         if (destroyed) return;
         destroyed = true;

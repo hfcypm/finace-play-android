@@ -1,10 +1,10 @@
 package com.finaceplay.android.core.common;
 
 /**
- * 端点路径常量（由 {@link EndpointCatalog} 的 130 条登记逐条生成，禁止手改漂移）：
- * 仓储与页面不得再散写 "/api/..." 字面量——路径拼写错误应在编译期暴露，
- * 而不是运行时被 EndpointGuard 以「接口未登记」拒绝。
- * 一致性由 EndpointsTest 逐条断言（常量集合 == 目录登记集合）。
+ * Finance product endpoint constants and path helpers used by the API/data layers.
+ *
+ * <p>Keep endpoint construction centralized here so callers do not scatter backend paths or
+ * query conventions through repositories and presentation code.
  */
 public final class Endpoints {
     private Endpoints() {

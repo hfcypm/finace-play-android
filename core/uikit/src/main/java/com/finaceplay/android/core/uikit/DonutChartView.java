@@ -13,7 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generic donut chart. Segment labels are descriptive only; hosts provide colors and values.
+ * Lightweight View for visualizing proportional segments as a donut chart.
+ *
+ * <p>The host determines segment meaning, labels, colors and value formatting. The component
+ * only renders the presentation data and does not calculate business-level allocations.
  */
 public final class DonutChartView extends View {
     public static final class Segment {

@@ -13,7 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Minimal domain-neutral sparkline. All input values are finite doubles.
+ * Compact View for rendering a small trend line without full chart axes or domain semantics.
+ *
+ * <p>The host prepares the ordered values and supplies styling; this component is intended for
+ * inline summaries such as cards and list rows rather than interactive chart analysis.
  */
 public final class SparklineView extends View {
     private final List<Double> values = new ArrayList<>();

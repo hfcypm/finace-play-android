@@ -6,7 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 交易日期纯业务规则（1:1 移植自 fiance-play src/domain/calendar.ts）。无网络、无 UI 依赖。
+ * Finance calendar-domain helpers for interpreting trading-day and market-session dates.
+ *
+ * <p>These rules are product-specific and should be kept out of the generic runtime scheduler.
+ * Callers should use this domain layer rather than duplicating date-boundary assumptions in UI.
  */
 public final class CalendarDomain {
     private static final ZoneOffset SH = ZoneOffset.ofHours(8);

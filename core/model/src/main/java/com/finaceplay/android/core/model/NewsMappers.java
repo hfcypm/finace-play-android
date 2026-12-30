@@ -10,7 +10,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** news 域 mapper（1:1 移植自 fiance-play src/modules/news/mapper.ts），含快讯增量游标与去重合并。 */
+/** news 域 mapper（1:1 移植自 fiance-play src/modules/news/mapper.ts），含快讯增量游标与去重合并。 
+ *
+ * Finance 产品领域模型层：Models 定义页面与业务层消费的数据结构，Mappers 负责把服务端 JSON 的字段差异、缺失值和兼容格式集中转换为稳定的应用内表示。调用方应优先使用归一化后的模型，不应在 Activity/View 中重复解析原始 JSON；这些类型是当前 Finance 产品契约，不自动构成通用 SDK API。
+ */
 public final class NewsMappers {
     private NewsMappers() {
     }

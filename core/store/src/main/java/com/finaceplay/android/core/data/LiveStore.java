@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class LiveStore {
 
+    /** Performs one data load; checked API failures are represented by {@link ApiError}. */
     public interface Fetcher<T> {
         T fetch() throws ApiError;
     }
@@ -50,14 +51,20 @@ public final class LiveStore {
     private final Executor main;
     private final EventLogger logger;
 
+    /** Creates a store with the default bounded IO executor and a no-op event logger. */
     public LiveStore(Executor mainExecutor) {
         this(mainExecutor, null, EventLogger.NOOP);
     }
 
+    /** Creates a store with the default bounded IO executor and the supplied logger. */
     public LiveStore(Executor mainExecutor, EventLogger logger) {
         this(mainExecutor, null, logger);
     }
 
+    /**
+     * Creates a store with separately injectable callback and IO executors.
+     * A null IO executor selects the bounded default; a null main executor uses direct execution.
+     */
     public LiveStore(Executor mainExecutor, Executor io, EventLogger logger) {
         this.io = io != null ? io : defaultIo();
         this.main = mainExecutor != null ? mainExecutor : Runnable::run;
@@ -82,10 +89,23 @@ public final class LiveStore {
         );
     }
 
+    /** Returns the executor used for blocking fetch operations. */
     public Executor ioExecutor() {
         return io;
     }
 
+    /**
+     * Loads data using a bounded LRU cache and coalesces concurrent requests for the same key.
+     * A fresh cached value is emitted unless {@code force} is true; stale data remains available
+     * if a refresh fails. All callbacks are dispatched through the configured main executor.
+     *
+     * @param key stable cache identity including every parameter that changes the result
+     * @param fallback value emitted while no cached result is available
+     * @param staleMs freshness window in milliseconds
+     * @param fetcher operation executed on the IO executor
+     * @param force bypasses the fresh-cache shortcut and requests a refresh
+     * @param callback receives the initial and terminal states
+     */
     public <T> void load(String key, T fallback, long staleMs, Fetcher<T> fetcher,
                          boolean force, LiveState.Callback<T> callback) {
         Entry<T> entry = entry(key, fallback);
@@ -183,6 +203,7 @@ public final class LiveStore {
 
     /**
      * 一次性取数（快讯增量刷新/翻页等不走缓存的请求），仍经 IO 执行并回主线程。
+     * Executes a one-off fetch without reading or writing the keyed cache.
      */
     public <T> void fetchOnce(Fetcher<T> fetcher, LiveState.Callback<T> callback) {
         try {
@@ -204,6 +225,7 @@ public final class LiveStore {
         }
     }
 
+    /** Removes all cache entries whose keys begin with the supplied prefix. */
     public void invalidate(String keyPrefix) {
         synchronized (entries) {
             entries.keySet().removeIf(k -> k.startsWith(keyPrefix));
@@ -211,6 +233,7 @@ public final class LiveStore {
         logger.log("cache", "invalidate-prefix " + EventLogger.shortHash(keyPrefix));
     }
 
+    /** Removes every cached entry; in-flight fetch callbacks may still complete. */
     public void invalidateAll() {
         synchronized (entries) {
             entries.clear();

@@ -7,8 +7,10 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * 通用格式化工具（A 股口径：红涨绿跌、人民币、上海时区）。
- * 1:1 移植自 fiance-play src/lib/format.ts；缺失值统一展示 {@code --}，null 绝不展示为 0。
+ * Finance-domain formatting helpers for values shown by the Android product UI.
+ *
+ * <p>Formatting policy belongs to the product layer because units, precision, placeholders and
+ * financial display conventions are domain decisions rather than generic UI-kit behavior.
  */
 public final class Format {
     public static final String Dash = "--";

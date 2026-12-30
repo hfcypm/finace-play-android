@@ -13,7 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generic multi-series line chart. Coordinates are supplied by the host.
+ * Lightweight View for rendering a line series supplied by the host application.
+ *
+ * <p>The view is a presentation primitive: data preparation, units, labels, colors and the
+ * meaning of each point belong to the caller. It does not fetch data or interpret a domain model.
  */
 public final class LineChartView extends View {
     public static final class Point {

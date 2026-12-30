@@ -20,7 +20,10 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/** 通用 UI 绑定工具：LiveGate/SourceBadge 语义、数值着色（红涨绿跌）、复制与外链。 */
+/** 通用 UI 绑定工具：LiveGate/SourceBadge 语义、数值着色（红涨绿跌）、复制与外链。 
+ *
+ * Finance 产品 UI 与导航层：该类型属于当前 Finance 应用的页面承载、参数传递、导航适配或兼容展示组件。Activity/导航与生命周期由宿主集成，页面参数对象应保持轻量且只表达页面输入；通用可复用图表/列表能力优先沉淀在 core:uikit。该模块依赖 Finance 产品 UI 语义，不等同于宿主无关的基础 UI Framework。
+ */
 public final class Ui {
     private Ui() {
     }

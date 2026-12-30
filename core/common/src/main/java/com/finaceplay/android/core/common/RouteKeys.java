@@ -1,6 +1,11 @@
 package com.finaceplay.android.core.common;
 
-/** 跨模块 Intent / 参数常量（对应 Web 路由参数：/stock/[code]、/fund/[code] 等）。 */
+/**
+ * Shared argument-key constants used when Finance screens pass navigation parameters.
+ *
+ * <p>Centralizing keys keeps callers and destination screens aligned; these keys are part of
+ * the product navigation contract and are distinct from the optional NavCore framework API.
+ */
 public final class RouteKeys {
     public static final String EXTRA_CODE = "code";
     public static final String EXTRA_THCODE = "thscode";

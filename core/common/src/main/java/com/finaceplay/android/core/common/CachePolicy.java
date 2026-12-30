@@ -4,7 +4,11 @@ import java.util.Calendar;
 import java.util.TimeZone;
 
 /**
- * 查询缓存与轮询策略（1:1 移植自 fiance-play src/core/query/policy.ts）。
+ * Defines product-specific cache freshness rules for Finance API resources.
+ *
+ * <p>Repository and data-client code consults this policy when deciding whether cached values
+ * may be reused. It is not a generic cache implementation; generic storage mechanics live in
+ * the store layer.
  */
 public final class CachePolicy {
     private CachePolicy() {

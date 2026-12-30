@@ -1,7 +1,11 @@
 package com.finaceplay.android.core.uikit;
 
 /**
- * Immutable, domain-neutral row presentation model. Values are already formatted by the host.
+ * Immutable presentation row consumed by {@link UiRowAdapter}.
+ *
+ * <p>This model intentionally carries display-oriented values rather than Finance domain
+ * objects, keeping the UI kit reusable by independent host applications.
+ * Values are already formatted by the host.
  */
 public final class UiRow {
     public enum Tone {POSITIVE, NEGATIVE, NEUTRAL, ACCENT}

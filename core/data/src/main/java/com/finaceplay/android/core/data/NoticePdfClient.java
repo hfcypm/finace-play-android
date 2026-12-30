@@ -20,6 +20,9 @@ import java.util.regex.Pattern;
  * 公告原文 PDF 解析（1:1 移植 server api/notice-pdf）：
  * 仅允许白名单域名、最多 4 次手动重定向逐跳校验、GBK 外壳提取 otherSource/pdfsource、
  * %PDF- 魔数校验、≤25MB。产物为内存字节（Web 端由 PDF.js 渲染，Android 端写入缓存文件后由 PdfViewer 打开）。
+ 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
  */
 public final class NoticePdfClient {
     private static final Set<String> ALLOWED_HOSTS = Set.of(

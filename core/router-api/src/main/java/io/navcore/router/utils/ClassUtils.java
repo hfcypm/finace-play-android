@@ -240,7 +240,10 @@ public class ClassUtils {
 
     /**
      * 判断系统是否为YunOS系统
-     */
+     
+ *
+ * NavCore 运行时边界：该工具负责从当前应用 APK/DEX 路径发现指定包下的类，供路由初始化阶段查找生成的 Root/Group。它依赖 Android 运行环境和 NavCore 执行器，不是通用 JVM 类扫描器。
+ */
     private static boolean isYunOS() {
         try {
             String version = System.getProperty("ro.yunos.version");
