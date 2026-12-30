@@ -150,10 +150,12 @@ public final class LiveStore {
     }
 
     /** Performs a one-shot fetch without reading or populating the keyed cache. */
+    @SuppressWarnings("unchecked")
     public <T> void fetchOnce(Fetcher<T> fetcher, LiveState.Callback<T> callback) {
         Objects.requireNonNull(fetcher, "fetcher");
         Objects.requireNonNull(callback, "callback");
-        store.fetchOnce(null, fetcher::fetch, state -> callback.onResult(toLiveState(state)));
+        store.fetchOnce(null, fetcher::fetch,
+                state -> callback.onResult(toLiveState((DataState<T, ApiError>) (DataState<?, ?>) state)));
     }
 
     /** Removes every cache key beginning with the supplied Finance key prefix. */
