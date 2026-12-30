@@ -31,7 +31,7 @@ A score should not be raised just because documentation exists. Each item needs 
 |---|---|---|
 | `:core:config` | Host-supplied immutable configuration contracts | JVM-only; no Android Context or global singleton |
 | `:core:kernel` | Platform-neutral result/error/logging primitives | JVM-only; `kernel.state.DataState<T,E>` is now an additive host-neutral state contract; legacy Finance-shaped types remain for compatibility |
-| `:core:store` | Bounded cache and request coalescing | Document capacity, TTL, invalidation, concurrency and cancellation; **neutral error/state integration remains open** |
+| `:core:store` | Bounded cache and request coalescing | `DataStore<K,T,E>` is the new host-neutral path; legacy Finance-shaped `LiveStore` remains for compatibility |
 | `:core:runtime` | Lifecycle-aware scheduling | AndroidX Lifecycle is a deliberate dependency |
 | `:core:network-core` | Transport-neutral request/response/cancellation contracts | No auth, endpoints, JSON stack or retry execution policy |
 | `:core:network-okhttp` | Optional OkHttp transport adapter | Host may implement another NetworkTransport |
@@ -118,7 +118,24 @@ The kernel now exposes `com.finaceplay.android.core.kernel.state.DataState<T, E>
 - Stale data and the host-owned failure value can be retained together after a failed refresh.
 - Existing `LiveState` and `ApiError` APIs are unchanged. This is an additive first step, not yet a migration of `:core:store`.
 
-JVM tests use a host-defined failure value to verify that the kernel preserves it without interpreting it. The generic store path, host-controlled clock, diagnostic sink and independent consumer integration remain open.
+JVM tests use a host-defined failure value to verify that the kernel preserves it without interpreting it. The first neutral store implementation and independent consumer wiring are now added in this iteration; CI evidence is still required before treating the integration as validated.
+
+
+### 3.7 Host-neutral DataStore implementation
+
+The `:core:store` module now adds `com.finaceplay.android.core.store.DataStore<K,T,E>` alongside the existing Finance-facing `LiveStore`. The legacy class and its callers are unchanged.
+
+The new path provides:
+
+- Generic cache keys and host-defined data/error types; fetch failures are mapped through the host's `ErrorMapper<E>`.
+- Host-injected IO and callback executors, `TimeSource`, cache capacity and optional diagnostics sink. The store creates and owns no threads.
+- TTL reuse, bounded access-order LRU eviction, same-key request coalescing, one-shot fetches and exact-key/all-entry invalidation.
+- Stale-data retention after failed refreshes. Each coalesced subscriber retains its own fallback value when no cached value exists.
+- Explicit invalidation semantics: already submitted work is not cancelled and may still complete for its original subscribers; subsequent loads use a new cache entry.
+
+The new JVM suite covers injected-clock TTL boundaries, request coalescing, subscriber-specific fallbacks, stale retention, configurable LRU capacity, in-flight invalidation, executor rejection and one-shot isolation. The standalone `sample/minimal-host` now consumes the published `core-store` Maven artifact and instantiates `DataStore<String,String,String>` without Finance types.
+
+This is an additive neutral path, not a migration of Finance's existing `LiveStore`. Cancellation, lifecycle-aware subscription management, prefix invalidation, cache persistence and a compatibility adapter for existing Finance consumers remain out of scope for this first iteration. The independent host build and test evidence must pass CI before this integration is considered verified.
 
 ## 4. Required next gates before calling the Framework production-ready
 
@@ -126,7 +143,7 @@ JVM tests use a host-defined failure value to verify that the kernel preserves i
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
-- [ ] Complete neutral kernel contracts and compatibility adapters for Finance-specific error/state/diagnostics/rate-limit policy; the additive `DataState<T,E>` contract is in place, while neutral store integration and independent-host proof remain open.
+- [ ] Complete neutral kernel contracts and compatibility adapters for the remaining Finance-specific error/state/diagnostics/rate-limit APIs. The additive `DataState<T,E>` and `DataStore<K,T,E>` paths are implemented; independent-host CI proof and migration of Finance consumers remain pending.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
@@ -190,7 +207,7 @@ The repository already has meaningful foundations: modular reusable candidates, 
 
 The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-The semantic audit found that `:core:kernel` and `:core:store` are not yet fully domain-neutral despite their Gradle/JVM boundaries. An additive host-neutral `DataState<T,E>` contract is now available and tested, while legacy APIs remain untouched. The next P0 task is to provide a neutral store execution path and host-owned failure/diagnostic policies, not an in-place package rename.
+The semantic audit found that legacy `:core:kernel` and `:core:store` APIs are not fully domain-neutral despite their Gradle/JVM boundaries. The additive `DataState<T,E>` contract and a separate `DataStore<K,T,E>` execution path are now implemented, with host-owned failure mapping, clock, executors and diagnostics. The standalone Maven host has been wired to consume the new store. CI validation is pending, and migration of Finance consumers through a compatibility adapter remains future work.
 
 It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, neutral store integration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 
