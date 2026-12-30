@@ -105,7 +105,9 @@ generate_api_dump() {
       class_name="${class_name//\//.}"
 
       local bytecode
-      if ! bytecode="$(javap -classpath "$CLASSPATH" -protected -s -constants "$class_name" 2>"$WORK_DIR/javap.err")"; then
+      # Put the artifact under inspection first so javap cannot accidentally resolve
+      # the same class from the base revision's JAR earlier on the classpath.
+      if ! bytecode="$(javap -classpath "$jar:$CLASSPATH" -protected -s -constants "$class_name" 2>"$WORK_DIR/javap.err")"; then
         echo "::error title=API inspection failed::$artifact :: $class_name"
         cat "$WORK_DIR/javap.err"
         return 1
