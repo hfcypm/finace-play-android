@@ -27,7 +27,7 @@ public final class EventLogger implements DiagnosticLogger {
         private final DateTimeFormatter formatter;
 
         public Event(long atMs, String type, String detail) {
-            this(atMs, type, detail, FORMATTER);
+            this(atMs, type, detail, DEFAULT_FORMATTER);
         }
 
         private Event(long atMs, String type, String detail, DateTimeFormatter formatter) {
