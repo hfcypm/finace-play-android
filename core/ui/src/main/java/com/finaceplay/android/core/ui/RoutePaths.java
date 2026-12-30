@@ -10,6 +10,9 @@ package com.finaceplay.android.core.ui;
  * 路径约定：{@code /<group>/<name>}，group 为首段（NavCore 按首段自动分组），
  * 路径保持小写驼峰风格，与深链 host 命名对应（manifest 的 finaceplay://host
  * 深链不经过本表，仍走 extras 兜底消费）。
+ 
+ *
+ * Finance 产品 UI 与导航层：该类型属于当前 Finance 应用的页面承载、参数传递、导航适配或兼容展示组件。Activity/导航与生命周期由宿主集成，页面参数对象应保持轻量且只表达页面输入；通用可复用图表/列表能力优先沉淀在 core:uikit。该模块依赖 Finance 产品 UI 语义，不等同于宿主无关的基础 UI Framework。
  */
 public final class RoutePaths {
     private RoutePaths() {
