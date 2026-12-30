@@ -14,9 +14,11 @@ import java.util.function.LongSupplier;
 import com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger;
 
 /**
- * 进程内诊断事件环形缓冲（P0 可观测性）：网络请求结果、缓存命中/失效、扫描等关键事件
- * 只记录端点路径、状态码、信封码、耗时与错误种类，绝不记录请求头与 API Key 明文。
- * 供数据导出页「运行诊断」展示与问题定位（request_id 可用于向服务端追踪）。
+ * Configurable in-memory diagnostic logger retained for Finance compatibility.
+ *
+ * <p>New hosts may implement the neutral DiagnosticLogger contract or create
+ * this logger with their own retention limit, timezone and clock. The no-arg
+ * constructor intentionally preserves the historical Finance defaults.
  */
 public final class EventLogger implements DiagnosticLogger {
 
