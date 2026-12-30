@@ -78,6 +78,12 @@ The blocked import list is intentionally explicit. The historical package `com.f
 
 **Known limitation:** source import scanning is a guardrail, not a proof of isolation. It does not fully detect reflection, dynamically assembled class names, service loading, resource-name coupling, manifest assumptions, or business meaning hidden behind generic interfaces. Those require code review and consumer integration tests.
 
+### 3.3 Network-core value-object tests
+
+The `core-network-core` JVM test suite now covers request and response snapshot semantics: defensive copies of headers and byte arrays, builder mutation after build, null response payload normalization, HTTP success status boundaries, and rejection of negative response status codes.
+
+These tests protect the transport-neutral data contracts without introducing a concrete HTTP client or changing the public API. Cancellation propagation and transport callback race behavior remain separate open validation items.
+
 ## 4. Required next gates before calling the Framework production-ready
 
 ### P0 — contract and artifact correctness
@@ -92,7 +98,7 @@ The blocked import list is intentionally explicit. The historical package `com.f
 
 ### P1 — real consumer experience
 
-- [ ] Add a second independent consumer with a different existing architecture (for example, a host using its own HTTP client and DI).
+- [x] Add a second independent consumer with a different integration profile and host-owned HTTP transport; the minimal Maven consumer is built independently in CI. Its current sample uses platform `HttpURLConnection`; a second existing DI framework is not part of this sample.
 - [ ] Demonstrate one-module-only adoption and verify no unrelated transitive dependencies are pulled in.
 - [ ] Add copy-paste minimal examples for each public module.
 - [ ] Document router annotation processor setup separately from runtime dependency setup.
