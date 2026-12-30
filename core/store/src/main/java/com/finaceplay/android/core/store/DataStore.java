@@ -84,6 +84,14 @@ public final class DataStore<K, T, E> {
         /** Whether a cached value is fresh at the supplied time. */
         boolean isFresh(long nowMillis, long updatedAtMillis, long ttlMillis);
 
+        /**
+         * Whether a prior refresh failure should be surfaced when a value is
+         * still fresh. The default retains the failure as a stale state.
+         */
+        default boolean exposeFailureOnFreshHit() {
+            return true;
+        }
+
         /** Default policy: null is not reusable and clock rollback is stale. */
         static <T> CachePolicy<T> defaults() {
             return new CachePolicy<T>() {
@@ -245,7 +253,7 @@ public final class DataStore<K, T, E> {
 
         synchronized (entry) {
             if (!force && entry.hasData && cachePolicy.isFresh(now, entry.updatedAt, ttlMillis)) {
-                initial = entry.hasFailure
+                initial = entry.hasFailure && cachePolicy.exposeFailureOnFreshHit()
                         ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt)
                         : DataState.<T, E>success(entry.data, entry.updatedAt);
                 cacheHit = true;
