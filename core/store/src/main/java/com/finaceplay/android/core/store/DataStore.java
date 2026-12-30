@@ -2,6 +2,7 @@ package com.finaceplay.android.core.store;
 
 import com.finaceplay.android.core.kernel.state.DataState;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Predicate;
 
 /**
  * Host-neutral bounded data store with TTL reuse and same-key request coalescing.
@@ -219,6 +221,55 @@ public final class DataStore<K, T, E> {
         synchronized (entries) {
             entries.remove(key);
         }
+    }
+
+    /**
+     * Removes the cache entries whose keys match the supplied host predicate.
+     *
+     * <p>The method snapshots key/entry pairs while holding the cache-map lock,
+     * evaluates the predicate after releasing that lock, and then removes a
+     * snapshot entry only if the same entry is still mapped to that key. A
+     * concurrent replacement is therefore never removed by an older snapshot.
+     *
+     * <p>Keys inserted after the snapshot are not considered by this call.
+     * Predicate exceptions are propagated and no entries are removed because
+     * all matches are evaluated before the removal phase begins.
+     *
+     * <p>As with other invalidation methods, removing an entry detaches it but
+     * does not cancel work already submitted for that entry. Its original
+     * subscribers may still receive the result.
+     *
+     * @param predicate host-defined key matching rule; evaluated outside internal locks
+     * @return number of snapshot entries actually removed
+     */
+    public int invalidateMatching(Predicate<? super K> predicate) {
+        Objects.requireNonNull(predicate, "predicate");
+
+        List<Map.Entry<K, Entry<T, E>>> snapshot = new ArrayList<>();
+        synchronized (entries) {
+            for (Map.Entry<K, Entry<T, E>> entry : entries.entrySet()) {
+                snapshot.add(new AbstractMap.SimpleImmutableEntry<>(entry.getKey(), entry.getValue()));
+            }
+        }
+
+        List<Map.Entry<K, Entry<T, E>>> matches = new ArrayList<>();
+        for (Map.Entry<K, Entry<T, E>> entry : snapshot) {
+            if (predicate.test(entry.getKey())) {
+                matches.add(entry);
+            }
+        }
+
+        int removed = 0;
+        synchronized (entries) {
+            for (Map.Entry<K, Entry<T, E>> entry : matches) {
+                // entrySet().remove compares both key and value without turning
+                // this invalidation scan into an LRU access through Map.get().
+                if (entries.entrySet().remove(entry)) {
+                    removed++;
+                }
+            }
+        }
+        return removed;
     }
 
     /** Removes all cache entries. Already submitted work is not cancelled. */
