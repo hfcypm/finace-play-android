@@ -162,7 +162,7 @@ public final class DataStore<K, T, E> {
         boolean submitFetch = false;
 
         synchronized (entry) {
-            if (!force && entry.hasData && now - entry.updatedAt < ttlMillis) {
+            if (!force && entry.hasData && now >= entry.updatedAt && now - entry.updatedAt < ttlMillis) {
                 initial = entry.hasFailure
                         ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt)
                         : DataState.<T, E>success(entry.data, entry.updatedAt);
@@ -271,6 +271,8 @@ public final class DataStore<K, T, E> {
             long durationMillis) {
         List<Subscriber<T, E>> subscribers;
         DataState<T, E> state;
+        E mappedFailure = null;
+        boolean retainedData;
         synchronized (entry) {
             entry.pending = false;
             subscribers = new ArrayList<>(entry.subscribers);
@@ -283,12 +285,14 @@ public final class DataStore<K, T, E> {
                 entry.hasFailure = false;
                 state = DataState.success(value, entry.updatedAt);
             } else {
-                entry.failure = errorMapper.map(failure);
+                mappedFailure = errorMapper.map(failure);
+                entry.failure = mappedFailure;
                 entry.hasFailure = true;
                 state = entry.hasData
-                        ? DataState.stale(entry.data, entry.failure, entry.updatedAt)
-                        : DataState.error(fallback, entry.failure);
+                        ? DataState.stale(entry.data, mappedFailure, entry.updatedAt)
+                        : DataState.error(fallback, mappedFailure);
             }
+            retainedData = entry.hasData;
         }
 
         if (failure == null) {
@@ -299,9 +303,9 @@ public final class DataStore<K, T, E> {
         for (Subscriber<T, E> subscriber : subscribers) {
             DataState<T, E> delivered = failure == null
                     ? state
-                    : entry.hasData
+                    : retainedData
                             ? state
-                            : DataState.error(subscriber.fallback, entry.failure);
+                            : DataState.error(subscriber.fallback, mappedFailure);
             dispatch(subscriber.callback, delivered);
         }
     }
