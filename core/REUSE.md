@@ -1,5 +1,7 @@
 # Core reuse guide
 
+**新项目完整接入步骤：** [新 Android 项目 Framework 移植与接入指南](NEW_PROJECT_INTEGRATION.md)。该文档覆盖 Maven/源码两种接入方式、模块选择、宿主配置、验证和排障。
+
 The goal is to turn `core/` into a layered reusable Android foundation without breaking the current app. Reuse is determined by dependency direction and imported types, not by folder names.
 
 ## Reuse tiers
