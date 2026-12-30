@@ -15,7 +15,15 @@ import com.finaceplay.android.core.runtime.PollingController;
 import com.finaceplay.android.core.uikit.UiRow;
 import com.finaceplay.android.core.uikit.UiRowAdapter;
 
-/** Consumer app resolves framework modules from Maven coordinates, not project dependencies. */
+import io.navcore.router.core.LogisticsCenter;
+import io.navcore.router.launcher.NavCore;
+import io.navcore.router.routes.NavCore$$Root$$navcoreapi;
+import io.navcore.router.routes.NavCore$$Root$$publishedhost;
+
+/**
+ * Independent consumer: all Framework dependencies resolve from Maven artifacts.
+ * This host explicitly registers processor-generated route roots before NavCore init.
+ */
 public final class PublishedHostActivity extends ComponentActivity {
     private PollingController polling;
 
@@ -27,13 +35,25 @@ public final class PublishedHostActivity extends ComponentActivity {
                 .timeSource(System::currentTimeMillis)
                 .build();
 
+        // The router runtime's own root must be registered first because afterInit()
+        // resolves its internal interceptor service. The host root follows it.
+        LogisticsCenter.registerModuleRoots(
+                NavCore$$Root$$navcoreapi.class,
+                NavCore$$Root$$publishedhost.class);
+        NavCore.init(getApplication());
+        if (!NavCore.getInstance().hasRoute("/published/host")) {
+            throw new IllegalStateException("Published NavCore route was not registered");
+        }
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int padding = (int) (16 * getResources().getDisplayMetrics().density);
         root.setPadding(padding, padding, padding, padding);
 
         TextView clock = new TextView(this);
-        clock.setText(config.isDebug() ? "Published modules loaded" : "Published host");
+        clock.setText(config.isDebug()
+                ? "Published modules loaded · NavCore route verified"
+                : "Published host · NavCore route verified");
         root.addView(clock);
 
         RecyclerView list = new RecyclerView(this);
