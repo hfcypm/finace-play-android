@@ -7,13 +7,14 @@ import android.widget.TextView;
 import com.finaceplay.android.core.config.FrameworkConfig;
 import com.finaceplay.android.core.network.core.NetworkRequest;
 import com.finaceplay.android.core.network.core.NetworkTransport;
+import com.finaceplay.android.core.store.DataStore;
 
 /**
  * Minimal external host proving that Framework adoption does not require the
  * sample app's AndroidX Activity, RecyclerView, NavCore, OkHttp or Runtime stack.
  *
- * <p>The host owns its Application/UI composition and supplies a transport
- * implementation through the transport-neutral NetworkTransport contract.
+ * <p>The host owns its Application/UI composition, transport implementation,
+ * data failure representation, clock, executors and diagnostics policy.
  */
 public final class MinimalHostActivity extends Activity {
     @Override
@@ -38,6 +39,21 @@ public final class MinimalHostActivity extends Activity {
                 .timeoutMillis(5_000L)
                 .build();
 
+        // This host uses String as its own error type. The store does not know
+        // Finance ApiError, LiveState, retry policy or any product message.
+        DataStore<String, String, String> store = new DataStore<>(
+                Runnable::run,
+                Runnable::run,
+                DataStore.TimeSource.system(),
+                32,
+                Throwable::getMessage,
+                DataStore.Diagnostics.noop());
+        final String[] storeState = {"not loaded"};
+        store.load("welcome", "host fallback", 60_000L,
+                () -> "host-owned store value",
+                false,
+                state -> storeState[0] = state.status + ": " + state.data);
+
         TextView content = new TextView(this);
         int padding = (int) (20 * getResources().getDisplayMetrics().density);
         content.setPadding(padding, padding, padding, padding);
@@ -45,6 +61,7 @@ public final class MinimalHostActivity extends Activity {
                 + "FrameworkConfig: " + (config.isDebug() ? "debug" : "release") + "\n"
                 + "Transport: host-owned HttpURLConnection\n"
                 + "Request contract: " + requestShape.method() + " " + requestShape.url() + "\n"
+                + "Neutral DataStore: " + storeState[0] + "\n"
                 + "Optional modules: NavCore / OkHttp / UIKit / Runtime not installed");
         setContentView(content);
     }

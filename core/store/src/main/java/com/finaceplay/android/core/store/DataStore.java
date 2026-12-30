@@ -1,0 +1,317 @@
+package com.finaceplay.android.core.store;
+
+import com.finaceplay.android.core.kernel.state.DataState;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+
+/**
+ * Host-neutral bounded data store with TTL reuse and same-key request coalescing.
+ *
+ * <p>The store owns only in-memory cache mechanics. The host supplies execution
+ * and callback executors, time, failure mapping, and diagnostics. It does not
+ * create threads, depend on Android, interpret errors, or choose retry policy.
+ *
+ * <p>Invalidation detaches an entry but does not cancel work already submitted
+ * to the IO executor. A callback belonging to that detached entry may still
+ * receive its result; a later load creates a new entry.
+ *
+ * @param <K> cache key type; keys must have stable equals/hashCode behavior
+ * @param <T> cached data type
+ * @param <E> host-owned failure representation
+ */
+public final class DataStore<K, T, E> {
+
+    /** A blocking data operation executed on the host-provided IO executor. */
+    public interface Fetcher<T> {
+        T fetch() throws Exception;
+    }
+
+    /** Converts a fetch or executor failure into the host's error representation. */
+    public interface ErrorMapper<E> {
+        E map(Exception failure);
+    }
+
+    /** Supplies the time base used for TTL and successful update timestamps. */
+    public interface TimeSource {
+        long nowMillis();
+
+        /** Uses the system wall clock; hosts may inject a deterministic test clock instead. */
+        static TimeSource system() {
+            return System::currentTimeMillis;
+        }
+    }
+
+    /**
+     * Receives optional operational signals. Implementations should be fast,
+     * non-blocking, and must not throw; diagnostic failures are host-owned.
+     */
+    public interface Diagnostics<K> {
+        void onCacheHit(K key);
+
+        void onLoadSucceeded(K key, long durationMillis);
+
+        void onLoadFailed(K key, long durationMillis, Exception failure);
+
+        /** Creates a no-op diagnostics sink. */
+        static <K> Diagnostics<K> noop() {
+            return new Diagnostics<K>() {
+                @Override public void onCacheHit(K key) { }
+                @Override public void onLoadSucceeded(K key, long durationMillis) { }
+                @Override public void onLoadFailed(K key, long durationMillis, Exception failure) { }
+            };
+        }
+    }
+
+    private static final class Subscriber<T, E> {
+        final T fallback;
+        final DataState.Callback<T, E> callback;
+
+        Subscriber(T fallback, DataState.Callback<T, E> callback) {
+            this.fallback = fallback;
+            this.callback = callback;
+        }
+    }
+
+    private static final class Entry<T, E> {
+        T data;
+        boolean hasData;
+        long updatedAt;
+        E failure;
+        boolean hasFailure;
+        boolean pending;
+        final List<Subscriber<T, E>> subscribers = new ArrayList<>();
+    }
+
+    private final Map<K, Entry<T, E>> entries = new LinkedHashMap<>(16, 0.75f, true);
+    private final Executor ioExecutor;
+    private final Executor callbackExecutor;
+    private final TimeSource timeSource;
+    private final ErrorMapper<E> errorMapper;
+    private final Diagnostics<K> diagnostics;
+    private final int maxEntries;
+
+    /**
+     * Creates a store whose dependencies and capacity are entirely host-owned.
+     *
+     * <p>The store does not own or shut down either executor. The callback
+     * executor must remain able to accept callbacks for the lifetime of this store.
+     *
+     * @param ioExecutor executor for blocking fetch operations
+     * @param callbackExecutor executor used to deliver all state callbacks
+     * @param timeSource host-provided clock used for TTL and update timestamps
+     * @param maxEntries maximum number of retained cache entries; must be positive
+     * @param errorMapper maps any fetch/executor exception into the host error type
+     * @param diagnostics optional host-owned diagnostics sink; null means no-op
+     */
+    public DataStore(
+            Executor ioExecutor,
+            Executor callbackExecutor,
+            TimeSource timeSource,
+            int maxEntries,
+            ErrorMapper<E> errorMapper,
+            Diagnostics<K> diagnostics) {
+        this.ioExecutor = Objects.requireNonNull(ioExecutor, "ioExecutor");
+        this.callbackExecutor = Objects.requireNonNull(callbackExecutor, "callbackExecutor");
+        this.timeSource = Objects.requireNonNull(timeSource, "timeSource");
+        this.errorMapper = Objects.requireNonNull(errorMapper, "errorMapper");
+        if (maxEntries <= 0) {
+            throw new IllegalArgumentException("maxEntries must be greater than zero");
+        }
+        this.maxEntries = maxEntries;
+        this.diagnostics = diagnostics != null ? diagnostics : Diagnostics.noop();
+    }
+
+    /**
+     * Loads a value through the bounded LRU cache.
+     *
+     * <p>Fresh values are reused unless force is true. Concurrent requests for
+     * the same key share one fetch. A failed refresh retains the last successful
+     * value as STALE. Each subscriber keeps its own fallback value.
+     *
+     * @param key stable key containing every input that affects the result
+     * @param fallback subscriber-specific value used when no cached data exists
+     * @param ttlMillis freshness window; zero means every non-forced read is stale
+     * @param fetcher host operation executed on the IO executor
+     * @param force bypasses a fresh cache value and requests a refresh
+     * @param callback receives an initial state and then the final state
+     */
+    public void load(
+            K key,
+            T fallback,
+            long ttlMillis,
+            Fetcher<T> fetcher,
+            boolean force,
+            DataState.Callback<T, E> callback) {
+        Objects.requireNonNull(key, "key");
+        Objects.requireNonNull(fetcher, "fetcher");
+        Objects.requireNonNull(callback, "callback");
+        if (ttlMillis < 0) {
+            throw new IllegalArgumentException("ttlMillis must not be negative");
+        }
+
+        Entry<T, E> entry = entryFor(key);
+        long now = timeSource.nowMillis();
+        DataState<T, E> initial;
+        boolean cacheHit = false;
+        boolean submitFetch = false;
+
+        synchronized (entry) {
+            if (!force && entry.hasData && now >= entry.updatedAt && now - entry.updatedAt < ttlMillis) {
+                initial = entry.hasFailure
+                        ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt)
+                        : DataState.<T, E>success(entry.data, entry.updatedAt);
+                cacheHit = true;
+            } else {
+                if (entry.hasData) {
+                    initial = entry.hasFailure
+                            ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt).withLoading(true)
+                            : DataState.<T, E>success(entry.data, entry.updatedAt).withLoading(true);
+                } else {
+                    initial = DataState.loading(fallback);
+                }
+                entry.subscribers.add(new Subscriber<>(fallback, callback));
+                if (!entry.pending) {
+                    entry.pending = true;
+                    submitFetch = true;
+                }
+            }
+        }
+
+        dispatch(callback, initial);
+        if (cacheHit) {
+            diagnostics.onCacheHit(key);
+            return;
+        }
+        if (submitFetch) {
+            submit(key, entry, fallback, fetcher);
+        }
+    }
+
+    /**
+     * Executes a one-shot fetch without reading or changing the keyed cache.
+     */
+    public void fetchOnce(T fallback, Fetcher<T> fetcher, DataState.Callback<T, E> callback) {
+        Objects.requireNonNull(fetcher, "fetcher");
+        Objects.requireNonNull(callback, "callback");
+        try {
+            ioExecutor.execute(() -> {
+                try {
+                    T value = fetcher.fetch();
+                    dispatch(callback, DataState.success(value, timeSource.nowMillis()));
+                } catch (Exception failure) {
+                    dispatch(callback, DataState.error(fallback, errorMapper.map(failure)));
+                }
+            });
+        } catch (RejectedExecutionException rejected) {
+            dispatch(callback, DataState.error(fallback, errorMapper.map(rejected)));
+        }
+    }
+
+    /** Removes one cache key. Already submitted work is not cancelled. */
+    public void invalidate(K key) {
+        Objects.requireNonNull(key, "key");
+        synchronized (entries) {
+            entries.remove(key);
+        }
+    }
+
+    /** Removes all cache entries. Already submitted work is not cancelled. */
+    public void invalidateAll() {
+        synchronized (entries) {
+            entries.clear();
+        }
+    }
+
+    private Entry<T, E> entryFor(K key) {
+        synchronized (entries) {
+            Entry<T, E> entry = entries.get(key);
+            if (entry == null) {
+                entry = new Entry<>();
+                entries.put(key, entry);
+                while (entries.size() > maxEntries) {
+                    K eldest = entries.keySet().iterator().next();
+                    entries.remove(eldest);
+                }
+            }
+            return entry;
+        }
+    }
+
+    private void submit(K key, Entry<T, E> entry, T fallback, Fetcher<T> fetcher) {
+        try {
+            ioExecutor.execute(() -> {
+                long startedAt = timeSource.nowMillis();
+                T value = null;
+                Exception failure = null;
+                try {
+                    value = fetcher.fetch();
+                } catch (Exception fetchFailure) {
+                    failure = fetchFailure;
+                }
+                long duration = Math.max(0L, timeSource.nowMillis() - startedAt);
+                complete(key, entry, fallback, value, failure, duration);
+            });
+        } catch (RejectedExecutionException rejected) {
+            complete(key, entry, fallback, null, rejected, 0L);
+        }
+    }
+
+    private void complete(
+            K key,
+            Entry<T, E> entry,
+            T fallback,
+            T value,
+            Exception failure,
+            long durationMillis) {
+        List<Subscriber<T, E>> subscribers;
+        DataState<T, E> state;
+        // Run host code before taking the entry lock; error mapping must not
+        // hold the cache monitor or block other subscribers from joining.
+        E mappedFailure = failure == null ? null : errorMapper.map(failure);
+        boolean retainedData;
+        synchronized (entry) {
+            entry.pending = false;
+            subscribers = new ArrayList<>(entry.subscribers);
+            entry.subscribers.clear();
+            if (failure == null) {
+                entry.data = value;
+                entry.hasData = true;
+                entry.updatedAt = timeSource.nowMillis();
+                entry.failure = null;
+                entry.hasFailure = false;
+                state = DataState.success(value, entry.updatedAt);
+            } else {
+                entry.failure = mappedFailure;
+                entry.hasFailure = true;
+                state = entry.hasData
+                        ? DataState.stale(entry.data, mappedFailure, entry.updatedAt)
+                        : DataState.error(fallback, mappedFailure);
+            }
+            retainedData = entry.hasData;
+        }
+
+        if (failure == null) {
+            diagnostics.onLoadSucceeded(key, durationMillis);
+        } else {
+            diagnostics.onLoadFailed(key, durationMillis, failure);
+        }
+        for (Subscriber<T, E> subscriber : subscribers) {
+            DataState<T, E> delivered = failure == null
+                    ? state
+                    : retainedData
+                            ? state
+                            : DataState.error(subscriber.fallback, mappedFailure);
+            dispatch(subscriber.callback, delivered);
+        }
+    }
+
+    private void dispatch(DataState.Callback<T, E> callback, DataState<T, E> state) {
+        callbackExecutor.execute(() -> callback.onResult(state));
+    }
+}
