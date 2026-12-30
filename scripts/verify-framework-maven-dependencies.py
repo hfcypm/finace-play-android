@@ -15,13 +15,16 @@ GROUP = "io.github.hfcypm.finaceplay"
 VERSION = "0.1.0-SNAPSHOT"
 ARTIFACTS = {
     "core-config": {},
-    "core-kernel": {},
+    "core-kernel": {
+        ("androidx.annotation", "annotation"): "compile",
+    },
     "core-store": {
         ("io.github.hfcypm.finaceplay", "core-kernel"): "compile",
+        ("androidx.annotation", "annotation"): "compile",
     },
     "core-runtime": {
         ("androidx.lifecycle", "lifecycle-runtime"): "compile",
-        ("androidx.annotation", "annotation"): "runtime",
+        ("androidx.annotation", "annotation"): "compile",
     },
     "core-uikit": {
         ("androidx.recyclerview", "recyclerview"): "compile",
@@ -32,16 +35,20 @@ ARTIFACTS = {
         ("io.github.hfcypm.finaceplay", "core-network-core"): "compile",
         ("com.squareup.okhttp3", "okhttp"): "runtime",
     },
-    "core-router-annotations": {},
+    "core-router-annotations": {
+        ("androidx.annotation", "annotation"): "compile",
+    },
     "core-router-compiler": {
         ("io.github.hfcypm.finaceplay", "core-router-annotations"): "runtime",
         ("com.squareup", "javapoet"): "runtime",
         ("com.google.code.gson", "gson"): "runtime",
+        ("androidx.annotation", "annotation"): "compile",
     },
     "core-router-api": {
         ("io.github.hfcypm.finaceplay", "core-router-annotations"): "compile",
         ("androidx.core", "core"): "compile",
         ("androidx.fragment", "fragment"): "runtime",
+        ("androidx.annotation", "annotation"): "compile",
     },
 }
 PRODUCT_ARTIFACTS = {
