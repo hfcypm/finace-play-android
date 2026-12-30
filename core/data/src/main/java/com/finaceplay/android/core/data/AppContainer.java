@@ -12,6 +12,9 @@ import java.util.concurrent.Executor;
  * EventLogger、FinanceApiClient、LiveStore、StockBoardClient 与全部领域仓库。
  * 页面经 FinanceActivity 从 Application 取得 AppServices 门面，内部一律委托本类，
  * 不再存在“任意位置首次调用即懒初始化”的隐式装配。
+ 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
  */
 public final class AppContainer {
 

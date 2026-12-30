@@ -10,6 +10,9 @@ import java.util.concurrent.Executor;
  * {@link #init(Executor)} 创建 {@link AppContainer}；页面经 FinanceActivity
  * 的 {@code services()} 取本门面，全部委托组合根。
  * 不再提供静默懒初始化，未初始化直接失败，避免主线程执行器语义被错误兜底。
+ 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
  */
 public final class AppServices {
 
