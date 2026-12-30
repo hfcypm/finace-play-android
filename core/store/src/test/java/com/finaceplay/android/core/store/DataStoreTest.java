@@ -442,4 +442,21 @@ public class DataStoreTest {
         assertEquals(1, fetches.get());
     }
 
+
+    @Test
+    public void defaultPolicySurfacesPriorFailureOnFreshCacheHit() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 4);
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("stale", "", 60_000L, () -> "cached", false, states::add);
+        store.load("stale", "", 60_000L, () -> {
+            throw new IllegalStateException("refresh failed");
+        }, true, states::add);
+        store.load("stale", "", 60_000L, () -> "unexpected", false, states::add);
+
+        assertEquals(DataState.Status.STALE, states.get(states.size() - 1).status);
+        assertEquals("refresh failed", states.get(states.size() - 1).failure);
+    }
+
 }
