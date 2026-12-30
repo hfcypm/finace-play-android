@@ -41,7 +41,7 @@ public final class DataStore<K, T, E> {
     public interface TimeSource {
         long nowMillis();
 
-        /** Uses the system wall clock; hosts may inject a monotonic/test clock instead. */
+        /** Uses the system wall clock; hosts may inject a deterministic test clock instead. */
         static TimeSource system() {
             return System::currentTimeMillis;
         }
@@ -271,7 +271,9 @@ public final class DataStore<K, T, E> {
             long durationMillis) {
         List<Subscriber<T, E>> subscribers;
         DataState<T, E> state;
-        E mappedFailure = null;
+        // Run host code before taking the entry lock; error mapping must not
+        // hold the cache monitor or block other subscribers from joining.
+        E mappedFailure = failure == null ? null : errorMapper.map(failure);
         boolean retainedData;
         synchronized (entry) {
             entry.pending = false;
@@ -285,7 +287,6 @@ public final class DataStore<K, T, E> {
                 entry.hasFailure = false;
                 state = DataState.success(value, entry.updatedAt);
             } else {
-                mappedFailure = errorMapper.map(failure);
                 entry.failure = mappedFailure;
                 entry.hasFailure = true;
                 state = entry.hasData
