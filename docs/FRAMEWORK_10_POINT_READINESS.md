@@ -118,7 +118,7 @@ The kernel now exposes `com.finaceplay.android.core.kernel.state.DataState<T, E>
 - Stale data and the host-owned failure value can be retained together after a failed refresh.
 - Existing `LiveState` and `ApiError` APIs are unchanged. This is an additive state contract; the separate neutral `DataStore` path is described in section 3.7.
 
-JVM tests use a host-defined failure value to verify that the kernel preserves it without interpreting it. The first neutral store implementation and independent consumer wiring are now added in this iteration; CI evidence is still required before treating the integration as validated.
+JVM tests use a host-defined failure value to verify that the kernel preserves it without interpreting it. The first neutral store implementation and independent consumer wiring are now added in this iteration. The independent-host build and validation passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903).
 
 
 ### 3.7 Host-neutral DataStore implementation
@@ -135,7 +135,7 @@ The new path provides:
 
 The new JVM suite covers injected-clock TTL boundaries, request coalescing, subscriber-specific fallbacks, stale retention, configurable LRU capacity, in-flight invalidation, executor rejection and one-shot isolation. The standalone `sample/minimal-host` now consumes the published `core-store` Maven artifact and instantiates `DataStore<String,String,String>` without Finance types.
 
-This is an additive neutral path, not a migration of Finance's existing `LiveStore`. Cancellation, lifecycle-aware subscription management, prefix invalidation, cache persistence and a compatibility adapter for existing Finance consumers remain out of scope for this first iteration. The independent host build and test evidence must pass CI before this integration is considered verified.
+This is an additive neutral path, not a migration of Finance's existing `LiveStore`. Cancellation, lifecycle-aware subscription management, prefix invalidation, cache persistence and a compatibility adapter for existing Finance consumers remain out of scope for this first iteration. The independent host build and test evidence passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903).
 
 ## 4. Required next gates before calling the Framework production-ready
 
@@ -143,7 +143,7 @@ This is an additive neutral path, not a migration of Finance's existing `LiveSto
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
-- [ ] Complete neutral kernel contracts and compatibility adapters for the remaining Finance-specific error/state/diagnostics/rate-limit APIs. The additive `DataState<T,E>` and `DataStore<K,T,E>` paths are implemented; independent-host CI proof and migration of Finance consumers remain pending.
+- [ ] Complete neutral kernel contracts and compatibility adapters for the remaining Finance-specific error/state/diagnostics/rate-limit APIs. The additive `DataState<T,E>` and `DataStore<K,T,E>` paths are implemented, and independent-host CI proof passed in run [#52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903); migration of Finance consumers remains pending.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
@@ -207,8 +207,8 @@ The repository already has meaningful foundations: modular reusable candidates, 
 
 The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-The semantic audit found that legacy `:core:kernel` and `:core:store` APIs are not fully domain-neutral despite their Gradle/JVM boundaries. The additive `DataState<T,E>` contract and a separate `DataStore<K,T,E>` execution path are now implemented, with host-owned failure mapping, clock, executors and diagnostics. The standalone Maven host has been wired to consume the new store. CI validation is pending, and migration of Finance consumers through a compatibility adapter remains future work.
+The semantic audit found that legacy `:core:kernel` and `:core:store` APIs are not fully domain-neutral despite their Gradle/JVM boundaries. The additive `DataState<T,E>` contract and a separate `DataStore<K,T,E>` execution path are now implemented, with host-owned failure mapping, clock, executors and diagnostics. The standalone Maven host has been wired to consume the new store, and the architecture, publication, independent-consumer, JVM test, lint and build checks passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903). Migration of Finance consumers through a compatibility adapter remains future work.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, neutral-store CI validation and Finance-consumer migration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
+It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, Finance-consumer migration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
