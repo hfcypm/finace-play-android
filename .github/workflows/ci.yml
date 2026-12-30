@@ -56,35 +56,51 @@ jobs:
           artifact_dir() {
             local artifact="$1"
             local pom
-            pom="$(find "$repo_root" -type f -path "*/$artifact/$version/$artifact-$version.pom" -print -quit)"
+            # Gradle Maven Publish writes timestamped snapshot filenames while
+            # keeping the directory coordinate at 0.1.0-SNAPSHOT.
+            pom="$(find "$repo_root" -type f -path "*/$artifact/$version/$artifact-*.pom" -print -quit)"
             if [ -z "$pom" ]; then
-              echo "::error title=Missing Maven POM::$artifact-$version.pom was not found. Published files:"
+              echo "::error title=Missing Maven POM::$artifact snapshot POM was not found. Published files:"
               find "$repo_root" -type f -print | sort
               return 1
             fi
             dirname "$pom"
           }
+          artifact_file() {
+            local dir="$1"
+            local pattern="$2"
+            local file
+            file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -print -quit)"
+            if [ -z "$file" ]; then
+              echo "::error title=Missing Maven artifact::$pattern was not found in $dir"
+              find "$dir" -maxdepth 1 -type f -print | sort
+              return 1
+            fi
+            test -s "$file"
+          }
           # Every reusable publication must have metadata and a sources artifact.
           for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
             dir="$(artifact_dir "$artifact")"
-            test -s "$dir/$artifact-$version-sources.jar"
+            artifact_file "$dir" "$artifact-*-sources.jar"
           done
           # Android libraries publish AARs; JVM contracts/processor publish JARs.
           for artifact in core-runtime core-uikit core-router-api; do
             dir="$(artifact_dir "$artifact")"
-            test -s "$dir/$artifact-$version.aar"
+            artifact_file "$dir" "$artifact-*.aar"
           done
           for artifact in core-config core-kernel core-store core-network-core core-network-okhttp core-router-annotations core-router-compiler; do
             dir="$(artifact_dir "$artifact")"
-            test -s "$dir/$artifact-$version.jar"
+            artifact_file "$dir" "$artifact-*.jar"
           done
           # Check the generated Maven coordinates and the NavCore license declaration.
           uikit_dir="$(artifact_dir core-uikit)"
           router_api_dir="$(artifact_dir core-router-api)"
-          grep -q '<groupId>io.github.hfcypm.finaceplay</groupId>' "$uikit_dir/core-uikit-$version.pom"
-          grep -q '<artifactId>core-uikit</artifactId>' "$uikit_dir/core-uikit-$version.pom"
-          grep -q '<artifactId>core-router-api</artifactId>' "$router_api_dir/core-router-api-$version.pom"
-          grep -q 'Apache License, Version 2.0' "$router_api_dir/core-router-api-$version.pom"
+          uikit_pom="$(find "$uikit_dir" -maxdepth 1 -type f -name 'core-uikit-*.pom' -print -quit)"
+          router_api_pom="$(find "$router_api_dir" -maxdepth 1 -type f -name 'core-router-api-*.pom' -print -quit)"
+          grep -q '<groupId>io.github.hfcypm.finaceplay</groupId>' "$uikit_pom"
+          grep -q '<artifactId>core-uikit</artifactId>' "$uikit_pom"
+          grep -q '<artifactId>core-router-api</artifactId>' "$router_api_pom"
+          grep -q 'Apache License, Version 2.0' "$router_api_pom"
 
       - name: Build isolated Maven consumer
         shell: bash
