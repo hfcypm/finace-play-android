@@ -106,7 +106,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -p sample/published-host :app:assembleDebug :app:lintDebug --stacktrace 2>&1 | tee gradle-published-consumer.log
+          ./gradlew -p sample/published-host assembleDebug lintDebug --stacktrace 2>&1 | tee gradle-published-consumer.log
 
       - name: Run JVM unit tests
         shell: bash
