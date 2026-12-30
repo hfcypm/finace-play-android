@@ -11,22 +11,25 @@ The CI dependency audit checks the direct dependency declarations of all ten pub
 | Published artifact | Dependency | Maven scope | Reason |
 |---|---|---|---|
 | `core-config` | None | — | Platform-neutral configuration contracts |
-| `core-kernel` | None | — | Platform-neutral primitives |
+| `core-kernel` | `androidx.annotation:annotation` | compile | Published by the shared JVM convention plugin as an API dependency |
 | `core-store` | `core-kernel` | compile | Public store contracts reuse kernel types |
+| `core-store` | `androidx.annotation:annotation` | compile | Published by the shared JVM convention plugin as an API dependency |
 | `core-runtime` | `androidx.lifecycle:lifecycle-runtime` | compile | Lifecycle types are part of the runtime integration contract |
-| `core-runtime` | `androidx.annotation:annotation` | runtime | Internal annotation implementation detail |
+| `core-runtime` | `androidx.annotation:annotation` | compile | Published by the Android convention plugin as an API dependency |
 | `core-uikit` | `androidx.recyclerview:recyclerview` | compile | Public adapter API is based on RecyclerView |
-| `core-uikit` | `androidx.annotation:annotation` | runtime | Internal annotation implementation detail |
+| `core-uikit` | `androidx.annotation:annotation` | compile | Published by the Android convention plugin as an API dependency |
 | `core-network-core` | None | — | Transport-neutral contracts |
 | `core-network-okhttp` | `core-network-core` | compile | Adapter implements the public transport contract |
 | `core-network-okhttp` | `com.squareup.okhttp3:okhttp` | runtime | Adapter implementation dependency |
-| `core-router-annotations` | None | — | Annotation-only contract |
+| `core-router-annotations` | `androidx.annotation:annotation` | compile | Published by the shared JVM convention plugin as an API dependency |
 | `core-router-compiler` | `core-router-annotations` | runtime | Processor reads route annotations |
 | `core-router-compiler` | `com.squareup:javapoet` | runtime | Generated-source implementation dependency |
 | `core-router-compiler` | `com.google.code.gson:gson` | runtime | Processor implementation dependency |
+| `core-router-compiler` | `androidx.annotation:annotation` | compile | Published by the shared JVM convention plugin as an API dependency |
 | `core-router-api` | `core-router-annotations` | compile | Public runtime registration API uses route annotations |
 | `core-router-api` | `androidx.core:core` | compile | Public runtime integration uses AndroidX Core |
 | `core-router-api` | `androidx.fragment:fragment` | runtime | Runtime implementation dependency |
+| `core-router-api` | `androidx.annotation:annotation` | compile | Published by the Android convention plugin as an API dependency |
 
 The annotation processor is configured as an `annotationProcessor` dependency of `core-router-api`; it must not become an ordinary runtime dependency of that Android library's POM. A host that uses NavCore configures the published processor explicitly in its own annotation-processing configuration.
 
