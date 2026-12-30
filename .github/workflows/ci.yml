@@ -14,7 +14,7 @@ jobs:
   build-and-test:
     name: Assemble Debug, Unit Tests & Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       checks: write
