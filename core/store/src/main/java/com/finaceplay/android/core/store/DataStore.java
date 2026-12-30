@@ -70,6 +70,34 @@ public final class DataStore<K, T, E> {
         }
     }
 
+    /**
+     * Host-controlled cache semantics for values and TTL comparisons.
+     *
+     * <p>The default policy does not retain null values and treats a clock
+     * rollback as stale. Hosts migrating legacy stores can inject a policy
+     * that preserves their established null and clock semantics.
+     */
+    public interface CachePolicy<T> {
+        /** Whether a successful value should remain reusable in the cache. */
+        boolean shouldCache(T value);
+
+        /** Whether a cached value is fresh at the supplied time. */
+        boolean isFresh(long nowMillis, long updatedAtMillis, long ttlMillis);
+
+        /** Default policy: null is not reusable and clock rollback is stale. */
+        static <T> CachePolicy<T> defaults() {
+            return new CachePolicy<T>() {
+                @Override public boolean shouldCache(T value) {
+                    return value != null;
+                }
+
+                @Override public boolean isFresh(long now, long updatedAt, long ttl) {
+                    return now >= updatedAt && now - updatedAt < ttl;
+                }
+            };
+        }
+    }
+
     private static final class Subscriber<T, E> {
         final T fallback;
         final DataState.Callback<T, E> callback;
@@ -96,6 +124,7 @@ public final class DataStore<K, T, E> {
     private final TimeSource timeSource;
     private final ErrorMapper<E> errorMapper;
     private final Diagnostics<K> diagnostics;
+    private final CachePolicy<? super T> cachePolicy;
     private final int maxEntries;
 
     /**
@@ -118,6 +147,24 @@ public final class DataStore<K, T, E> {
             int maxEntries,
             ErrorMapper<E> errorMapper,
             Diagnostics<K> diagnostics) {
+        this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
+                CachePolicy.defaults());
+    }
+
+    /**
+     * Creates a store with explicit host-owned cache value and TTL semantics.
+     *
+     * <p>This overload is useful when adapting an existing cache whose null or
+     * clock behavior is part of its compatibility contract.
+     */
+    public DataStore(
+            Executor ioExecutor,
+            Executor callbackExecutor,
+            TimeSource timeSource,
+            int maxEntries,
+            ErrorMapper<E> errorMapper,
+            Diagnostics<K> diagnostics,
+            CachePolicy<? super T> cachePolicy) {
         this.ioExecutor = Objects.requireNonNull(ioExecutor, "ioExecutor");
         this.callbackExecutor = Objects.requireNonNull(callbackExecutor, "callbackExecutor");
         this.timeSource = Objects.requireNonNull(timeSource, "timeSource");
@@ -127,6 +174,7 @@ public final class DataStore<K, T, E> {
         }
         this.maxEntries = maxEntries;
         this.diagnostics = diagnostics != null ? diagnostics : Diagnostics.noop();
+        this.cachePolicy = Objects.requireNonNull(cachePolicy, "cachePolicy");
     }
 
     /**
@@ -164,7 +212,7 @@ public final class DataStore<K, T, E> {
         boolean submitFetch = false;
 
         synchronized (entry) {
-            if (!force && entry.hasData && now >= entry.updatedAt && now - entry.updatedAt < ttlMillis) {
+            if (!force && entry.hasData && cachePolicy.isFresh(now, entry.updatedAt, ttlMillis)) {
                 initial = entry.hasFailure
                         ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt)
                         : DataState.<T, E>success(entry.data, entry.updatedAt);
@@ -332,7 +380,7 @@ public final class DataStore<K, T, E> {
             entry.subscribers.clear();
             if (failure == null) {
                 entry.data = value;
-                entry.hasData = true;
+                entry.hasData = cachePolicy.shouldCache(value);
                 entry.updatedAt = timeSource.nowMillis();
                 entry.failure = null;
                 entry.hasFailure = false;
