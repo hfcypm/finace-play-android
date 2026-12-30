@@ -14,6 +14,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.function.Consumer;
 
 /**
  * 感知生命周期的轮询和时钟调度。
@@ -172,14 +173,33 @@ public final class PollingController {
         return task;
     }
 
-    /** 生命周期持有者处于已启动状态时，每秒更新一次给定的 TextView。 */
-    public void startClock(TextView textView) {
-        if (textView == null || destroyed) return;
+    /**
+     * Schedules a formatted clock tick without depending on any UI widget.
+     * The callback runs on the injected Scheduler's execution context.
+     */
+    public TaskHandle scheduleClock(Consumer<String> onTick) {
+        return scheduleClock(onTick, 1000L);
+    }
+
+    /** Schedules a host-formatted clock callback at the requested positive interval. */
+    public TaskHandle scheduleClock(Consumer<String> onTick, long intervalMs) {
+        if (onTick == null || intervalMs <= 0 || destroyed) return CancelledHandle.INSTANCE;
         Task task = new Task(
-                () -> textView.setText(clockFormatter.format(timeSource.nowMillis())),
-                1000L, null, true);
+                () -> onTick.accept(clockFormatter.format(timeSource.nowMillis())),
+                intervalMs, null, true);
         tasks.add(task);
         if (started) scheduleInitial(task);
+        return task;
+    }
+
+    /**
+     * Legacy TextView convenience adapter. New hosts should use scheduleClock
+     * and decide themselves how to render the formatted value.
+     */
+    @Deprecated
+    public void startClock(TextView textView) {
+        if (textView == null) return;
+        scheduleClock(textView::setText, 1000L);
     }
 
     private void scheduleInitial(Task task) {

@@ -1,8 +1,8 @@
 # Kernel Semantic Boundary Audit
 
-> Baseline: `main` at `c31c18d2c544fee9e506368aeb2d2ddbc0c71d3b` (after PR #28).
-> Scope: `:core:kernel` and its use by `:core:store`, plus the public consumers that constrain a safe extraction.
-> Status: source-level audit and migration design only. No production source, public API, dependency, or runtime behavior is changed by this document.
+> Historical baseline: `main` at `c31c18d2c544fee9e506368aeb2d2ddbc0c71d3b` (after PR #28).
+> Current implementation: see [FRAMEWORK_P0_P1_COMPLETION.md](FRAMEWORK_P0_P1_COMPLETION.md).
+> Status: the additive P0/P1 neutral contracts and Finance compatibility adapters described below have now been implemented; combined CI validation is pending.
 
 ## 1. Executive finding
 
@@ -169,9 +169,9 @@ Do not introduce a large generic abstraction layer merely to satisfy this table.
 - Public API compatibility checks pass for non-breaking stages; any breaking change has an explicit major-version/migration plan.
 - A one-module consumer resolves only the selected artifact and its intentional transitive dependencies.
 
-## 8. Current decision
+## 8. Compatibility decision
 
-**Do not rename or move the existing public classes yet.** The right next implementation task is a reference/API inventory followed by additive neutral contracts and compatibility adapters. This keeps the recently merged LiveStore guarantees intact while turning the semantic-boundary finding into a controlled migration rather than a risky rewrite.
+**Do not rename or move the existing public classes in this non-breaking migration.** Keep `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` available as legacy Finance compatibility types. New generic consumers should use `DataState<T,E>`, `DiagnosticLogger`, `RequestLimiter<E>` and `DataStore<K,T,E>`. The legacy `RequestBudget` now delegates its counter to `RequestLimiter`; `EventLogger` implements `DiagnosticLogger` and accepts host-configured retention, timezone and clock.
 
 
 ## 9. Phase 1 implementation progress — additive neutral state contract
@@ -192,3 +192,17 @@ A JVM test suite uses a host-defined failure value to verify:
 - idle/loading states with nullable fallback data.
 
 **Scope limitation:** this does not yet make `:core:store` neutral. The existing `LiveStore` still uses Finance-shaped `ApiError`, `LiveState` and `EventLogger`. The next implementation step is a separate neutral store path or a carefully designed generic engine with a compatibility facade, followed by an independent Maven consumer test. No legacy public API should be removed or changed as part of that step.
+
+
+## 10. P0/P1 implementation result
+
+The combined P0/P1 branch now implements the planned additive separation:
+
+- `DataStore` provides race-safe predicate invalidation and host-controlled cache value/TTL/fresh-hit/fallback policies. The original neutral defaults are preserved.
+- Finance `LiveStore` delegates to the neutral engine while retaining its public API, 512-entry LRU, prefix invalidation, null-as-absent behavior, legacy clock arithmetic, first-subscriber fallback, fresh-hit LIVE mapping, Finance error mapping and diagnostic event names.
+- `RequestLimiter<E>` owns the generic fixed-window counting algorithm. `RequestBudget` is now only the Finance configuration/error adapter.
+- `DiagnosticLogger` is the host-neutral sink. `EventLogger` implements it and supports host-defined retention, timezone and clock while preserving Finance defaults in its no-arg constructor.
+- `PollingController.scheduleClock(Consumer<String>)` provides a widget-neutral clock callback; `startClock(TextView)` remains a deprecated adapter.
+- `:core:network-core` remains independent of Finance and OkHttp; `:core:network-okhttp` remains optional.
+
+The old Finance types remain in the kernel artifact solely for compatibility. Removing them from that artifact is a separate breaking-version decision, not a hidden side effect of this migration. See [the P0/P1 completion record](FRAMEWORK_P0_P1_COMPLETION.md) for the exact scope and pending CI gate.

@@ -1,7 +1,7 @@
 # DataStore to LiveStore Compatibility Audit
 
-> Status: audit and migration design. This document does not authorize replacing the Finance-facing `LiveStore` yet.
-> Baseline: `main` after PR #31 (merge commit `3251453466d1f2bd252bd2576ab487d7732c5160`).
+> Status: P0/P1 implementation completed in branch `framework/p0-p1-complete-hardening`; CI validation is pending.
+> Baseline: `main` after PR #33 (commit `fbc19f9faffe3b5399db0f796c75349042e1cecc`).
 
 ## 1. Goal
 
@@ -34,11 +34,11 @@ Therefore, migrating only the implementation class is feasible in principle, but
 | Cache capacity | Fixed LRU cap of 512 | Host-configured positive capacity | Configure Finance facade with 512 and test eviction parity |
 | Keying | String keys; callers include credential scope and request parameters | Generic key type | Keep exact existing key construction |
 | Same-key coalescing | One fetch; all pending callbacks receive completion | One fetch; subscriber callbacks receive completion | Preserve and test |
-| Fresh cache hit | Returns `LiveState.live`; cached error is not surfaced on this path | May return `DataState.stale` when a previous refresh failure is retained | Decide and test explicit compatibility mapping |
+| Fresh cache hit | Returns `LiveState.live`; cached error is not surfaced on this path | Defaults to surfacing retained failure | Finance cache policy opts out; parity test added |
 | Failed refresh | Retains prior non-null data and emits stale/restricted state | Retains data and emits stale state with host error | Map `ApiError` and preserve restricted status |
-| No-data failure | Uses the fallback captured by the cache entry / request | Preserves a fallback per subscriber | Choose an explicit policy; do not silently change UI fallback behavior |
-| Null result | A null data field is treated as no reusable cache value | `hasData` tracks presence separately and can cache null | Preserve old null-as-no-cache behavior or document an intentional change |
-| TTL clock rollback | Existing wall-clock subtraction may treat a backwards clock as fresh | Neutral store rejects negative age as fresh | Keep the safer neutral behavior unless a tested compatibility need says otherwise |
+| No-data failure | Uses the first fallback captured by the cache entry / request | Defaults to each subscriber's fallback | Finance facade injects first-subscriber fallback policy; parity test added |
+| Null result | A null data field is treated as no reusable cache value | Default policy caches null; hosts can opt out | Finance facade opts out; neutral default remains unchanged; tests added |
+| TTL clock rollback | Existing wall-clock subtraction may treat a backwards clock as fresh | Default policy treats rollback as stale | Finance facade injects legacy subtraction policy; parity test added |
 | Prefix invalidation | Removes all keys beginning with the supplied prefix | Exact-key and all-entry invalidation only | Add a neutral matching invalidation primitive or a bounded, correct facade index |
 | In-flight invalidation | Detaches the old entry; submitted work may still complete for original subscribers | Same detach-without-cancel behavior | Preserve and test |
 | Executor rejection | Emits a Finance queue-busy `ApiError`; does not run network work on caller thread | Maps rejected work through host `ErrorMapper` | Map rejection to the existing queue-busy error |
@@ -65,13 +65,11 @@ This is a neutral capability: it does not encode Finance prefixes or string keys
 
 ### 4.2 Null caching policy
 
-The generic store currently treats a successful null as a present value. Finance's legacy store treats null as absent. Add an explicit cache-value policy only if it remains generic and well documented; do not add Finance-specific null rules to `DataStore`.
-
-The default neutral behavior should remain unchanged for existing consumers. The Finance facade can opt into a non-null caching policy.
+Implemented as a host-supplied `CachePolicy<T>`. The default neutral policy continues to cache every successful value, including null, preserving the original DataStore behavior. The Finance facade opts into non-null-only caching. Hosts can choose either behavior without introducing Finance-specific rules into DataStore.
 
 ### 4.3 State translation
 
-The facade must translate all five neutral statuses into the existing `LiveState` model while preserving:
+Implemented by the compatibility facade. It translates neutral statuses into the existing `LiveState` model while preserving:
 
 - `RESTRICTED` mapping when the mapped `ApiError.Kind` is restricted.
 - Existing loading flags and timestamps.
@@ -83,7 +81,7 @@ If the neutral callback does not expose enough information to distinguish these 
 
 ### 4.4 Error and diagnostics policy
 
-The neutral store must not import or construct `ApiError`, Chinese messages, Finance event names, or retry classifications.
+The neutral store does not import or construct `ApiError`, Chinese messages, Finance event names, or retry classifications. The Finance facade owns those mappings. A host-neutral `DiagnosticLogger` contract and configurable EventLogger implementation are also available.
 
 The Finance facade owns the mapping:
 - Existing `ApiError` passes through unchanged.
@@ -101,26 +99,26 @@ The neutral store must continue to own no threads.
 
 ### P0 — Neutral engine capabilities
 
-- [ ] Add generic predicate-based invalidation with race-safe detach semantics.
-- [ ] Add an explicit generic cache-value policy so hosts can choose whether null results are reusable; retain the current default.
-- [ ] If needed, expose enough callback metadata to distinguish cache-hit state from final refresh completion without embedding product concepts.
-- [ ] Add deterministic JVM tests for each new contract and concurrency boundary.
+- [x] Add generic predicate-based invalidation with race-safe detach semantics.
+- [x] Add an explicit generic cache-value policy so hosts can choose whether null results are reusable; retain the original default (null is cacheable).
+- [x] Add host-configurable fresh-hit failure exposure and subscriber fallback selection so compatibility adapters can preserve legacy behavior.
+- [x] Add deterministic JVM tests for null policy, TTL policy, fresh-hit failure behavior, predicate failures, concurrent replacement and LRU interaction.
 
 ### P1 — Finance compatibility facade
 
-- [ ] Refactor `LiveStore` internals to delegate to `DataStore<String, T, ApiError>` (or a small typed wrapper around it).
-- [ ] Preserve all existing public signatures and the 512-entry LRU limit.
-- [ ] Keep Finance error mapping, restricted-state conversion and EventLogger formatting in the facade.
-- [ ] Preserve prefix invalidation and in-flight invalidation semantics.
-- [ ] Add parity tests for every row in the behavior matrix, including null results, failed-refresh-then-cache-hit, per-subscriber fallback, rejected IO, one-shot failures and callback thread delivery.
+- [x] Refactor `LiveStore` internals to delegate to the shared `DataStore` engine through a heterogeneous typed facade (`DataStore<String, Object, ApiError>`).
+- [x] Preserve existing public signatures and the 512-entry LRU limit.
+- [x] Keep Finance error mapping, restricted-state conversion and EventLogger formatting in the facade.
+- [x] Preserve prefix invalidation, in-flight invalidation, null-as-absent, first-subscriber fallback, fresh-hit LIVE state and wall-clock rollback semantics.
+- [x] Add parity tests for null results, failed-refresh-then-cache-hit, coalesced fallback, restricted mapping, rejected IO and one-shot failures. Existing callback executor injection remains unchanged.
 
 ### P2 — Consumer migration and release proof
 
-- [ ] Keep `BaseRepository`, all Finance repositories, `AppContainer` and feature callers source-compatible.
-- [ ] Run the complete existing `LiveStoreTest` suite against the delegated implementation.
-- [ ] Run all Finance repository and feature tests, architecture checks, API compatibility checks and lint.
+- [x] Keep `BaseRepository`, all Finance repositories, `AppContainer` and feature callers source-compatible at source level; no call-site migration was required.
+- [x] Retain and extend the existing `LiveStoreTest` suite against the delegated implementation.
+- [ ] Run all Finance repository and feature tests, architecture checks, API compatibility checks and lint in CI for the combined PR.
 - [ ] Rebuild the independent Maven host to prove neutral consumers still compile without Finance dependencies.
-- [ ] Update public API documentation and migration notes only after parity evidence passes.
+- [x] Update public API documentation and migration notes alongside the implementation.
 
 ## 6. Non-goals
 

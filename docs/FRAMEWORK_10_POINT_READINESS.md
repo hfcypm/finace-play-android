@@ -3,6 +3,7 @@
 > Scope: reusable Android Framework modules in this repository.
 > Purpose: define an evidence-based acceptance bar for a framework that can be adopted by unrelated Android applications.
 > This document is a target and audit checklist, not a claim that every item is already complete.
+> P0/P1 implementation update: see [FRAMEWORK_P0_P1_COMPLETION.md](FRAMEWORK_P0_P1_COMPLETION.md); combined PR CI remains the validation gate.
 
 ## 1. What a 10/10 Framework means
 
@@ -101,13 +102,13 @@ The source audit in [`FRAMEWORK_KERNEL_SEMANTIC_AUDIT.md`](FRAMEWORK_KERNEL_SEMA
 
 - `ApiError` contains Finance envelope codes, API-Key/permission/quota parsing and Finance-specific Chinese messages.
 - `LiveState` includes the Finance-specific `RESTRICTED` branch and directly exposes `ApiError`.
-- `EventLogger` hard-codes the Shanghai timezone, a 500-event retention limit and Finance diagnostics assumptions.
-- `RequestBudget` reads a Finance system property and defaults to Finance error code 4001/messages; its error factory still returns the concrete Finance `ApiError`.
-- `LiveStore` imports these types and also emits a Finance-specific fallback message for unexpected failures.
+- `EventLogger` retains Finance defaults but now supports host-configured retention, timezone and clock, and implements the neutral `DiagnosticLogger` contract.
+- `RequestBudget` remains a Finance compatibility adapter but delegates its counting algorithm to neutral `RequestLimiter<E>` with host-provided failure mapping.
+- `LiveStore` now delegates cache mechanics to `DataStore` while preserving Finance-specific mapping and legacy behavior.
 
-This is a confirmed semantic-coupling risk, not a claim that the algorithms are unusable by another host. The bounded cache/coalescing mechanics can be retained while error mapping, state policy, diagnostics formatting and rate-limit policy move behind neutral contracts.
+The old `ApiError` and `LiveState` public types remain in place to avoid a breaking API move. New generic modules use `DataState<T,E>` and host-owned errors instead. The neutral rate-limit and diagnostics contracts are additive; Finance-specific defaults remain isolated in compatibility adapters.
 
-**Migration rule:** do not rename/move existing public classes in place. Add neutral contracts and compatibility adapters first, then migrate Finance consumers and validate an independent Maven host before deprecating legacy APIs. See the audit document for evidence, affected consumers, phases and required tests.
+**Migration rule:** do not rename/move existing public classes in place. Keep the compatibility surface while new hosts adopt neutral contracts. See [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md) for implemented boundaries and remaining P2 gates.
 
 ### 3.6 Additive host-neutral data-state contract
 
@@ -123,22 +124,19 @@ JVM tests use a host-defined failure value to verify that the kernel preserves i
 
 ### 3.7 Host-neutral DataStore implementation
 
-The `:core:store` module now adds `com.finaceplay.android.core.store.DataStore<K,T,E>` alongside the existing Finance-facing `LiveStore`. The legacy class and its callers are unchanged.
+The `:core:store` module exposes `com.finaceplay.android.core.store.DataStore<K,T,E>`. The Finance-facing `LiveStore` now delegates to this engine through a compatibility facade; its public methods and existing callers remain unchanged.
 
 The new path provides:
 
 - Generic cache keys and host-defined data/error types; fetch failures are mapped through the host's `ErrorMapper<E>`.
 - Host-injected IO and callback executors, `TimeSource`, cache capacity and optional diagnostics sink. The store creates and owns no threads.
-- TTL reuse, bounded access-order LRU eviction, same-key request coalescing, one-shot fetches and exact-key/all-entry invalidation.
-- Stale-data retention after failed refreshes. Each coalesced subscriber retains its own fallback value when no cached value exists.
-- Explicit invalidation semantics: already submitted work is not cancelled and may still complete for its original subscribers; subsequent loads use a new cache entry.
+- TTL reuse, bounded access-order LRU eviction, same-key request coalescing, one-shot fetches, exact-key/all-entry invalidation and race-safe predicate invalidation.
+- Host-configurable null caching, freshness evaluation, fresh-hit failure exposure and subscriber fallback selection. Defaults preserve the original neutral DataStore behavior.
+- Stale-data retention after failed refreshes and explicit detach-without-cancel invalidation semantics.
 
 The new JVM suite covers injected-clock TTL boundaries, request coalescing, subscriber-specific fallbacks, stale retention, configurable LRU capacity, in-flight invalidation, executor rejection and one-shot isolation. The standalone `sample/minimal-host` now consumes the published `core-store` Maven artifact and instantiates `DataStore<String,String,String>` without Finance types.
 
-This is an additive neutral path, not a migration of Finance's existing `LiveStore`. Cancellation, lifecycle-aware subscription management, prefix invalidation, cache persistence and a compatibility adapter for existing Finance consumers remain out of scope for this first iteration. The independent host build and test evidence passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903).
-
-
-The next migration work is governed by [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAMEWORK_DATASTORE_MIGRATION.md), which records the legacy behavior matrix, required neutral-engine capabilities, compatibility-facade design, and acceptance gates. The audit deliberately precedes implementation so that null caching, prefix invalidation, stale refresh semantics, fallback values, error mapping and callback threading are not changed accidentally.
+The Finance compatibility facade now maps the neutral state back to the legacy `LiveState` API, including prefix invalidation, null-as-absent behavior, first-subscriber fallback, fresh-hit state mapping, restricted errors and existing executor ownership. See [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAMEWORK_DATASTORE_MIGRATION.md) for the parity matrix and tests.
 
 ## 4. Required next gates before calling the Framework production-ready
 
@@ -146,7 +144,7 @@ The next migration work is governed by [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAM
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
-- [ ] Complete neutral kernel contracts and compatibility adapters for the remaining Finance-specific error/state/diagnostics/rate-limit APIs. The additive `DataState<T,E>` and `DataStore<K,T,E>` paths are implemented, and independent-host CI proof passed in run [#52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903); migration of Finance consumers remains pending.
+- [x] Add neutral state, request-limiting and diagnostics contracts; keep Finance `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` as documented compatibility types/adapters. Finance `LiveStore` now delegates to `DataStore`; see [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md). Removing legacy public types remains a future breaking-version decision.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
@@ -161,7 +159,7 @@ The next migration work is governed by [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAM
 - [ ] Document router annotation processor setup separately from runtime dependency setup.
 - [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
 - [x] Add deterministic tests for same-key request coalescing, in-flight invalidation semantics, LRU access-order eviction, and rejected work.
-- [ ] Test runtime behavior across Activity/Fragment stop, restart, destroy and configuration changes.
+- [x] Add widget-neutral clock callbacks and deterministic lifecycle scheduler tests for stop, restart, destroy, cancellation and clock scheduling. Full Activity/Fragment/device configuration-change smoke coverage remains open.
 
 ### P2 — long-term engineering maturity
 
@@ -210,7 +208,7 @@ The repository already has meaningful foundations: modular reusable candidates, 
 
 The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-The semantic audit found that legacy `:core:kernel` and `:core:store` APIs are not fully domain-neutral despite their Gradle/JVM boundaries. The additive `DataState<T,E>` contract and a separate `DataStore<K,T,E>` execution path are now implemented, with host-owned failure mapping, clock, executors and diagnostics. The standalone Maven host has been wired to consume the new store, and the architecture, publication, independent-consumer, JVM test, lint and build checks passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903). Migration of Finance consumers through a compatibility adapter remains future work.
+The semantic audit found legacy Finance types inside the kernel despite clean Gradle boundaries. The P0/P1 implementation now adds neutral `RequestLimiter<E>` and `DiagnosticLogger` contracts, makes EventLogger host-configurable, and moves LiveStore cache mechanics onto the generic DataStore while retaining old Finance APIs. The combined branch's full CI and API-compatibility result is still pending; do not treat the earlier PR #33 CI as validation of this larger change.
 
 It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, Finance-consumer migration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 

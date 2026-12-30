@@ -70,6 +70,55 @@ public final class DataStore<K, T, E> {
         }
     }
 
+    /**
+     * Host-controlled cache semantics for values and TTL comparisons.
+     *
+     * <p>The default policy retains every successful value, including null,
+     * and treats a clock rollback as stale. Hosts migrating legacy stores can
+     * inject a policy that preserves their established null and clock semantics.
+     */
+    public interface CachePolicy<T> {
+        /** Whether a successful value should remain reusable in the cache. */
+        boolean shouldCache(T value);
+
+        /** Whether a cached value is fresh at the supplied time. */
+        boolean isFresh(long nowMillis, long updatedAtMillis, long ttlMillis);
+
+        /**
+         * Whether a prior refresh failure should be surfaced when a value is
+         * still fresh. The default retains the failure as a stale state.
+         */
+        default boolean exposeFailureOnFreshHit() {
+            return true;
+        }
+
+        /** Default policy: every successful value (including null) is reusable. */
+        static <T> CachePolicy<T> defaults() {
+            return new CachePolicy<T>() {
+                @Override public boolean shouldCache(T value) {
+                    return true;
+                }
+
+                @Override public boolean isFresh(long now, long updatedAt, long ttl) {
+                    return now >= updatedAt && now - updatedAt < ttl;
+                }
+            };
+        }
+    }
+
+    /**
+     * Chooses the fallback delivered when a fetch fails without retained data.
+     * The default keeps each subscriber's own fallback; compatibility adapters
+     * may preserve a legacy first-subscriber policy.
+     */
+    public interface FallbackPolicy<T> {
+        T select(T firstSubscriberFallback, T currentSubscriberFallback);
+
+        static <T> FallbackPolicy<T> perSubscriber() {
+            return (first, current) -> current;
+        }
+    }
+
     private static final class Subscriber<T, E> {
         final T fallback;
         final DataState.Callback<T, E> callback;
@@ -96,6 +145,8 @@ public final class DataStore<K, T, E> {
     private final TimeSource timeSource;
     private final ErrorMapper<E> errorMapper;
     private final Diagnostics<K> diagnostics;
+    private final CachePolicy<? super T> cachePolicy;
+    private final FallbackPolicy<T> fallbackPolicy;
     private final int maxEntries;
 
     /**
@@ -118,6 +169,41 @@ public final class DataStore<K, T, E> {
             int maxEntries,
             ErrorMapper<E> errorMapper,
             Diagnostics<K> diagnostics) {
+        this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
+                CachePolicy.defaults(), FallbackPolicy.perSubscriber());
+    }
+
+    /**
+     * Creates a store with explicit host-owned cache value and TTL semantics.
+     *
+     * <p>This overload is useful when adapting an existing cache whose null or
+     * clock behavior is part of its compatibility contract.
+     */
+    public DataStore(
+            Executor ioExecutor,
+            Executor callbackExecutor,
+            TimeSource timeSource,
+            int maxEntries,
+            ErrorMapper<E> errorMapper,
+            Diagnostics<K> diagnostics,
+            CachePolicy<? super T> cachePolicy) {
+        this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
+                cachePolicy, FallbackPolicy.perSubscriber());
+    }
+
+    /**
+     * Full compatibility constructor for hosts that need explicit cache and
+     * subscriber-fallback semantics.
+     */
+    public DataStore(
+            Executor ioExecutor,
+            Executor callbackExecutor,
+            TimeSource timeSource,
+            int maxEntries,
+            ErrorMapper<E> errorMapper,
+            Diagnostics<K> diagnostics,
+            CachePolicy<? super T> cachePolicy,
+            FallbackPolicy<T> fallbackPolicy) {
         this.ioExecutor = Objects.requireNonNull(ioExecutor, "ioExecutor");
         this.callbackExecutor = Objects.requireNonNull(callbackExecutor, "callbackExecutor");
         this.timeSource = Objects.requireNonNull(timeSource, "timeSource");
@@ -127,6 +213,8 @@ public final class DataStore<K, T, E> {
         }
         this.maxEntries = maxEntries;
         this.diagnostics = diagnostics != null ? diagnostics : Diagnostics.noop();
+        this.cachePolicy = Objects.requireNonNull(cachePolicy, "cachePolicy");
+        this.fallbackPolicy = Objects.requireNonNull(fallbackPolicy, "fallbackPolicy");
     }
 
     /**
@@ -164,8 +252,8 @@ public final class DataStore<K, T, E> {
         boolean submitFetch = false;
 
         synchronized (entry) {
-            if (!force && entry.hasData && now >= entry.updatedAt && now - entry.updatedAt < ttlMillis) {
-                initial = entry.hasFailure
+            if (!force && entry.hasData && cachePolicy.isFresh(now, entry.updatedAt, ttlMillis)) {
+                initial = entry.hasFailure && cachePolicy.exposeFailureOnFreshHit()
                         ? DataState.<T, E>stale(entry.data, entry.failure, entry.updatedAt)
                         : DataState.<T, E>success(entry.data, entry.updatedAt);
                 cacheHit = true;
@@ -326,13 +414,15 @@ public final class DataStore<K, T, E> {
         // hold the cache monitor or block other subscribers from joining.
         E mappedFailure = failure == null ? null : errorMapper.map(failure);
         boolean retainedData;
+        T firstSubscriberFallback;
         synchronized (entry) {
             entry.pending = false;
             subscribers = new ArrayList<>(entry.subscribers);
+            firstSubscriberFallback = subscribers.isEmpty() ? fallback : subscribers.get(0).fallback;
             entry.subscribers.clear();
             if (failure == null) {
                 entry.data = value;
-                entry.hasData = true;
+                entry.hasData = cachePolicy.shouldCache(value);
                 entry.updatedAt = timeSource.nowMillis();
                 entry.failure = null;
                 entry.hasFailure = false;
@@ -357,7 +447,9 @@ public final class DataStore<K, T, E> {
                     ? state
                     : retainedData
                             ? state
-                            : DataState.error(subscriber.fallback, mappedFailure);
+                            : DataState.error(
+                                    fallbackPolicy.select(firstSubscriberFallback, subscriber.fallback),
+                                    mappedFailure);
             dispatch(subscriber.callback, delivered);
         }
     }
