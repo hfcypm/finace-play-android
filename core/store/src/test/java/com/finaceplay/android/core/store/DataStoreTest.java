@@ -367,7 +367,7 @@ public class DataStoreTest {
 
 
     @Test
-    public void nullSuccessIsCachedByDefaultPolicy()
+    public void nullSuccessIsCachedByDefaultPolicy() {
         MutableClock clock = new MutableClock(10L);
         DataStore<String, String, String> store = directStore(clock, 4);
         AtomicInteger fetches = new AtomicInteger();
