@@ -232,6 +232,30 @@ implementation "io.github.hfcypm.finaceplay:core-network-okhttp:0.1.0-SNAPSHOT"
 
 这些配置不是可以机械复制到所有宿主的固定模板。真实接入时，应根据 Framework AAR metadata、宿主 AGP/minSdk 和依赖版本检查兼容性。
 
+### 6.3 CI 产出的 Finance APK 与 Sample Framework APK
+
+CI 中看到的两个 APK 都是 Android Application 的安装包，但用途不同。**Sample Framework APK 不是 Framework 库本身，而是一个依赖 Framework 能力的示例宿主应用（Sample Host）。**
+
+| 构建产物 | 对应工程 | 定位 | 用途 |
+|---|---|---|---|
+| Finance APK | 主工程 `:app` | 正式产品应用 | 验证 Finance 产品自身可以正常构建和运行 |
+| Sample Framework APK | `:sample:host` | 独立示例宿主应用 | 验证不依赖 Finance 业务代码的 Android 宿主，能否使用 Framework 的基础模块并正常构建 |
+
+Sample Framework APK 当前通过主 Gradle 工程中的 `:sample:host` 生成。这个宿主只按需依赖 `:core:config`、`:core:runtime` 和 `:core:uikit`，不依赖 `:app`、`:feature:*`、Finance repositories、Finance endpoints 或 Finance models。它的价值是把 Framework 放到一个不包含 Finance 业务的宿主环境中，检查模块边界和实际集成是否成立。
+
+还要区分另一个验证工程：`sample/published-host/`。它是独立 Gradle build，通过 Maven 坐标消费已经发布到本地构建仓库的 AAR/JAR，而不是通过主工程的 `project(...)` 依赖。它验证的是发布产物能否被外部工程解析、编译和打包。它与主工程内的 `:sample:host` 是两种不同层次的集成验证。
+
+因此，CI 产物的含义是：
+
+- **APK**：可安装运行的宿主示例或 Finance 产品应用，不是 Framework 发布库；
+- **AAR**：Android Framework Library 的实际发布产物；
+- **JAR**：纯 JVM Framework 模块的实际发布产物；
+- **Sources JAR**：对应模块的源码归档，便于消费方查看和调试。
+
+可以把整体关系理解为：Framework 模块（AAR/JAR）提供可复用能力；Finance App 和 Sample Host 是两个不同的宿主消费者。Sample Host 不是最终产品，也不是一个必须被第三方安装的 SDK 外壳，它是用于持续验证 Framework 独立集成能力的工程样例。
+
+**建议长期保留 Sample Host 和 Maven Consumer 验证。** 只证明 Finance App 能构建，并不能证明 Framework 真正脱离 Finance 业务后仍然可复用；独立宿主验证正是这项架构承诺的质量门禁。
+
 ## 7. Maven 发布策略
 
 当前发布流程只写入本地/CI 构建目录：
