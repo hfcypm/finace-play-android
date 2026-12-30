@@ -17,6 +17,10 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        // Framework AARs are published with core library desugaring enabled
+        // (JavaAndroid convention); AGP's AAR metadata check requires adopting
+        // hosts to enable it too, otherwise checkDebugAarMetadata fails.
+        coreLibraryDesugaringEnabled true
     }
 
     buildFeatures {
@@ -31,4 +35,5 @@ dependencies {
     implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
     implementation "io.github.hfcypm.finaceplay:core-network-okhttp:0.1.0-SNAPSHOT"
     implementation "androidx.activity:activity:1.9.3"
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
