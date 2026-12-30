@@ -28,7 +28,7 @@ ARTIFACTS = {
     },
     "core-uikit": {
         ("androidx.recyclerview", "recyclerview"): "compile",
-        ("androidx.annotation", "annotation"): "runtime",
+        ("androidx.annotation", "annotation"): "compile",
     },
     "core-network-core": {},
     "core-network-okhttp": {
