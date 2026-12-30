@@ -20,7 +20,7 @@ import com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger;
  * this logger with their own retention limit, timezone and clock. The no-arg
  * constructor intentionally preserves the historical Finance defaults.
  */
-public final class EventLogger implements DiagnosticLogger {
+public final class EventLogger {
 
     public static final class Event {
         public final long atMs;
@@ -85,6 +85,11 @@ public final class EventLogger implements DiagnosticLogger {
         this.clock = System::currentTimeMillis;
         this.formatter = DEFAULT_FORMATTER;
         this.enabled = enabled;
+    }
+
+    /** Returns a neutral logging adapter without changing this legacy class signature. */
+    public DiagnosticLogger asDiagnosticLogger() {
+        return this::log;
     }
 
     public void log(String type, String detail) {
