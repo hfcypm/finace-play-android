@@ -82,6 +82,18 @@ public final class PollingControllerTest {
         assertEquals(0, scheduler.size());
     }
 
+    @Test public void clockCallbackIsWidgetNeutralAndUsesInjectedFormatterAndClock() {
+        List<String> ticks = new ArrayList<>();
+        PollingController.TaskHandle handle = controller.scheduleClock(ticks::add);
+        assertEquals(Long.valueOf(0L), scheduler.onlyDelay());
+        scheduler.runNext();
+        assertEquals("1234", ticks.get(0));
+        assertEquals(Long.valueOf(1000L), scheduler.onlyDelay());
+        handle.cancel();
+        assertTrue(handle.isCancelled());
+        assertEquals(0, scheduler.size());
+    }
+
     private static final class TestOwner implements LifecycleOwner {
         private final FakeLifecycle lifecycle = new FakeLifecycle(this);
         @Override public Lifecycle getLifecycle() { return lifecycle; }
