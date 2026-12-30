@@ -17,7 +17,10 @@ import com.finaceplay.android.core.model.MarketModels;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 迷你走势 sparkline（对应 Web Sparkline）：单色折线 + 半透明填充。 */
+/** 迷你走势 sparkline（对应 Web Sparkline）：单色折线 + 半透明填充。 
+ *
+ * Finance 产品 UI 与导航层：该类型属于当前 Finance 应用的页面承载、参数传递、导航适配或兼容展示组件。Activity/导航与生命周期由宿主集成，页面参数对象应保持轻量且只表达页面输入；通用可复用图表/列表能力优先沉淀在 core:uikit。该模块依赖 Finance 产品 UI 语义，不等同于宿主无关的基础 UI Framework。
+ */
 public final class SparklineView extends View {
     private final List<Double> values = new ArrayList<>();
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
