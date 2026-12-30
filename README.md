@@ -62,6 +62,7 @@ This repository is being evolved into a reusable Android foundation. The product
 
 - Consolidated framework architecture: [docs/FRAMEWORK_ARCHITECTURE.md](docs/FRAMEWORK_ARCHITECTURE.md)
 - Android CI learning guide: [docs/ANDROID_CI_GUIDE.md](docs/ANDROID_CI_GUIDE.md)
+- ViewBinding setup and practice guide: [docs/VIEW_BINDING_GUIDE.md](docs/VIEW_BINDING_GUIDE.md)
 - Framework architecture and migration plan: [docs/ANDROID_FRAMEWORK_BLUEPRINT.md](docs/ANDROID_FRAMEWORK_BLUEPRINT.md)
 - Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
 - Detailed new-project migration and integration guide: [core/NEW_PROJECT_INTEGRATION.md](core/NEW_PROJECT_INTEGRATION.md)
