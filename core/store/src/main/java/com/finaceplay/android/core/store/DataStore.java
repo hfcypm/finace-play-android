@@ -73,9 +73,9 @@ public final class DataStore<K, T, E> {
     /**
      * Host-controlled cache semantics for values and TTL comparisons.
      *
-     * <p>The default policy does not retain null values and treats a clock
-     * rollback as stale. Hosts migrating legacy stores can inject a policy
-     * that preserves their established null and clock semantics.
+     * <p>The default policy retains every successful value, including null,
+     * and treats a clock rollback as stale. Hosts migrating legacy stores can
+     * inject a policy that preserves their established null and clock semantics.
      */
     public interface CachePolicy<T> {
         /** Whether a successful value should remain reusable in the cache. */
@@ -92,11 +92,11 @@ public final class DataStore<K, T, E> {
             return true;
         }
 
-        /** Default policy: null is not reusable and clock rollback is stale. */
+        /** Default policy: every successful value (including null) is reusable. */
         static <T> CachePolicy<T> defaults() {
             return new CachePolicy<T>() {
                 @Override public boolean shouldCache(T value) {
-                    return value != null;
+                    return true;
                 }
 
                 @Override public boolean isFresh(long now, long updatedAt, long ttl) {
