@@ -30,8 +30,8 @@ A score should not be raised just because documentation exists. Each item needs 
 | Module | Intended role | Adoption notes |
 |---|---|---|
 | `:core:config` | Host-supplied immutable configuration contracts | JVM-only; no Android Context or global singleton |
-| `:core:kernel` | Platform-neutral result/error/logging primitives | JVM-only; keep business semantics out |
-| `:core:store` | Bounded cache and request coalescing | Document capacity, TTL, invalidation, concurrency and cancellation |
+| `:core:kernel` | Platform-neutral result/error/logging primitives | JVM-only; keep business semantics out; **semantic audit found remaining Finance policy in current public types** |
+| `:core:store` | Bounded cache and request coalescing | Document capacity, TTL, invalidation, concurrency and cancellation; **neutral error/state integration remains open** |
 | `:core:runtime` | Lifecycle-aware scheduling | AndroidX Lifecycle is a deliberate dependency |
 | `:core:network-core` | Transport-neutral request/response/cancellation contracts | No auth, endpoints, JSON stack or retry execution policy |
 | `:core:network-okhttp` | Optional OkHttp transport adapter | Host may implement another NetworkTransport |
@@ -95,12 +95,27 @@ The `core:store` suite now uses a manually advanced executor to test concurrency
 
 These tests describe the current invalidation contract; they do not claim that invalidation cancels in-flight network work. A future cancellable store API would require a separate public contract and host-consumer tests.
 
+### 3.5 Kernel semantic boundary audit
+
+The source audit in [`FRAMEWORK_KERNEL_SEMANTIC_AUDIT.md`](FRAMEWORK_KERNEL_SEMANTIC_AUDIT.md) found that Gradle dependency isolation is not yet equivalent to semantic isolation:
+
+- `ApiError` contains Finance envelope codes, API-Key/permission/quota parsing and Finance-specific Chinese messages.
+- `LiveState` includes the Finance-specific `RESTRICTED` branch and directly exposes `ApiError`.
+- `EventLogger` hard-codes the Shanghai timezone, a 500-event retention limit and Finance diagnostics assumptions.
+- `RequestBudget` reads a Finance system property and defaults to Finance error code 4001/messages; its error factory still returns the concrete Finance `ApiError`.
+- `LiveStore` imports these types and also emits a Finance-specific fallback message for unexpected failures.
+
+This is a confirmed semantic-coupling risk, not a claim that the algorithms are unusable by another host. The bounded cache/coalescing mechanics can be retained while error mapping, state policy, diagnostics formatting and rate-limit policy move behind neutral contracts.
+
+**Migration rule:** do not rename/move existing public classes in place. Add neutral contracts and compatibility adapters first, then migrate Finance consumers and validate an independent Maven host before deprecating legacy APIs. See the audit document for evidence, affected consumers, phases and required tests.
+
 ## 4. Required next gates before calling the Framework production-ready
 
 ### P0 — contract and artifact correctness
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
+- [ ] Add neutral kernel contracts and compatibility adapters for Finance-specific error/state/diagnostics/rate-limit policy; prove the neutral `:core:store` path with an independent host.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
@@ -162,8 +177,10 @@ Before tagging a Framework release:
 
 The repository already has meaningful foundations: modular reusable candidates, an internal sample host, a separate Maven consumer build, local Maven publication, and CI coverage for architecture, publication, consumer build, tests and lint.
 
-The current iteration strengthens the cache candidate with deterministic tests for concurrent subscribers, in-flight invalidation behavior, and access-order eviction.
+The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
+The semantic audit now makes an important limitation explicit: `:core:kernel` and `:core:store` are not yet fully domain-neutral despite their Gradle/JVM boundaries. The next P0 task is an additive migration to neutral contracts, not an in-place package rename.
+
+It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, neutral store integration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
