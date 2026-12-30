@@ -12,6 +12,13 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0"
+
+        // Keep generated root names aligned with the host module registration call.
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["NAVCORE_MODULE_NAME": "publishedhost"]
+            }
+        }
     }
 
     compileOptions {
@@ -26,6 +33,15 @@ android {
     buildFeatures {
         buildConfig true
     }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+        }
+    }
 }
 
 dependencies {
@@ -34,6 +50,11 @@ dependencies {
     implementation "io.github.hfcypm.finaceplay:core-uikit:0.1.0-SNAPSHOT"
     implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
     implementation "io.github.hfcypm.finaceplay:core-network-okhttp:0.1.0-SNAPSHOT"
+
+    // Router is optional: this consumer opts in explicitly to both runtime and processor.
+    implementation "io.github.hfcypm.finaceplay:core-router-api:0.1.0-SNAPSHOT"
+    annotationProcessor "io.github.hfcypm.finaceplay:core-router-compiler:0.1.0-SNAPSHOT"
+
     implementation "androidx.activity:activity:1.9.3"
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
