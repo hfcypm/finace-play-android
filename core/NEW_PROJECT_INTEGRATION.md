@@ -49,6 +49,358 @@ Reusable Framework artifacts
 
 以上模块均为可选项。不要为了“完整接入 Framework”而一次性添加所有依赖。
 
+### 2.1.1 模块逐一说明：职责、使用方式与接入边界
+
+本节按“为什么存在 → 提供什么 → 什么时候使用 → 宿主需要做什么 → 什么时候不要使用”的顺序解释每个可复用模块。这里的模块职责来自当前仓库的复用边界说明；具体公开类名、构造器和方法签名请以所选版本的 sources JAR 为准。不要把示例中的概念性流程误当成未经核对的固定 API。
+
+#### A. `:core:config` — Framework 配置入口
+
+**它解决什么问题**
+
+一个可复用库不能假设宿主使用 Finance App 的 Application、全局单例、日志系统或时钟。不同宿主需要把自己的基础设施明确传入 Framework。config 用不可变配置对象表达这些宿主能力，避免模块在内部偷偷读取全局状态。
+
+**提供的能力**
+
+- 通用 Logger 契约，让 Framework 输出诊断信息时交给宿主决定写入 Logcat、文件或接入现有日志平台；
+- TimeSource 契约，让时间读取可被替换，避免业务代码和测试直接依赖系统当前时间；
+- debug 配置，供基础模块控制诊断行为；
+- 默认 no-op logger / system clock 等基础默认实现，降低最小接入成本。
+
+**典型使用场景**
+
+新项目启动时统一创建配置对象，再将其提供给需要诊断日志或时间能力的模块。单元测试中可传入 fake logger 和固定时钟，使结果可重复。
+
+**宿主负责**
+
+- 决定日志级别、日志落点、脱敏规则和生产环境是否启用调试；
+- 决定是否使用系统时钟或注入测试时钟；
+- 在应用组合根创建并管理配置对象的生命周期。
+
+**不要这样使用**
+
+- 不要把 API Key、Token、完整隐私请求体写入 Logger；
+- 不要把 Activity、Application、View 或业务 Repository 塞进通用配置；
+- 不要再额外创建一个隐藏的全局 Framework 单例来保存配置。
+
+**接入判断**
+
+如果项目只使用某个完全不依赖 config 的独立模块，可以不引入它；如果多个 Framework 模块需要共享 Logger / TimeSource 等基础契约，则优先统一使用 config，避免每个模块各自定义一套。
+
+#### B. `:core:kernel` — 通用基础类型与结果表达
+
+**它解决什么问题**
+
+跨模块调用需要稳定、统一的基础表达方式。例如调用成功与失败、错误分类、诊断信息等。如果每个 feature 都定义一套 Result 或错误对象，模块间转换会越来越多。
+
+**提供的能力**
+
+当前定位是 Java/JVM 通用 Result、错误和日志基础类型。它应保持与 Android UI、Finance 领域模型、具体网络客户端解耦。
+
+**典型使用场景**
+
+- Framework 内部模块之间传递成功/失败结果；
+- 将基础错误类别传递给上层，由宿主映射成 Toast、页面状态或业务提示；
+- 在纯 JVM 单元测试中验证结果分支，无需启动 Android 环境。
+
+**宿主负责**
+
+- 将通用错误映射成产品可读文案；
+- 决定哪些错误可以重试、哪些需要重新登录、哪些需要展示空状态；
+- 保留业务上下文，例如订单号或用户操作来源，不要把这些业务语义塞入通用错误类型。
+
+**不要这样使用**
+
+不要把“余额不足”“股票停牌”“订单已支付”等产品规则加入 kernel。它们应属于对应业务模块。也不要让 kernel 依赖 Android Context 或具体网络框架。
+
+**接入判断**
+
+当多个模块需要共享统一的结果或错误表达时引入；如果当前模块只暴露简单 Java 类型且没有共享结果契约，先不要为了依赖数量而引入。
+
+#### C. `:core:store` — 有界缓存与请求合并基础设施
+
+**它解决什么问题**
+
+重复请求、短时间内重复计算和无上限缓存会造成额外开销。store 提供通用存储/缓存原语，帮助宿主复用基础机制，而不替宿主决定具体数据是否应该缓存。
+
+**提供的能力**
+
+当前模块定位包括有界缓存和 request coalescing（相同请求并发合并）。有界意味着容量或保留范围必须可控；请求合并意味着多个相同 key 的并发调用可共享一次进行中的工作，而不是重复执行。
+
+**典型使用场景**
+
+- 同一页面多个观察者同时请求相同资源；
+- 搜索建议、配置读取等短期数据希望减少重复计算；
+- 为热点数据建立有限容量的内存缓存。
+
+**宿主负责**
+
+- 设计稳定且无歧义的 cache key；
+- 选择容量、TTL（如果具体实现提供）、失效时机和并发策略；
+- 决定哪些数据允许缓存、是否需要用户/租户隔离；
+- 在登出、账号切换或权限变化时清理对应数据。
+
+**不要这样使用**
+
+- 不要把敏感凭据或需要加密持久化的数据误放进普通内存缓存；
+- 不要假设缓存永远是最新数据；
+- 不要把 Finance 市场时段、股票行情 TTL 或产品缓存规则写进通用 store；
+- 不要在没有明确 key 隔离的情况下跨账号共享缓存。
+
+**接入判断**
+
+需要可控内存缓存或相同请求合并时引入。若项目已有成熟缓存库，先比较能力和依赖成本，不必重复引入。
+
+#### D. `:core:runtime` — 生命周期感知的 Android 任务调度
+
+**它解决什么问题**
+
+轮询、周期刷新等任务不能只依赖 Handler 或定时器启动后就一直运行。页面进入后台、销毁或重新创建时，任务必须按生命周期暂停、恢复或取消，避免泄漏和无效网络请求。
+
+**提供的能力**
+
+- `PollingController` 负责生命周期相关的轮询控制；
+- 宿主可提供 interval policy、clock formatter、scheduler 和 time source；
+- `schedule(...)` 返回 `TaskHandle`，调用方可显式取消不再需要的任务；
+- 既有 `start(...)` 作为兼容便利入口保留；
+- 控制器调用受主线程约束；LifecycleOwner STOP 时暂停，DESTROY 时永久取消；
+- 可通过 fake scheduler / fake time source 做确定性测试，不必真实等待。
+
+**典型使用场景**
+
+- 详情页在可见期间刷新状态；
+- 仪表盘在页面活跃时更新数据；
+- 需要根据页面生命周期暂停的轻量周期任务。
+
+**宿主负责**
+
+- 选择 LifecycleOwner（例如 Activity、Fragment 或 viewLifecycleOwner）；
+- 定义刷新间隔、是否允许后台刷新和何时启动；
+- 任务回调中自行处理线程切换、错误状态和网络请求；
+- 在页面不再需要任务时释放 TaskHandle；
+- 避免将高可靠后台任务交给页面轮询。需要进程重启后仍执行的任务，应评估 WorkManager 等平台方案。
+
+**不要这样使用**
+
+- 不要在 Application 生命周期上创建本应随页面停止的高频轮询；
+- 不要从后台线程调用要求主线程执行的 Controller API；
+- 不要把市场开闭市、交易时段等 Finance 策略放进 runtime；
+- 不要用它替代 WorkManager 的持久化后台工作能力。
+
+**接入判断**
+
+项目需要和 AndroidX Lifecycle 绑定的轻量周期任务时引入。只需要一次性任务或持久化后台任务时，优先使用更匹配的平台工具。
+
+#### E. `:core:network-core` — 与 HTTP 客户端无关的网络契约
+
+**它解决什么问题**
+
+宿主可能使用 OkHttp、Retrofit、Cronet 或自研网络栈。通用 Framework 不应该强制宿主替换网络技术。network-core 将通用请求/响应表达、传输契约和取消机制从具体 HTTP 实现中分离出来。
+
+**提供的能力**
+
+- 不可变的通用 NetworkRequest / NetworkResponse 值；
+- NetworkTransport 抽象，定义如何执行请求；
+- 异步 callback 结果交付；
+- cancellation handle，让调用方可以取消仍在执行的请求；
+- Host-owned RetryPolicy 等策略契约，表达策略边界而不是把 Finance 的重试规则硬编码到 Framework。
+
+**典型使用场景**
+
+- Framework 模块需要发起通用 HTTP 操作，但不想依赖具体客户端；
+- 宿主希望用自己的网络库实现 NetworkTransport；
+- 单元测试中使用 fake transport 模拟成功、失败、延迟和取消。
+
+**宿主负责**
+
+- base URL、域名白名单和 HTTPS 策略；
+- 用户认证、Token 刷新和请求签名；
+- JSON / protobuf 等序列化；
+- 连接超时、读写超时和连接池；
+- 重试是否执行、重试次数、退避策略和幂等判断；
+- HTTP 状态码到产品错误的映射；
+- 缓存、隐私字段脱敏和网络监控。
+
+**不要这样使用**
+
+- 不要把 Finance endpoints、Finance DTO 或业务 API 方法加进 network-core；
+- 不要认为声明 RetryPolicy 契约就代表 Framework 会自动、安全地重试所有请求；
+- 不要在 Transport 层记录完整 Authorization Header；
+- 不要让 UI 直接依赖底层 HTTP Response 细节。
+
+**接入判断**
+
+只需要通用网络契约或希望接入自有 Transport 时引入。若项目完全不使用 Framework 网络能力，可以不引入。
+
+#### F. `:core:network-okhttp` — 可选 OkHttp Transport 适配器
+
+**它解决什么问题**
+
+已经决定使用 OkHttp 的宿主不必重复编写 network-core 到 OkHttp 的适配层。该模块是 adapter，不是必须采用的网络核心。
+
+**提供的能力**
+
+为 network-core 的 NetworkTransport 契约提供 OkHttp 实现，使通用请求/响应可以通过 OkHttp 执行，并保留异步回调和取消能力。
+
+**典型使用场景**
+
+- 新项目本身已使用 OkHttp；
+- 希望先用默认 adapter 快速验证 Framework 的网络调用；
+- 希望在测试中替换真实客户端或 Transport。
+
+**宿主负责**
+
+- 提供或配置 OkHttpClient（连接池、超时、TLS、拦截器等）；
+- 决定认证拦截器、公共 Header 和请求签名；
+- 管理序列化和业务 API 封装；
+- 确保取消 handle 与页面/调用方生命周期正确绑定。
+
+**不要这样使用**
+
+如果宿主已经使用 Retrofit/其他客户端且不需要 OkHttp adapter，不要仅为“完整引入 Framework”而增加它。也不要在多个模块中各自创建互不共享的 OkHttpClient，造成连接池和配置分裂。
+
+**接入判断**
+
+仅当宿主接受 OkHttp 作为底层执行器时引入；否则实现自己的 NetworkTransport 即可。
+
+#### G. `:core:uikit` — 与产品品牌解耦的通用 View 组件
+
+**它解决什么问题**
+
+不同项目可能重复需要列表行模型、图表等基础展示组件，但产品颜色、文案、业务数据和主题各不相同。uikit 提供可复用的展示组件，不携带 Finance 产品语义。
+
+**提供的能力**
+
+- `UiRow` / `UiRowAdapter`：通用列表行与 RecyclerView Adapter；
+- `LineChartView`：折线图展示；
+- `CandleChartView`：蜡烛/K 线图展示；
+- `SparklineView`：紧凑趋势线；
+- `DonutChartView`：环形图展示。
+
+**典型使用场景**
+
+- 设置页、信息列表或简单数据面板使用通用行组件；
+- 展示趋势、时间序列、K 线或占比数据；
+- 多个 feature 共享相同的基础图表 View，但采用各自的产品视觉规范。
+
+**宿主负责**
+
+- 将业务模型映射成组件接受的展示数据；
+- 负责数值格式化、单位、精度、空值和异常值语义；
+- 选择颜色、字体、尺寸、无障碍描述和暗色模式适配；
+- 处理图表数据量、刷新频率和页面交互；
+- 编写截图或 UI 测试验证不同屏幕尺寸。
+
+**不要这样使用**
+
+- 不要把 Finance Model、市场日历、Finance Format 或 Finance 主题依赖带入 uikit；
+- 不要认为通用图表自动包含交易交互、指标计算或金融数据解释；
+- 不要把业务规则放进 View；
+- 不要在宿主已有成熟设计系统时强行替换全部组件。
+
+**接入判断**
+
+当这些组件满足宿主的交互和视觉需求时按需引入。若产品设计差异很大，可以只借鉴模型映射方式或继续使用宿主自己的 UI 组件。
+
+#### H. `:core:router-annotations` — 路由声明注解
+
+**它解决什么问题**
+
+多模块项目中，页面路由声明如果依赖手写字符串注册，容易出现重复、遗漏和模块间硬编码依赖。annotations 提供编译期可识别的路由声明元数据。
+
+**提供的能力**
+
+提供 NavCore 的路由注解类型，让业务页面通过注解声明路径等路由信息。它是编译期声明依赖，不负责页面启动和运行时导航。
+
+**宿主负责**
+
+- 统一管理路径命名规范和路径常量；
+- 确保路径唯一且符合项目约定；
+- 决定哪些页面可以被外部 Deep Link 访问；
+- 对外部传入参数进行校验。
+
+**不要这样使用**
+
+不要只引入 annotations 就期待页面可以导航；没有 compiler 生成路由表、没有 runtime 注册时，声明本身不会完成路由发现。
+
+**接入判断**
+
+仅当采用 NavCore 路由方案时引入；已有 Navigation Component 或自研路由的项目可以跳过。
+
+#### I. `:core:router-compiler` — 编译期路由表生成器
+
+**它解决什么问题**
+
+运行时扫描页面类会增加反射/扫描成本，也容易在 R8 优化后出现发现问题。compiler 在 Java 编译阶段读取路由注解并生成模块路由根类，供宿主组合根显式注册。
+
+**提供的能力**
+
+- 作为 Java annotation processor 处理路由注解；
+- 按模块名生成 `io.navcore.router.routes.NavCore$Root$<moduleName>` 根类；
+- 生成结果由宿主在初始化阶段注册给 NavCore runtime。
+
+**宿主负责**
+
+- 将 compiler 配置为业务模块的 `annotationProcessor`，不要作为普通运行时 `implementation`；
+- 为每个被处理模块提供稳定的 `NAVCORE_MODULE_NAME`；
+- 确保 app 依赖包含目标 feature 模块；
+- 在 Application 组合根注册所有生成的 module root；
+- 维护模块名和生成根类注册清单的一致性。
+
+**不要这样使用**
+
+- 不要把 processor 只加到 app 模块，却期待它扫描所有未配置处理器的 feature 模块；
+- 不要在运行时依赖 compiler；
+- 不要遗漏新 feature 生成的根类；
+- 不要在 init 之后才注册根类。
+
+**接入判断**
+
+只有采用 NavCore 且需要编译期路由表生成时引入。多模块项目可参考 `core/ROUTER.md` 中的 processor 配置与根类注册说明。
+
+#### J. `:core:router-api` — NavCore 运行时导航 API
+
+**它解决什么问题**
+
+annotations 和 compiler 负责声明与生成，router-api 才是宿主运行时调用导航、解析目标和传递参数的 API 层。
+
+**提供的能力**
+
+提供 NavCore 运行时导航能力，消费编译器生成的路由表，并支持路由构建、导航、参数传递以及可选的拦截/注入扩展（具体能力以当前版本公开 API 为准）。
+
+**宿主负责**
+
+- 在 Application 组合根按正确顺序注册 framework root 与业务 module roots，再初始化 Router；
+- 确保生成根类可被 app 编译期引用；
+- 管理页面路径、参数 key 和页面权限；
+- 对 Deep Link 参数做校验和授权判断；
+- 决定是否使用拦截器、自动注入等扩展能力。
+
+**不要这样使用**
+
+- 不要把 router-api 与现有导航框架重复叠加而没有明确迁移计划；
+- 不要认为注册路由等于完成权限校验；
+- 不要让不可信外部 URI 直接触发敏感业务操作；
+- 不要漏掉模块根类注册，否则页面可能无法被发现。
+
+**接入判断**
+
+新项目没有既有导航体系且确实需要跨模块路由时再采用。路由不是 Framework 的强制依赖。完整配置步骤、初始化顺序和代码示例见 [NavCore 独立接入指南](ROUTER.md)。
+
+#### 模块组合建议
+
+| 新项目需求 | 推荐依赖 | 可以暂时不引入 |
+|---|---|---|
+| 只需要统一日志/时间配置 | config | runtime、network、uikit、router |
+| 需要统一结果/错误表达 | kernel（按实际 API 依赖补齐） | OkHttp adapter、router |
+| 需要内存缓存/请求合并 | store | uikit、router |
+| 需要页面可见期间轮询 | runtime；若任务要发 HTTP，再组合 network-core + adapter | router |
+| 需要通用 HTTP 契约但已有网络实现 | network-core + 自己的 Transport | network-okhttp |
+| 使用 OkHttp 作为执行器 | network-core + network-okhttp | 其他 Transport adapter |
+| 需要基础图表/列表展示 | uikit | router |
+| 需要 NavCore 注解式路由 | router-annotations + router-compiler + router-api | 其他不相关模块 |
+
+模块之间的传递依赖以对应版本 POM 为准。添加依赖前先查看 Gradle dependency insight，避免重复引入宿主已经拥有的能力。
+
 ### 2.2 不要作为通用 Framework 引入的 Finance 模块
 
 以下模块仍包含产品语义，不应直接复制到无关新项目：
