@@ -137,6 +137,17 @@ jobs:
           fi
           echo "Generated external-consumer route root: $generated_root"
 
+      - name: Build minimal independent Maven consumer
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease --stacktrace 2>&1 | tee gradle-minimal-consumer.log || {
+            grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-minimal-consumer.log | tail -n 60 | while IFS= read -r line; do
+              echo "::error title=Minimal Consumer Failure::$line"
+            done
+            exit 1
+          }
+
       - name: Run JVM unit tests
         shell: bash
         run: |
