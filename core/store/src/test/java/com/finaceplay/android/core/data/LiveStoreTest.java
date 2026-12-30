@@ -204,4 +204,69 @@ public class LiveStoreTest {
         assertEquals("v1", last.data);
         assertEquals(ApiError.Kind.NETWORK, last.apiError.kind);
     }
+
+    @Test
+    public void nullSuccessIsNotReusedByLegacyFinanceStore() {
+        LiveStore store = directStore();
+        AtomicInteger fetches = new AtomicInteger();
+        List<LiveState<String>> seen = new ArrayList<>();
+
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return null;
+        }, false, seen::add);
+        store.load("nullable", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "second";
+        }, false, seen::add);
+
+        assertEquals(2, fetches.get());
+        assertEquals("second", seen.get(seen.size() - 1).data);
+    }
+
+    @Test
+    public void coalescedFailureKeepsLegacyFirstSubscriberFallback() {
+        ManualExecutor io = new ManualExecutor();
+        LiveStore store = new LiveStore(Runnable::run, io, EventLogger.NOOP);
+        List<LiveState<String>> first = new ArrayList<>();
+        List<LiveState<String>> second = new ArrayList<>();
+
+        store.load("fallback", "first-fallback", 60_000L, () -> {
+            throw new ApiError(ApiError.Kind.NETWORK, "offline");
+        }, false, first::add);
+        store.load("fallback", "second-fallback", 60_000L, () -> "unexpected", false, second::add);
+        io.runAll();
+
+        assertEquals("first-fallback", first.get(first.size() - 1).data);
+        assertEquals("first-fallback", second.get(second.size() - 1).data);
+    }
+
+    @Test
+    public void freshCacheHitAfterFailedRefreshRestoresLegacyLiveState() {
+        LiveStore store = directStore();
+        List<LiveState<String>> seen = new ArrayList<>();
+        store.load("refresh", "", 60_000L, () -> "cached", false, seen::add);
+        store.load("refresh", "", 60_000L, () -> {
+            throw new ApiError(ApiError.Kind.NETWORK, "offline");
+        }, true, seen::add);
+        store.load("refresh", "", 60_000L, () -> "unexpected", false, seen::add);
+
+        LiveState<String> last = seen.get(seen.size() - 1);
+        assertEquals(LiveState.Status.LIVE, last.status);
+        assertEquals(null, last.error);
+        assertEquals("cached", last.data);
+    }
+
+    @Test
+    public void restrictedRefreshMapsToFinanceRestrictedState() {
+        LiveStore store = directStore();
+        List<LiveState<String>> seen = new ArrayList<>();
+        store.load("restricted", "", 60_000L, () -> "cached", false, seen::add);
+        store.load("restricted", "", 60_000L, () -> {
+            throw new ApiError(ApiError.Kind.RESTRICTED, "not allowed");
+        }, true, seen::add);
+
+        assertEquals(LiveState.Status.RESTRICTED, seen.get(seen.size() - 1).status);
+    }
+
 }
