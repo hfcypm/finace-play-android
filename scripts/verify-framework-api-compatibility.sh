@@ -82,7 +82,10 @@ done < <(find "$HOME/.gradle/caches/modules-2/files-2.1" -type f -name '*.jar' -
 while IFS= read -r framework_jar; do
   CLASSPATH_FILES+=("$framework_jar")
 done < <(find "$WORK_DIR" -type f -name '*.jar' -print | sort)
-CLASSPATH="$(IFS=:; printf '%s' "${CLASSPATH_FILES[*]}")"
+OLD_IFS="$IFS"
+IFS=:
+CLASSPATH="${CLASSPATH_FILES[*]}"
+IFS="$OLD_IFS"
 
 generate_api_dump() {
   local label="$1"
