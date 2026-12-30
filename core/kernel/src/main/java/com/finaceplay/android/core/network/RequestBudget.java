@@ -57,7 +57,7 @@ public final class RequestBudget {
         limiter.setLimit(newLimit);
     }
 
-    public int limit() {
+    public synchronized int limit() {
         return limiter.limit();
     }
 
@@ -79,7 +79,7 @@ public final class RequestBudget {
         limiter.take(scope);
     }
 
-    public void clear() {
+    public synchronized void clear() {
         limiter.clear();
     }
 }
