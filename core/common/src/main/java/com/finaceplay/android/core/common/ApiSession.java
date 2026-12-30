@@ -1,9 +1,10 @@
 package com.finaceplay.android.core.common;
 
 /**
- * 客户端会话凭据（对应 Web 设置页 sessionStorage 的 finance_api_key）：
- * 仅保存在内存，进程结束即失效，绝不写入任何持久化存储；旧版 localStorage 键不再读取。
- * 上游地址为非敏感配置，由 core:datastore 持久化（对应服务端 FINANCE_API_BASE_URL）。
+ * Holds the Finance API session-level settings used by the product data layer.
+ *
+ * <p>This is product configuration rather than a reusable transport primitive; the host app
+ * controls its lifetime and must not expose credentials through diagnostics.
  */
 public final class ApiSession {
     public static final String CLIENT_KEY_STORAGE = "finance_api_key";
