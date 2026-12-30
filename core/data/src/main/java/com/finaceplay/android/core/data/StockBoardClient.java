@@ -27,6 +27,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 动态分页（单页 1000、上限 64 页、最多 3 路并发）、完整性校验（总数一致、页长、去重）、
  * 按凭据摘要隔离的进程内缓存（行情 15s、名称 12h、最多 16 项）与同键 pending 合并。
  * mode: full 合并中文名；names 全市场代码名称目录；breadth 仅返回涨跌分布。
+ 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
  */
 public final class StockBoardClient {
 

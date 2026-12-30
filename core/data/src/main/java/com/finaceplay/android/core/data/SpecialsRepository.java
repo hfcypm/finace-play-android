@@ -15,7 +15,10 @@ import com.google.gson.JsonElement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** specials 域仓库（对应 modules/specials/queries.ts）。 */
+/** specials 域仓库（对应 modules/specials/queries.ts）。 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
+ */
 public final class SpecialsRepository extends BaseRepository {
     public SpecialsRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);

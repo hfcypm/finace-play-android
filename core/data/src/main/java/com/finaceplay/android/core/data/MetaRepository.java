@@ -16,7 +16,10 @@ import com.google.gson.JsonElement;
 import java.util.List;
 import java.util.Map;
 
-/** meta / ipo / hk / dump / api 浏览器仓库（对应 modules/meta、modules/ipo queries.ts 与工具页）。 */
+/** meta / ipo / hk / dump / api 浏览器仓库（对应 modules/meta、modules/ipo queries.ts 与工具页）。 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
+ */
 public class MetaRepository extends BaseRepository {
     public MetaRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);

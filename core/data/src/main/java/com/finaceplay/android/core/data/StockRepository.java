@@ -20,7 +20,10 @@ import com.google.gson.JsonElement;
 
 import java.util.List;
 
-/** stock 域仓库（对应 modules/stock/queries.ts）；面板级 enabled 由 UI 按激活标签控制（只在需要时取数）。 */
+/** stock 域仓库（对应 modules/stock/queries.ts）；面板级 enabled 由 UI 按激活标签控制（只在需要时取数）。 
+ *
+ * Finance 产品数据层：负责本域查询参数、Finance endpoint、响应映射与 LiveState/LiveStore 的协调。该类型可依赖 Finance 产品模型和缓存策略，但不是可脱离 Finance API 的通用 Framework API；跨项目复用时应由宿主实现自己的业务 Repository。
+ */
 public class StockRepository extends BaseRepository {
     public StockRepository(FinanceApiClient client, LiveStore store, StockBoardClient board) {
         super(client, store, board);
