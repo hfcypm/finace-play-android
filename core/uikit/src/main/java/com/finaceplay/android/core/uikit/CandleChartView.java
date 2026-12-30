@@ -12,7 +12,12 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Generic OHLCV chart with host-owned values and colors; contains no market-domain types. */
+/**
+ * Lightweight View for displaying host-provided candlestick data.
+ *
+ * <p>Callers are responsible for converting domain quotes into the view's candle representation
+ * and for defining the financial meaning, precision and formatting of the displayed values.
+ */
 public final class CandleChartView extends View {
     public static final class Candle {
         public final long time; public final double open,high,low,close,volume;
