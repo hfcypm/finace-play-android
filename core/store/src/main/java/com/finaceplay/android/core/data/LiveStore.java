@@ -70,6 +70,12 @@ public final class LiveStore {
                 // Preserve the legacy wall-clock rollback behavior.
                 return now - updatedAt < ttl;
             }
+
+            @Override public boolean exposeFailureOnFreshHit() {
+                // Legacy LiveStore reports a fresh cached value as LIVE even
+                // after a previous refresh failure.
+                return false;
+            }
         };
 
         this.store = new DataStore<>(
