@@ -75,7 +75,7 @@ public final class RequestBudget {
         return new RequestBudget(limit);
     }
 
-    public void take(String scope) throws ApiError {
+    public synchronized void take(String scope) throws ApiError {
         limiter.take(scope);
     }
 
