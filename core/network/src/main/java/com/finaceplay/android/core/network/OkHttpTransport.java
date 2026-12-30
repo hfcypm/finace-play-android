@@ -10,7 +10,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/** OkHttp 传输实现：50 秒总时限（对应 Web 客户端 deadline）、手动重定向可选。 */
+/** OkHttp 传输实现：50 秒总时限（对应 Web 客户端 deadline）、手动重定向可选。 
+ *
+ * Finance 产品网络适配层：本模块实现产品 API 客户端及其 HTTP 传输/协议适配，负责把业务调用转换为请求、处理响应信封并执行产品级边界校验。通用请求/响应/取消契约属于 core:network-core；OkHttp 是可选传输实现。宿主不应因使用通用 Framework 而被迫依赖 FinanceApiClient 或 Finance endpoint。
+ */
 public final class OkHttpTransport implements FinanceApiClient.Transport {
     private final OkHttpClient followClient;
     private final OkHttpClient manualClient;

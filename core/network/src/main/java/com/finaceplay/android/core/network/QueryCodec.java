@@ -12,6 +12,9 @@ import java.util.TreeMap;
 /**
  * 查询串编解码（自 FinanceApiClient 拆出，行为与原实现逐字一致）：
  * 跳过 null/空值、键排序后拼接；对外仍由 FinanceApiClient 的静态委托暴露。
+ 
+ *
+ * Finance 产品网络适配层：本模块实现产品 API 客户端及其 HTTP 传输/协议适配，负责把业务调用转换为请求、处理响应信封并执行产品级边界校验。通用请求/响应/取消契约属于 core:network-core；OkHttp 是可选传输实现。宿主不应因使用通用 Framework 而被迫依赖 FinanceApiClient 或 Finance endpoint。
  */
 final class QueryCodec {
     private QueryCodec() {
