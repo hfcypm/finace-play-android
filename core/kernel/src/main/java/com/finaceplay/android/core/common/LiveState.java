@@ -1,8 +1,11 @@
 package com.finaceplay.android.core.common;
 
 /**
- * 查询状态模型（对应 Web useLive 的 LiveState）：区分 idle / loading / live /
- * stale / error / restricted；fresh 仅在 live 时为真；刷新失败保留旧数据并标 stale。
+ * Finance-facing presentation state retained for source compatibility.
+ *
+ * <p>The RESTRICTED status and direct ApiError mapping are Finance UI policy.
+ * Generic hosts should use the neutral DataState<T, E> contract and map it to
+ * their own presentation model at the application boundary.
  */
 public final class LiveState<T> {
     public enum Status { IDLE, LOADING, LIVE, STALE, ERROR, RESTRICTED }
