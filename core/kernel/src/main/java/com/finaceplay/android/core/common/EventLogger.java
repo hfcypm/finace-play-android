@@ -8,33 +8,43 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.function.LongSupplier;
+
+import com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger;
 
 /**
  * 进程内诊断事件环形缓冲（P0 可观测性）：网络请求结果、缓存命中/失效、扫描等关键事件
  * 只记录端点路径、状态码、信封码、耗时与错误种类，绝不记录请求头与 API Key 明文。
  * 供数据导出页「运行诊断」展示与问题定位（request_id 可用于向服务端追踪）。
  */
-public final class EventLogger {
+public final class EventLogger implements DiagnosticLogger {
 
     public static final class Event {
         public final long atMs;
         public final String type;
         public final String detail;
+        private final DateTimeFormatter formatter;
 
         public Event(long atMs, String type, String detail) {
+            this(atMs, type, detail, FORMATTER);
+        }
+
+        private Event(long atMs, String type, String detail, DateTimeFormatter formatter) {
             this.atMs = atMs;
             this.type = type == null ? "" : type;
             this.detail = detail == null ? "" : detail;
+            this.formatter = formatter;
         }
 
         @Override
         public String toString() {
-            return FORMATTER.format(Instant.ofEpochMilli(atMs)) + " " + type + " " + detail;
+            return formatter.format(Instant.ofEpochMilli(atMs)) + " " + type + " " + detail;
         }
     }
 
-    private static final int MAX_EVENTS = 500;
-    private static final DateTimeFormatter FORMATTER =
+    private static final int DEFAULT_MAX_EVENTS = 500;
+    private static final DateTimeFormatter DEFAULT_FORMATTER =
         DateTimeFormatter.ofPattern("MM-dd HH:mm:ss", Locale.ROOT)
             .withZone(ZoneId.of("Asia/Shanghai"));
 
@@ -42,21 +52,44 @@ public final class EventLogger {
     public static final EventLogger NOOP = new EventLogger(false);
 
     private final boolean enabled;
+    private final int maxEvents;
+    private final LongSupplier clock;
+    private final DateTimeFormatter formatter;
     private final Deque<Event> events = new ArrayDeque<>();
 
+    /** Preserves the historical Finance defaults for existing callers. */
     public EventLogger() {
-        this(true);
+        this(DEFAULT_MAX_EVENTS, ZoneId.of("Asia/Shanghai"), System::currentTimeMillis);
+    }
+
+    /**
+     * Creates a configurable in-memory logger suitable for independent hosts.
+     *
+     * @param maxEvents maximum retained events; must be positive
+     * @param zoneId timezone used only when formatting event timestamps
+     * @param clock host-provided wall clock
+     */
+    public EventLogger(int maxEvents, ZoneId zoneId, LongSupplier clock) {
+        if (maxEvents <= 0) throw new IllegalArgumentException("maxEvents must be positive");
+        this.maxEvents = maxEvents;
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.formatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss", Locale.ROOT)
+                .withZone(Objects.requireNonNull(zoneId, "zoneId"));
+        this.enabled = true;
     }
 
     private EventLogger(boolean enabled) {
+        this.maxEvents = DEFAULT_MAX_EVENTS;
+        this.clock = System::currentTimeMillis;
+        this.formatter = DEFAULT_FORMATTER;
         this.enabled = enabled;
     }
 
     public void log(String type, String detail) {
         if (!enabled) return;
         synchronized (events) {
-            events.addLast(new Event(System.currentTimeMillis(), type, detail));
-            while (events.size() > MAX_EVENTS) events.pollFirst();
+            events.addLast(new Event(clock.getAsLong(), type, detail, formatter));
+            while (events.size() > maxEvents) events.pollFirst();
         }
     }
 
