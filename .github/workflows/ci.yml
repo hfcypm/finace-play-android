@@ -107,7 +107,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew -p sample/published-host assembleDebug lintDebug --stacktrace 2>&1 | tee gradle-published-consumer.log || {
-            grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:)" gradle-published-consumer.log | tail -n 40 | while IFS= read -r line; do
+            grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-published-consumer.log | tail -n 60 | while IFS= read -r line; do
               echo "::error title=Consumer Failure::$line"
             done
             exit 1
