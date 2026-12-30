@@ -7,9 +7,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 金融数据服务 · 全量 REST 接口目录（由 fiance-play src/lib/endpoints.ts 同步生成，共 130 个端点）。
- * 字段与上游 TypeScript 目录一一对应：domain / path / title / page / exampleQuery / restricted。
- * 另带类型化缓存档位 cacheTier（取代按路径猜 TTL 的旧策略，分类规则见 classify）。
+ * Central catalog of Finance backend endpoint definitions and their associated metadata.
+ *
+ * <p>Repositories and API clients use this catalog to reference supported product endpoints
+ * consistently. It is not a general-purpose endpoint registry for unrelated host applications.
  */
 public final class EndpointCatalog {
     private EndpointCatalog() {}
