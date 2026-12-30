@@ -82,7 +82,7 @@ The blocked import list is intentionally explicit. The historical package `com.f
 
 The `core-network-core` JVM test suite now covers request and response snapshot semantics: defensive copies of headers and byte arrays, builder mutation after build, null response payload normalization, HTTP success status boundaries, and rejection of negative response status codes.
 
-These tests protect the transport-neutral data contracts without introducing a concrete HTTP client or changing the public API. Cancellation propagation and transport callback race behavior remain separate open validation items.
+These tests protect the transport-neutral data contracts without introducing a concrete HTTP client or changing the public API. The optional OkHttp adapter also has a delayed-response cancellation test that verifies cancellation reaches the in-flight call, is observable through `NetworkCall.isCancelled()`, and completes through the failure callback path. Callback race behavior across arbitrary host-provided transports remains a separate open validation item.
 
 ## 4. Required next gates before calling the Framework production-ready
 
@@ -102,7 +102,7 @@ These tests protect the transport-neutral data contracts without introducing a c
 - [ ] Demonstrate one-module-only adoption and verify no unrelated transitive dependencies are pulled in.
 - [ ] Add copy-paste minimal examples for each public module.
 - [ ] Document router annotation processor setup separately from runtime dependency setup.
-- [ ] Verify cancellation propagation from transport to the host-facing operation.
+- [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
 - [ ] Add tests for cache concurrency, invalidation races, capacity and rejected work.
 - [ ] Test runtime behavior across Activity/Fragment stop, restart, destroy and configuration changes.
 
@@ -124,7 +124,7 @@ A release candidate should pass all applicable rows:
 | JVM-only adoption | Resolve and test config/kernel/store/network-core without Android artifacts |
 | Android runtime adoption | Build and run runtime against the documented Lifecycle version |
 | Alternative HTTP stack | Host-provided NetworkTransport works without network-okhttp |
-| OkHttp adapter | Adapter resolves OkHttp transitively and cancellation is observable |
+| OkHttp adapter | Adapter resolves OkHttp transitively and cancellation is observable; delayed-response cancellation is covered by a MockWebServer test |
 | UI Kit adoption | Host supplies its own model, colors and formatted values |
 | Router adoption | Annotation processing generates routes and runtime resolves them |
 | Shrunk release | R8/minified consumer builds and route registration still works |
