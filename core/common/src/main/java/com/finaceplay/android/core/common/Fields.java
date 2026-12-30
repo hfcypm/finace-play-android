@@ -11,8 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 公共字段解析（1:1 移植自 fiance-play src/core/http/fields.ts）。
- * 所有 mapper 经此层读取上游异构字段：数值缺失为 null、时间缺失为 0/--，不推算假数据。
+ * Canonical JSON field-name constants used when decoding Finance API payloads.
+ *
+ * <p>These names describe the backend contract, not user-facing labels. Mapping code should
+ * use these constants to reduce spelling drift when reading response objects.
  */
 public final class Fields {
     private Fields() {
