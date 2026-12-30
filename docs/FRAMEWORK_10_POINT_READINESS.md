@@ -137,6 +137,9 @@ The new JVM suite covers injected-clock TTL boundaries, request coalescing, subs
 
 This is an additive neutral path, not a migration of Finance's existing `LiveStore`. Cancellation, lifecycle-aware subscription management, prefix invalidation, cache persistence and a compatibility adapter for existing Finance consumers remain out of scope for this first iteration. The independent host build and test evidence passed in [CI run #52842584903](https://github.com/hfcypm/finace-play-android/actions/runs/52842584903).
 
+
+The next migration work is governed by [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAMEWORK_DATASTORE_MIGRATION.md), which records the legacy behavior matrix, required neutral-engine capabilities, compatibility-facade design, and acceptance gates. The audit deliberately precedes implementation so that null caching, prefix invalidation, stale refresh semantics, fallback values, error mapping and callback threading are not changed accidentally.
+
 ## 4. Required next gates before calling the Framework production-ready
 
 ### P0 — contract and artifact correctness
