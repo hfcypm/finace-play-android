@@ -367,7 +367,7 @@ public class DataStoreTest {
 
 
     @Test
-    public void nullSuccessIsDeliveredButNotReusedByDefaultPolicy() {
+    public void nullSuccessIsCachedByDefaultPolicy()
         MutableClock clock = new MutableClock(10L);
         DataStore<String, String, String> store = directStore(clock, 4);
         AtomicInteger fetches = new AtomicInteger();
@@ -382,8 +382,9 @@ public class DataStoreTest {
             return "second";
         }, false, states::add);
 
-        assertEquals(2, fetches.get());
-        assertEquals("second", states.get(states.size() - 1).data);
+        assertEquals(1, fetches.get());
+        assertEquals(DataState.Status.SUCCESS, states.get(states.size() - 1).status);
+        assertEquals(null, states.get(states.size() - 1).data);
     }
 
     @Test
@@ -413,6 +414,33 @@ public class DataStoreTest {
         assertEquals(1, fetches.get());
         assertEquals(DataState.Status.SUCCESS, states.get(states.size() - 1).status);
         assertEquals(null, states.get(states.size() - 1).data);
+    }
+
+
+    @Test
+    public void hostCanDisableNullCachingWithoutChangingDefaultPolicy() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore.CachePolicy<String> nonNullOnly = new DataStore.CachePolicy<String>() {
+            @Override public boolean shouldCache(String value) { return value != null; }
+            @Override public boolean isFresh(long now, long updatedAt, long ttl) {
+                return now >= updatedAt && now - updatedAt < ttl;
+            }
+        };
+        DataStore<String, String, String> store = new DataStore<>(
+                Runnable::run, Runnable::run, clock, 4, Throwable::getMessage,
+                DataStore.Diagnostics.noop(), nonNullOnly);
+        AtomicInteger fetches = new AtomicInteger();
+
+        store.load("nullable", "", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return null;
+        }, false, state -> { });
+        store.load("nullable", "", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "value";
+        }, false, state -> { });
+
+        assertEquals(2, fetches.get());
     }
 
     @Test
