@@ -386,6 +386,9 @@ Sample Framework APK 当前通过主 Gradle 工程中的 `:sample:host` 生成�
 
 ## 12. 相关文档
 
+- docs/ANDROID_CI_GUIDE.md：结合本仓库 GitHub Actions 的 Android CI 学习手册；
+
+
 - docs/ANDROID_FRAMEWORK_BLUEPRINT.md：Framework 初始蓝图与设计原则；
 - docs/FRAMEWORK_PUBLISHING.md：Maven 本地发布和消费说明；
 - docs/ARCHITECTURE.md：当前 Finance App 产品架构；
