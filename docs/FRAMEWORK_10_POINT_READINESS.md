@@ -84,7 +84,7 @@ The blocked import list is intentionally explicit. The historical package `com.f
 
 - [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
-- [ ] Inspect generated POMs and dependency scopes for all ten publications, not only selected artifacts.
+- [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
 - [ ] Verify the published consumer with R8/minification enabled, not only Debug.
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
 - [ ] Define the supported Android/AGP/Gradle/JDK compatibility matrix from actual CI builds.
