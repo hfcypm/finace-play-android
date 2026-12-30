@@ -21,6 +21,14 @@ public final class AppServices {
         this.container = container;
     }
 
+    /**
+     * 初始化进程级服务容器。应由 Application.onCreate 在任何页面访问服务前调用。
+     * 双重检查锁保证并发首次访问时只创建一个容器；后续调用返回既有实例，
+     * 不会用新的 Executor 或配置替换已经建立的依赖图。
+     *
+     * @param mainExecutor 用于将 LiveState 结果回调派发到主线程的执行器
+     * @return 当前进程唯一的服务门面
+     */
     public static AppServices init(Executor mainExecutor) {
         AppServices local = instance;
         if (local == null) {
@@ -35,6 +43,13 @@ public final class AppServices {
         return local;
     }
 
+    /**
+     * 获取已初始化的服务门面。此方法不负责初始化，避免在未知线程或错误生命周期
+     * 中隐式创建主线程执行器及网络依赖；调用前必须完成 {@link #init(Executor)}。
+     *
+     * @return 已创建的进程级服务门面
+     * @throws IllegalStateException Application 尚未完成初始化时抛出
+     */
     public static AppServices get() {
         AppServices local = instance;
         if (local == null) {
@@ -44,6 +59,7 @@ public final class AppServices {
         return local;
     }
 
+    /** 返回组合根，供宿主启动、设置或诊断层访问完整依赖集合。 */
     public AppContainer container() {
         return container;
     }
@@ -105,6 +121,7 @@ public final class AppServices {
         container.applyRequestsPerMinute(limit);
     }
 
+    /** 清除当前 Finance 数据层的缓存与行情板聚合缓存。 */
     public void invalidateAll() {
         container.invalidateAll();
     }
