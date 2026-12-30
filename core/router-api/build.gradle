@@ -7,20 +7,17 @@ android {
     defaultConfig {
         javaCompileOptions {
             annotationProcessorOptions {
-                // Internal @Route services (/navcore/service/*) generate the
-                // NavCore$$Root$$navcoreapi table, registered first in loadRouterMap().
                 arguments += ["NAVCORE_MODULE_NAME": "navcoreapi"]
             }
         }
     }
 }
 
-// Vendored from Alibaba NavCore (navcore-api), package-relocated and adapted:
-// registration happens in LogisticsCenter.loadRouterMap() at source level
-// (no navcore-gradle-plugin). See NOTICE.
 dependencies {
     annotationProcessor project(":core:router-compiler")
     api project(":core:router-annotations")
     api libs.androidx.core
     implementation libs.androidx.fragment
 }
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

@@ -1,0 +1,14 @@
+plugins {
+    alias(libs.plugins.finace.android.library)
+}
+
+android {
+    namespace = "com.finaceplay.android.core.uikit"
+}
+
+dependencies {
+    api libs.androidx.recyclerview
+    implementation libs.androidx.annotation
+}
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

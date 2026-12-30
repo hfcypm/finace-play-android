@@ -29,13 +29,19 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 | Module | Role |
 |---|---|
 | `:app` | Application, launcher shell, manifest (all activities registered here) |
+| `:core:config` | Immutable pure-JVM host configuration (logger, time source, debug mode) |
+| `:core:runtime` | Lifecycle-aware scheduling primitives with host-injected policies |
+| `:core:uikit` | Domain-neutral rows and chart Views (RecyclerView, line, candle, sparkline, donut) |
+| `:core:network-core` | Backend-neutral HTTP request/response, transport and cancellation contracts |
+| `:core:network-okhttp` | Optional asynchronous OkHttp adapter for network-core |
+| `:sample:host` | Independent Android consumer app proving framework adoption without finance modules |
 | `:core:common` | Endpoint catalog (130), formatting, errors, cache policy, calendar |
 | `:core:model` | 1:1 response normalizers per domain |
-| `:core:network` | `FinanceApiClient` orchestration (admission/budget/transport/retry) split into `EndpointGuard`/`EnvelopeCodec`/`QueryCodec`/`RequestBudget`, OkHttp transport |
+| `:core:network` | Product-bound `FinanceApiClient` (admission/budget/transport/retry) and finance API rules |
 | `:core:data` | Per-domain repositories returning `LiveState`, board paginator, notice-PDF client, `AppServices` locator |
 | `:core:datastore` | `FinancePrefs` (theme/font/watchlist/base-url/RPM) |
 | `:core:designsystem` | Colors/themes/dimens/drawables |
-| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts (candle/line/sparkline/donut), string-classname `Router`, lifecycle `PollingController` |
+| `:core:ui` | `FinanceActivity`, `SectionView` live-state panels, charts and product navigation |
 | `:feature:*` | dashboard / market / stock / indices / fund / derivatives / specials / news / meta |
 
 `./gradlew verifyArchitecture` enforces the module boundaries above.
@@ -49,6 +55,24 @@ on the fund and stock pages, Aliyun Maven mirrors ahead of the official reposito
 P0–P2 hardening round (diagnostics logging and structured errors, container-based composition
 with bounded executors and credential-scoped LRU caching, DiffUtil lists, deep links, and a
 release build that excludes the embedded-key material and applies R8).
+
+## Framework direction
+
+This repository is being evolved into a reusable Android foundation. The product-specific app remains the integration host; reusable capabilities are extracted behind explicit module boundaries and host-supplied policies.
+
+- Framework architecture and migration plan: [docs/ANDROID_FRAMEWORK_BLUEPRINT.md](docs/ANDROID_FRAMEWORK_BLUEPRINT.md)
+- Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
+- Independent consumer sample: [sample/README.md](sample/README.md)
+
+The independent host sample depends only on `:core:config`, `:core:runtime`, and `:core:uikit`; it does not depend on finance repositories, endpoint catalogs, business models, or feature modules.
+
+```bash
+./gradlew verifyArchitecture
+./gradlew :core:config:test :core:runtime:test
+./gradlew :core:network-core:test :core:network-okhttp:test
+./gradlew :sample:host:assembleDebug :sample:host:lintDebug :core:uikit:lintDebug
+./gradlew publishFrameworkToBuildRepository
+```
 
 ## Build
 
@@ -77,7 +101,6 @@ the API client key is kept in memory only for the current process. The built-in 
 URL is the official public API host `https://fuyao.aicubes.cn` (wired in `ApiSession` and as
 the `app/build.gradle` fallback when `finance.local.properties` has no `finance.base.url`);
 override it via that local file or the Settings page if you use a different deployment.
-
 
 ## Local secrets (never committed)
 

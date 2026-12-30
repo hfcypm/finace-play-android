@@ -3,17 +3,19 @@ plugins {
     alias(libs.plugins.android.library) apply false
 }
 
-// Direct project dependencies only. Keep production edges separate from test fixtures.
-// Mirrors android-play-java `verifyArchitecture`: features may only depend on the
-// declared core surface, never on other features or on datastore/network directly;
-// cross-feature navigation goes through the FinanceNavigator interface in core:ui.
 final Set<String> featureCore = [
-    ':core:kernel', ':core:store', ':core:common', ':core:model', ':core:data', ':core:datastore', ':core:designsystem', ':core:ui',
+    ':core:config', ':core:kernel', ':core:store', ':core:runtime', ':core:uikit', ':core:network-core', ':core:network-okhttp', ':core:common', ':core:model',
+    ':core:data', ':core:datastore', ':core:designsystem', ':core:ui',
     ':core:router-api', ':core:router-compiler'
 ] as Set
 final Map<String, Set<String>> coreEdges = [
+    ':core:config': [],
     ':core:kernel': [],
     ':core:store': [':core:kernel'],
+    ':core:runtime': [],
+    ':core:uikit': [],
+    ':core:network-core': [],
+    ':core:network-okhttp': [':core:network-core'],
     ':core:router-annotations': [],
     ':core:router-compiler': [':core:router-annotations'],
     ':core:router-api': [':core:router-annotations', ':core:router-compiler'],
@@ -23,8 +25,9 @@ final Map<String, Set<String>> coreEdges = [
     ':core:datastore': [':core:common'],
     ':core:data': [':core:common', ':core:model', ':core:network', ':core:kernel', ':core:store'],
     ':core:designsystem': [':core:common'],
-    ':core:ui': [':core:common', ':core:kernel', ':core:model', ':core:designsystem', ':core:data', ':core:router-api']
+    ':core:ui': [':core:common', ':core:kernel', ':core:model', ':core:designsystem', ':core:data', ':core:router-api', ':core:runtime', ':core:uikit']
 ].collectEntries { path, edges -> [(path): edges as Set] }
+
 tasks.register('verifyArchitecture') {
     group = 'verification'
     description = 'Rejects forbidden direct Gradle project dependencies across architecture layers.'
@@ -35,6 +38,7 @@ tasks.register('verifyArchitecture') {
             configuration.dependencies.withType(ProjectDependency).each { dependency ->
                 String target = dependency.path
                 boolean allowed = origin == ':app' ? (coreEdges.containsKey(target) || target.startsWith(':feature:')) :
+                    origin == ':sample:host' ? [':core:config', ':core:runtime', ':core:uikit'].contains(target) :
                     origin.startsWith(':feature:') ? featureCore.contains(target) :
                     (coreEdges[origin]?.contains(target) ?: false)
                 if (origin != target && !allowed) {
@@ -47,8 +51,40 @@ tasks.register('verifyArchitecture') {
     doLast { task ->
         List<String> forbidden = task.inputs.properties.boundaryViolations
         if (!forbidden.isEmpty()) {
-            throw new GradleException('Forbidden project dependencies:\n - ' + forbidden.join('\n - '))
+            throw new GradleException('Forbidden project dependencies:\\n - ' + forbidden.join('\\n - '))
         }
         task.logger.lifecycle('Architecture boundaries verified.')
+    }
+}
+
+tasks.register('publishFrameworkToBuildRepository') {
+    group = 'publishing'
+    description = 'Publishes reusable modules to an isolated build-directory Maven repository.'
+}
+gradle.projectsEvaluated {
+    // Maven Publish registers publication tasks lazily. Inspect registered task
+    // names rather than iterating realized Task instances (which can be empty).
+    def publicationTaskPaths = rootProject.subprojects.collectMany { module ->
+        module.tasks.names.findAll { taskName ->
+            taskName.startsWith('publish') &&
+                taskName.contains('FrameworkBuildRepository') &&
+                !taskName.startsWith('publishAllPublications')
+        }.collect { taskName ->
+            "${module.path}:${taskName}"
+        }
+    }.sort()
+
+    tasks.named('publishFrameworkToBuildRepository').configure {
+        dependsOn(publicationTaskPaths)
+        doLast {
+            logger.lifecycle("Framework publication tasks discovered: ${publicationTaskPaths.size()}")
+            if (publicationTaskPaths.size() != 10) {
+                throw new GradleException(
+                    "Expected 10 framework publication tasks, found ${publicationTaskPaths.size()}: " +
+                        publicationTaskPaths.join(', ')
+                )
+            }
+            logger.lifecycle("Framework publication tasks configured: " + publicationTaskPaths.join(', '))
+        }
     }
 }

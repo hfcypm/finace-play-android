@@ -1,0 +1,15 @@
+plugins {
+    alias(libs.plugins.finace.android.library)
+}
+
+android {
+    namespace = "com.finaceplay.android.core.runtime"
+}
+
+dependencies {
+    api libs.androidx.lifecycle.runtime
+    implementation libs.androidx.annotation
+    testImplementation libs.junit4
+}
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')

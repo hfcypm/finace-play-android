@@ -1,20 +1,37 @@
-This module (together with :core:router-annotations and :core:router-compiler)
-is vendored from Alibaba ARouter, upstream commit 08b926a5cd603721afbef95efd30884ba25b5a65
-(Apache License 2.0; full text in LICENSE-arouter), and rebranded as the
-project-neutral generic router "NavCore" (package io.navcore.router).
+NavCore is a source-level adaptation of Alibaba ARouter.
 
-Source-level modifications for embedding:
-1. Rebrand: com.alibaba.android.arouter -> io.navcore.router; ARouter -> NavCore
-   (class names, generated-table names NavCore$$Root$$<module>, processor option
-   key NAVCORE_MODULE_NAME, internal service paths /navcore/service/*).
-2. Registration is host-driven instead of gradle-plugin bytecode injection:
-   LogisticsCenter.registerModuleRoots(Class<?>...) collects processor-generated
-   root classes from the composition root before NavCore.init();
-   loadRouterMap() only drains that pending list. The core contains no module
-   names or business concepts (see core/ROUTER.md for the adoption guide).
-3. @AutoService annotations are replaced by a hand-written
-   META-INF/services/javax.annotation.processing.Processor file (JDK 17 friendly).
-4. Modules are built by this repo's convention plugins; annotation processing is
-   wired via AndroidFeatureConventionPlugin (NAVCORE_MODULE_NAME = project name),
-   and :core:router-api runs the compiler on itself (module name "navcoreapi")
-   so its internal /navcore/service/* providers exist.
+Upstream project: https://github.com/alibaba/ARouter
+Upstream baseline: 08b926a5cd603721afbef95efd30884ba25b5a65
+Baseline commit date: 2026-09-12
+Upstream license: Apache License 2.0 (see LICENSE in this module; full license text is also
+available at https://www.apache.org/licenses/LICENSE-2.0).
+
+This repository keeps the upstream attribution and Apache-2.0 license while using the
+project-neutral name "NavCore" and Java package namespace io.navcore.router.
+
+Downstream changes include:
+1. Package relocation from com.alibaba.android.arouter to io.navcore.router, including
+   annotation, compiler, runtime, generated class and service resource names.
+2. ARouter facade/class names and generated table names are rebranded to NavCore.
+3. Registration is host-driven rather than Gradle-plugin bytecode injection:
+   LogisticsCenter.registerModuleRoots(Class<?>...) collects generated root classes before
+   NavCore.init(); loadRouterMap() drains that pending list.
+4. @AutoService is replaced by explicit META-INF/services registration for JDK 17.
+5. Annotation processor option NAVCORE_MODULE_NAME and internal service path
+   /navcore/service/* are used by this fork.
+6. PageParam / PageParams are additional downstream APIs for small Parcelable navigation
+   snapshots; they are not part of upstream ARouter.
+
+Every Java source file in the three NavCore modules carries a downstream modification header.
+The original upstream source attribution/copyright notices are retained where present.
+The Apache-2.0 license text and this NOTICE are packaged in each published NavCore module
+under META-INF and kept in the repository module roots.
+
+Redistribution checklist:
+- Include this license and NOTICE with source and binary distributions.
+- Preserve upstream copyright, patent, trademark and attribution notices.
+- Keep downstream modification notices on modified source files.
+- Do not use Alibaba's name or marks to imply endorsement.
+- Review the upstream baseline and this change record when synchronizing future changes.
+
+This NOTICE is informational and does not modify the Apache License 2.0.

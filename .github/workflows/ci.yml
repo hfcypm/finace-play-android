@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, "arena/**" ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, "framework/**" ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -43,11 +43,76 @@ jobs:
             exit 1
           }
 
+      - name: Verify framework Maven publications
+        shell: bash
+        run: |
+          # Trace each assertion so a missing or malformed artifact is identified precisely.
+          set -euxo pipefail
+          ./gradlew publishFrameworkToBuildRepository --stacktrace 2>&1 | tee gradle-publish.log
+          repo_root="build/framework-repository"
+          version="0.1.0-SNAPSHOT"
+          # Resolve each artifact from its generated Maven POM instead of assuming
+          # the repository's groupId directory layout.
+          artifact_dir() {
+            local artifact="$1"
+            local pom
+            # Gradle Maven Publish writes timestamped snapshot filenames while
+            # keeping the directory coordinate at 0.1.0-SNAPSHOT.
+            pom="$(find "$repo_root" -type f -path "*/$artifact/$version/$artifact-*.pom" -print -quit)"
+            if [ -z "$pom" ]; then
+              echo "::error title=Missing Maven POM::$artifact snapshot POM was not found. Published files:"
+              find "$repo_root" -type f -print | sort
+              return 1
+            fi
+            dirname "$pom"
+          }
+          artifact_file() {
+            local dir="$1"
+            local pattern="$2"
+            local file
+            file="$(find "$dir" -maxdepth 1 -type f -name "$pattern" -print -quit)"
+            if [ -z "$file" ]; then
+              echo "::error title=Missing Maven artifact::$pattern was not found in $dir"
+              find "$dir" -maxdepth 1 -type f -print | sort
+              return 1
+            fi
+            test -s "$file"
+          }
+          # Every reusable publication must have metadata and a sources artifact.
+          for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
+            dir="$(artifact_dir "$artifact")"
+            artifact_file "$dir" "$artifact-*-sources.jar"
+          done
+          # Android libraries publish AARs; JVM contracts/processor publish JARs.
+          for artifact in core-runtime core-uikit core-router-api; do
+            dir="$(artifact_dir "$artifact")"
+            artifact_file "$dir" "$artifact-*.aar"
+          done
+          for artifact in core-config core-kernel core-store core-network-core core-network-okhttp core-router-annotations core-router-compiler; do
+            dir="$(artifact_dir "$artifact")"
+            artifact_file "$dir" "$artifact-*.jar"
+          done
+          # Check the generated Maven coordinates and the NavCore license declaration.
+          uikit_dir="$(artifact_dir core-uikit)"
+          router_api_dir="$(artifact_dir core-router-api)"
+          uikit_pom="$(find "$uikit_dir" -maxdepth 1 -type f -name 'core-uikit-*.pom' -print -quit)"
+          router_api_pom="$(find "$router_api_dir" -maxdepth 1 -type f -name 'core-router-api-*.pom' -print -quit)"
+          grep -q '<groupId>io.github.hfcypm.finaceplay</groupId>' "$uikit_pom"
+          grep -q '<artifactId>core-uikit</artifactId>' "$uikit_pom"
+          grep -q '<artifactId>core-router-api</artifactId>' "$router_api_pom"
+          grep -q 'Apache License, Version 2.0' "$router_api_pom"
+
+      - name: Build isolated Maven consumer
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew -p sample/published-host assembleDebug lintDebug --stacktrace 2>&1 | tee gradle-published-consumer.log
+
       - name: Run JVM unit tests
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew testDebugUnitTest :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
+          ./gradlew testDebugUnitTest :core:config:test :core:runtime:test :core:uikit:testDebugUnitTest :core:network-core:test :core:network-okhttp:test :core:common:test :core:model:test :core:store:test :core:data:test :core:network:test --continue --stacktrace 2>&1 | tee gradle-test.log || {
             grep -iE "(error:|not found|FAILURE:|What went wrong|FAILED|Exception:|AssertionError|could not|Build file|A problem occurred)" gradle-test.log | tail -n 40 | while IFS= read -r line; do
               echo "::error title=Gradle Test Failure::$line"
             done
@@ -58,7 +123,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+          for xml in app/build/test-results/testDebugUnitTest/TEST-*.xml core/config/build/test-results/test/TEST-*.xml core/runtime/build/test-results/test/TEST-*.xml core/uikit/build/test-results/testDebugUnitTest/TEST-*.xml core/network-core/build/test-results/test/TEST-*.xml core/network-okhttp/build/test-results/test/TEST-*.xml; do
             [ -f "$xml" ] || continue
             python3 - "$xml" <<'PY'
           import sys, xml.etree.ElementTree as ET
@@ -75,11 +140,11 @@ jobs:
           done
           true
 
-      - name: Run Android Lint on app module
+      - name: Run Android Lint
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee gradle-lint.log || {
+          ./gradlew :app:lintDebug :sample:host:lintDebug :core:uikit:lintDebug --stacktrace 2>&1 | tee gradle-lint.log || {
             grep -E "(error:|Error:|not found|FAILURE:|What went wrong|> Task .* FAILED)" gradle-lint.log | tail -n 20 | while IFS= read -r line; do
               echo "::error title=Gradle Lint Failure::$line"
             done
@@ -115,11 +180,11 @@ jobs:
             echo "::notice title=Release APK skipped::Configure FINANCE_RELEASE_KEYSTORE_BASE64 and the other FINANCE_RELEASE_* secrets to enable signed release packaging."
           fi
 
-      - name: Assemble Debug APK
+      - name: Assemble Debug APKs
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log || {
+          ./gradlew :app:assembleDebug :sample:host:assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log || {
             grep -E "(error:|not found|FAILURE:|What went wrong|> Task .* FAILED|Exception:)" gradle-assemble.log | tail -n 20 | while IFS= read -r line; do
               echo "::error title=Assemble Debug Failure::$line"
             done
@@ -133,9 +198,11 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: warn
 
-      - name: Upload Debug APK artifact
+      - name: Upload Debug APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: finace-play-android-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: android-debug-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            sample/host/build/outputs/apk/debug/host-debug.apk
           if-no-files-found: error

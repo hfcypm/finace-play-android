@@ -1,0 +1,57 @@
+// Shared Maven publication contract for reusable framework modules.
+apply plugin: 'maven-publish'
+
+group = findProperty('frameworkGroup') ?: 'io.github.hfcypm.finaceplay'
+version = findProperty('frameworkVersion') ?: '0.1.0-SNAPSHOT'
+
+plugins.withId('com.android.library') {
+    // Resolve by extension name to avoid a compile-time AGP type reference in this
+    // shared applied script (AGP classes are loaded by the convention plugin).
+    def androidExtension = extensions.getByName('android')
+    androidExtension.publishing.singleVariant('release') {
+        withSourcesJar()
+    }
+}
+plugins.withId('java-library') {
+    extensions.getByName('java').withSourcesJar()
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            def publicationName = plugins.hasPlugin('com.android.library') ? 'release' : 'mavenJava'
+            create(publicationName, MavenPublication) {
+                if (plugins.hasPlugin('com.android.library')) {
+                    from components.release
+                } else {
+                    from components.java
+                }
+                artifactId = project.path.substring(1).replace(':', '-')
+                pom {
+                    name = artifactId
+                    description = "Reusable Android framework module ${project.path}"
+                    url = 'https://github.com/hfcypm/finace-play-android'
+                    scm {
+                        url = 'https://github.com/hfcypm/finace-play-android'
+                        connection = 'scm:git:https://github.com/hfcypm/finace-play-android.git'
+                    }
+                    if (project.path.startsWith(':core:router-')) {
+                        licenses {
+                            license {
+                                name = 'Apache License, Version 2.0'
+                                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                                distribution = 'repo'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = 'frameworkBuildRepository'
+                url = rootProject.layout.buildDirectory.dir('framework-repository')
+            }
+        }
+    }
+}

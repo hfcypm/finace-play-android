@@ -591,3 +591,8 @@ String title = param != null && !param.title.isEmpty() ? param.title : extraTitl
 
 消费侧全部为「参数优先、extras 兜底」：站内导航带参数模型，站外深链只有 extras，
 两条路径同一套装载逻辑。参数-only 创建与分类分发的回归测试在 app 的 DetailEntrySmokeTest 中锁定。
+
+
+## 11. Third-party attribution and redistribution
+
+NavCore is a downstream source adaptation of Alibaba ARouter under Apache-2.0. Preserve the module LICENSE and NOTICE in both source and binary distributions. Every Java source file carries a downstream modification header; retain original upstream attribution comments. The upstream baseline and downstream changes are recorded in each module NOTICE. Do not imply Alibaba endorsement. See `docs/THIRD_PARTY_NOTICES.md`.

@@ -2,12 +2,10 @@ plugins {
     alias(libs.plugins.finace.jvm.library)
 }
 
-// Vendored from Alibaba NavCore (navcore-compiler), package-relocated.
-// Source-level modifications vs upstream:
-//  - @AutoService removed; processors registered via META-INF/services (JDK 17 friendly).
-//  - Generated-code package follows the relocated Consts (core.navcore.routes).
 dependencies {
     implementation project(":core:router-annotations")
     implementation libs.javapoet
     implementation libs.gson
 }
+
+apply from: rootProject.file('gradle/framework-publishing.gradle')
