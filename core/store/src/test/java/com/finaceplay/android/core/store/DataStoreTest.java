@@ -267,6 +267,7 @@ public class DataStoreTest {
         MutableClock clock = new MutableClock(10L);
         DataStore<String, String, String> store = directStore(clock, 4);
         AtomicInteger fetches = new AtomicInteger();
+        AtomicInteger predicateFailures = new AtomicInteger();
 
         store.load("keep", "", 60_000L, () -> "cached", false, state -> { });
         try {
@@ -274,6 +275,7 @@ public class DataStoreTest {
                 throw new IllegalStateException("predicate failed");
             });
         } catch (IllegalStateException expected) {
+            predicateFailures.incrementAndGet();
             assertEquals("predicate failed", expected.getMessage());
         }
 
@@ -282,6 +284,7 @@ public class DataStoreTest {
             return "unexpected-refetch";
         }, false, state -> { });
 
+        assertEquals(1, predicateFailures.get());
         assertEquals(0, fetches.get());
     }
 
