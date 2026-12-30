@@ -43,11 +43,9 @@ public final class FinacePlayApplication extends Application {
         }
         Handler main = new Handler(Looper.getMainLooper());
         AppServices.init(main::post);
-        // Generic router (NavCore): the scanRouteRoots Gradle task scans the
-        // runtime classpath artifacts and generates AppRouteRoots.ALL; the bootstrap registers the
-        // framework root first, then these module roots, then inits. Adding a
-        // feature module with @Route pages needs no edit here (see core/ROUTER.md).
-        RouterBootstrap.init(this, BuildConfig.DEBUG, AppRouteRoots.ALL);
+        // 通用路由（NavCore）：scanRouteRoots 这个 Gradle 任务会扫描运行时类路径产物，生成 AppRouteRoots.ALL；启动引导代码会先注册框架根路由，
+        // 再注册这些模块根路由，随后执行初始化。新增带有 @Route 页面的功能模块时，无需修改此处（详见 core/ROUTER.md）。
+        RouterBootstrap.init(this, BuildConfig.DEBUG, com.finaceplay.android.AppRouteRoots.ALL);
         // 设置页保存的 RPM 立即生效（此前只落盘、预算对象不重建，形同虚设）。
         AppServices.get().applyRequestsPerMinute(FinancePrefs.getRequestsPerMinute(this));
     }
