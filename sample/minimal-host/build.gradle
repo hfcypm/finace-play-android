@@ -27,7 +27,8 @@ android {
 }
 
 dependencies {
-    // Deliberately tiny: no NavCore, no OkHttp adapter, no UIKit, no Runtime.
+    // Deliberately small: the host opts into these capabilities independently.
     implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
     implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-store:0.1.0-SNAPSHOT"
 }
