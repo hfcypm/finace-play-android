@@ -16,13 +16,19 @@ The goal is to turn `core/` into a layered reusable Android foundation without b
 | Tier 1 · presentation patterns | `:core:designsystem`, product-bound `:core:ui` facades | Brand/theme and existing Finance screens remain host-specific; migrate component call sites to uikit one at a time. |
 | Tier 2 · product-bound | `:core:common`, `:core:model`, `:core:network`, `:core:data`, `:core:datastore`, `:feature:*` | Keep in this application; do not transplant as framework dependencies. |
 
+## Generic state, store and diagnostics
+
+- `:core:kernel` exposes `DataState<T,E>`, `RequestLimiter<E>` and `DiagnosticLogger` as host-neutral contracts. The host owns error meaning, request-limit failures, clocks and diagnostic destinations.
+- `:core:store` exposes `DataStore<K,T,E>`. It owns bounded cache mechanics and request coalescing only; executors, time, error mapping, null caching, fresh-hit failure exposure, fallback selection and diagnostics are host policies.
+- The legacy Finance `LiveStore`, `LiveState`, `ApiError`, `EventLogger` and `RequestBudget` remain for compatibility. They are not the recommended integration surface for new hosts. See [P0/P1 hardening](../docs/FRAMEWORK_P0_P1_COMPLETION.md) and [DataStore migration](../docs/FRAMEWORK_DATASTORE_MIGRATION.md).
+
 ## FrameworkConfig
 
 `:core:config` is a pure-JVM module that exposes immutable host configuration: Logger, TimeSource and debug mode. It has no Android Context, global singleton, hidden initialization, network client or finance dependency.
 
 ## Runtime scheduling
 
-`:core:runtime` owns `PollingController`. It depends on AndroidX Lifecycle but does not own the Activity or Application. The host supplies an interval policy, clock formatter, scheduler and time source. The public `schedule(...)` API returns a `TaskHandle` so work can be cancelled when a screen or feature no longer needs it. Existing `start(...)` remains as a compatibility convenience.
+`:core:runtime` owns `PollingController`. It depends on AndroidX Lifecycle but does not own the Activity or Application. The host supplies an interval policy, clock formatter, scheduler and time source. The public `schedule(...)` API returns a `TaskHandle` so work can be cancelled when a screen or feature no longer needs it. Existing `start(...)` remains as a compatibility convenience. Clock output can be consumed through the widget-neutral `scheduleClock(Consumer<String>)`; `startClock(TextView)` is a deprecated UI convenience adapter.
 
 All controller calls are main-thread confined. Tasks pause when the LifecycleOwner stops and are permanently cancelled when it is destroyed. Deterministic tests use a fake scheduler and fake time source; no real waiting is required.
 
