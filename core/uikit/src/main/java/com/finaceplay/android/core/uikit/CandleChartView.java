@@ -13,10 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lightweight, domain-neutral View for displaying host-provided candlestick data.
+ * 用于展示宿主提供的 K 线数据的轻量级、领域无关 View。
  *
- * <p>Callers are responsible for converting domain quotes into the view's candle representation
- * and for defining the financial meaning, precision and formatting of the displayed values.
+ * <p>调用方负责将领域行情转换为此 View 使用的 K 线表示形式，并定义展示值的金融含义、精度和格式。
  */
 public final class CandleChartView extends View {
     public static final class Candle {

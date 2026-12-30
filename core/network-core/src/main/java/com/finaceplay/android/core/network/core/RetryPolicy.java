@@ -1,11 +1,10 @@
 package com.finaceplay.android.core.network.core;
 
 /**
- * Host-owned description of whether and how a failed request may be retried.
+ * 由宿主定义失败请求是否可以重试以及如何重试。
  *
- * <p>This contract does not itself execute retries. The host or a higher-level client must
- * evaluate idempotency, retryable failure categories, attempt limits and backoff before
- * resubmitting a request.
+ * <p>此契约本身不会执行重试。宿主或更高层客户端必须先评估幂等性、可重试的失败类型、
+ * 尝试次数上限和退避策略，再次提交请求前完成这些判断。
  */
 public interface RetryPolicy {
     boolean shouldRetry(int completedAttempts, NetworkResponse response, Throwable failure);

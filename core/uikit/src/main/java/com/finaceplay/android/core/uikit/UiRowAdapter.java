@@ -18,11 +18,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * RecyclerView adapter that renders a list of generic {@link UiRow} presentation models.
+ * 用于渲染通用 {@link UiRow} 展示模型列表的 RecyclerView 适配器。
  *
- * <p>The host supplies already-formatted row content and remains responsible for mapping
- * domain data, styling and navigation actions into these presentation rows.
- * Hosts also own colors and click behavior.
+ * <p>宿主提供已格式化的行内容，并负责将领域数据、样式和导航操作映射到这些展示行。
+ * 颜色和点击行为也由宿主负责。
  */
 public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> {
     public interface OnRowClick {

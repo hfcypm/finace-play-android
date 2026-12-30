@@ -1,10 +1,9 @@
 package com.finaceplay.android.core.common;
 
 /**
- * Holds the Finance API session-level settings used by the product data layer.
+ * 保存产品数据层使用的 Finance API 会话级设置。
  *
- * <p>This is product configuration rather than a reusable transport primitive; the host app
- * controls its lifetime and must not expose credentials through diagnostics.
+ * <p>这是产品配置，而非可复用的传输基础组件；其生命周期由宿主应用控制，且不得通过诊断信息泄露凭据。
  */
 public final class ApiSession {
     public static final String CLIENT_KEY_STORAGE = "finance_api_key";

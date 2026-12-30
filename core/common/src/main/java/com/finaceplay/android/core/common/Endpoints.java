@@ -1,10 +1,9 @@
 package com.finaceplay.android.core.common;
 
 /**
- * Finance product endpoint constants and path helpers used by the API/data layers.
+ * API 和数据层使用的 Finance 产品端点常量及路径辅助方法。
  *
- * <p>Keep endpoint construction centralized here so callers do not scatter backend paths or
- * query conventions through repositories and presentation code.
+ * <p>端点构造逻辑应集中在此处，避免后端路径或查询约定散落在仓库和展示代码中。
  */
 public final class Endpoints {
     private Endpoints() {

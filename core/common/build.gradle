@@ -3,8 +3,8 @@ plugins {
 }
 
 dependencies {
-    // Kernel types (ApiError/EventLogger/LiveState) moved to :core:kernel;
-    // re-exported here so existing dependents compile unchanged (see core/REUSE.md).
+    // Kernel 类型（ApiError/EventLogger/LiveState）已移至 :core:kernel；
+    // 此处重新导出，以确保现有依赖方无需修改即可编译（参见 core/REUSE.md）。
     api project(":core:kernel")
     api libs.gson
 }

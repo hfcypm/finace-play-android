@@ -22,9 +22,8 @@ public final class SectionView {
 
     public SectionView(View root) {
         this.root = root;
-        // Section internals are located by tag (not id): layouts repeat the same
-        // closed set of markers per card, and duplicate ids are rejected by the
-        // view-binding compiler. Scoping by subtree keeps each card independent.
+        // Section 内部视图通过 tag（而非 id）定位：每张卡片布局都会重复使用同一组固定标记，
+        // view-binding 编译器会拒绝重复 id。按子树查找可使每张卡片彼此独立。
         title = root.findViewWithTag("fp_section_title");
         badge = root.findViewWithTag("fp_section_badge");
         progress = root.findViewWithTag("fp_section_progress");

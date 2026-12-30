@@ -7,10 +7,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Central catalog of Finance backend endpoint definitions and their associated metadata.
+ * Finance 后端端点定义及相关元数据的集中目录。
  *
- * <p>Repositories and API clients use this catalog to reference supported product endpoints
- * consistently. It is not a general-purpose endpoint registry for unrelated host applications.
+ * <p>仓库和 API 客户端使用此目录统一引用受支持的产品端点。它不是供无关宿主应用使用的通用端点注册表。
  */
 public final class EndpointCatalog {
     private EndpointCatalog() {}

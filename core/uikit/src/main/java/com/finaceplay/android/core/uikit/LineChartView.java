@@ -13,10 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lightweight View for rendering a line series supplied by the host application.
+ * 用于渲染宿主应用提供的折线序列的轻量级 View。
  *
- * <p>The view is a presentation primitive: data preparation, units, labels, colors and the
- * meaning of each point belong to the caller. It does not fetch data or interpret a domain model.
+ * <p>此 View 是展示基础组件：数据准备、单位、标签、颜色及各数据点的含义均由调用方负责。
+ * 它不会获取数据，也不会解析领域模型。
  */
 public final class LineChartView extends View {
     public static final class Point {

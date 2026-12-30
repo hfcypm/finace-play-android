@@ -3,39 +3,35 @@ package com.finaceplay.android.core.config;
 import java.util.Objects;
 
 /**
- * Immutable, platform-neutral configuration shared by reusable Framework components.
+ * 供可复用 Framework 组件共享的不可变、平台无关配置。
  *
- * <p>The host application owns the instance and supplies cross-cutting capabilities such as
- * logging and time access. This type deliberately has no Android {@code Context}, application
- * singleton, network client, or product-specific configuration.
+ * <p>实例由宿主应用持有，并提供日志和时间访问等横切能力。此类型有意不依赖 Android
+ * {@code Context}、应用单例、网络客户端或产品专属配置。
  *
- * <p>Use {@link #builder()} at the host composition root, then pass the resulting instance to
- * components that need these policies. The default logger is a no-op and the default clock
- * delegates to the system wall clock, so a host can adopt the configuration incrementally.
+ * <p>在宿主的组合根中使用 {@link #builder()}，然后将生成的实例传递给需要这些策略的组件。
+ * 默认日志记录器不执行任何操作，默认时钟使用系统墙上时钟，因此宿主可以逐步接入此配置。
  */
 public final class FrameworkConfig {
-    /** Severity supplied to the host logging adapter. */
+    /** 传递给宿主日志适配器的严重级别。 */
     public enum LogLevel { DEBUG, INFO, WARN, ERROR }
 
     /**
-     * Host-provided logging adapter.
+     * 由宿主提供的日志适配器。
      *
-     * <p>Implementations must redact credentials and personal data before forwarding messages
-     * to Logcat or an external logging service.
+     * <p>实现类在将消息转发到 Logcat 或外部日志服务之前，必须对凭据和个人数据进行脱敏。
      */
     public interface Logger {
-        /** Writes a diagnostic event at the requested severity. */
+        /** 以指定严重级别写入诊断事件。 */
         void log(LogLevel level, String tag, String message, Throwable error);
     }
 
     /**
-     * Host-provided wall-clock source.
+     * 由宿主提供的墙上时钟来源。
      *
-     * <p>Injecting this contract makes time-dependent behavior deterministic in tests and
-     * allows a host to centralize timestamp policy.
+     * <p>注入此契约可使测试中的时间相关行为具有确定性，并允许宿主集中管理时间戳策略。
      */
     public interface TimeSource {
-        /** Returns the current time in milliseconds since the Unix epoch. */
+        /** 返回自 Unix 纪元以来的当前毫秒数。 */
         long nowMillis();
     }
 
@@ -52,23 +48,23 @@ public final class FrameworkConfig {
         timeSource = Objects.requireNonNull(builder.timeSource, "timeSource");
     }
 
-    /** Creates a builder initialized with safe defaults. */
+    /** 创建一个采用安全默认值的构建器。 */
     public static Builder builder() { return new Builder(); }
 
-    /** Returns whether host-enabled debug diagnostics are active. */
+    /** 返回宿主是否启用了调试诊断。 */
     public boolean isDebug() { return debug; }
 
-    /** Returns the logger configured by the host; never returns {@code null}. */
+    /** 返回宿主配置的日志记录器；不会返回 {@code null}。 */
     public Logger logger() { return logger; }
 
-    /** Returns the clock configured by the host; never returns {@code null}. */
+    /** 返回宿主配置的时钟；不会返回 {@code null}。 */
     public TimeSource timeSource() { return timeSource; }
 
     /**
-     * Fluent builder for a {@link FrameworkConfig}.
+     * 用于构建 {@link FrameworkConfig} 的链式构建器。
      *
-     * <p>Unset options retain their defaults: debug is disabled, logging is discarded, and
-     * time is read from {@link System#currentTimeMillis()}.
+     * <p>未设置的选项保留默认值：关闭调试、丢弃日志，并通过
+     * {@link System#currentTimeMillis()} 获取时间。
      */
     public static final class Builder {
         private boolean debug;
@@ -77,17 +73,17 @@ public final class FrameworkConfig {
 
         private Builder() { }
 
-        /** Enables or disables debug diagnostics. */
+        /** 启用或禁用调试诊断。 */
         public Builder debug(boolean value) {
             debug = value;
             return this;
         }
 
         /**
-         * Sets the host logger.
+         * 设置宿主日志记录器。
          *
-         * @param value non-null logger implementation
-         * @throws NullPointerException if {@code value} is null
+         * @param value 非 null 的日志记录器实现
+         * @throws NullPointerException 当 {@code value} 为 null 时抛出
          */
         public Builder logger(Logger value) {
             logger = Objects.requireNonNull(value, "logger");
@@ -95,17 +91,17 @@ public final class FrameworkConfig {
         }
 
         /**
-         * Sets the host clock.
+         * 设置宿主时钟。
          *
-         * @param value non-null time source
-         * @throws NullPointerException if {@code value} is null
+         * @param value 非 null 的时间来源
+         * @throws NullPointerException 当 {@code value} 为 null 时抛出
          */
         public Builder timeSource(TimeSource value) {
             timeSource = Objects.requireNonNull(value, "timeSource");
             return this;
         }
 
-        /** Builds an immutable snapshot of the builder's current values. */
+        /** 根据构建器当前的值生成不可变快照。 */
         public FrameworkConfig build() { return new FrameworkConfig(this); }
     }
 }

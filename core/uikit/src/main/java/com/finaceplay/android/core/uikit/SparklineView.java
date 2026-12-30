@@ -13,10 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Compact View for rendering a small trend line without full chart axes or domain semantics.
+ * 用于渲染小型趋势线的紧凑 View，不包含完整图表坐标轴或领域语义。
  *
- * <p>The host prepares the ordered values and supplies styling; this component is intended for
- * inline summaries such as cards and list rows rather than interactive chart analysis.
+ * <p>宿主负责准备有序数值并提供样式；此组件适用于卡片和列表行等内嵌摘要，而非交互式图表分析。
  */
 public final class SparklineView extends View {
     private final List<Double> values = new ArrayList<>();

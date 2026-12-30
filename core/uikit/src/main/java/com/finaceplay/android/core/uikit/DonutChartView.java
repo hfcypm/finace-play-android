@@ -13,10 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lightweight View for visualizing proportional segments as a donut chart.
+ * 用于以环形图展示比例分段的轻量级 View。
  *
- * <p>The host determines segment meaning, labels, colors and value formatting. The component
- * only renders the presentation data and does not calculate business-level allocations.
+ * <p>分段含义、标签、颜色和值的格式均由宿主决定。此组件仅渲染展示数据，不计算业务分配结果。
  */
 public final class DonutChartView extends View {
     public static final class Segment {

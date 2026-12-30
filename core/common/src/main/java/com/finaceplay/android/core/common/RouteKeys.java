@@ -1,10 +1,9 @@
 package com.finaceplay.android.core.common;
 
 /**
- * Shared argument-key constants used when Finance screens pass navigation parameters.
+ * Finance 页面传递导航参数时共用的参数键常量。
  *
- * <p>Centralizing keys keeps callers and destination screens aligned; these keys are part of
- * the product navigation contract and are distinct from the optional NavCore framework API.
+ * <p>集中管理参数键可确保调用方与目标页面保持一致；这些键属于产品导航契约，与可选的 NavCore 框架 API 不同。
  */
 public final class RouteKeys {
     public static final String EXTRA_CODE = "code";

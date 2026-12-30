@@ -6,12 +6,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable, backend-neutral description of one HTTP request.
+ * 不可变且与后端无关的 HTTP 请求描述。
  *
- * <p>The value object carries only transport-level data. Authentication, base-URL resolution,
- * serialization, retry execution and endpoint policy belong to the host or transport adapter.
- * Header collections are copied on construction and the body is defensively copied both in
- * and out, preventing callers from mutating a request after it has been built.
+ * <p>此值对象仅承载传输层数据。身份验证、基址解析、序列化、重试执行和端点策略由宿主或传输适配器负责。
+ * 构造时会复制请求头集合，读取和写入请求体时都会防御性复制，防止请求构建后被调用方修改。
  */
 public final class NetworkRequest {
     private final String method;
@@ -28,20 +26,20 @@ public final class NetworkRequest {
         timeoutMillis = builder.timeoutMillis;
     }
 
-    /** Starts construction with the required HTTP method and absolute or adapter-resolved URL. */
+    /** 使用必需的 HTTP 方法以及绝对 URL 或由适配器解析的 URL 开始构建请求。 */
     public static Builder builder(String method, String url) {
         return new Builder(method, url);
     }
 
-    /** Returns the normalized uppercase HTTP method. */
+    /** 返回规范化为大写的 HTTP 方法。 */
     public String method() { return method; }
-    /** Returns the request URL exactly as normalized by the builder. */
+    /** 按构建器规范化后的形式返回请求 URL。 */
     public String url() { return url; }
-    /** Returns an immutable snapshot of request headers. */
+    /** 返回不可变的请求头快照。 */
     public Map<String, String> headers() { return headers; }
-    /** Returns a defensive copy of the body, or null when the request has no body. */
+    /** 返回请求体的防御性副本；请求没有请求体时返回 null。 */
     public byte[] body() { return body == null ? null : body.clone(); }
-    /** Returns the per-request timeout in milliseconds. */
+    /** 返回此请求的超时时间，单位为毫秒。 */
     public long timeoutMillis() { return timeoutMillis; }
 
     public static final class Builder {
@@ -58,33 +56,33 @@ public final class NetworkRequest {
             this.url = url.trim();
         }
 
-        /** Adds or replaces one header value. Header-name validation is intentionally minimal. */
+        /** 添加或替换一个请求头值。请求头名称校验有意保持最小化。 */
         public Builder header(String name, String value) {
             if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("Header name is required");
             headers.put(name, Objects.requireNonNull(value, "header value"));
             return this;
         }
 
-        /** Adds all supplied headers using the same validation as {@link #header(String, String)}. */
+        /** 使用与 {@link #header(String, String)} 相同的校验规则添加所有给定请求头。 */
         public Builder headers(Map<String, String> values) {
             if (values != null) values.forEach(this::header);
             return this;
         }
 
-        /** Sets a defensive copy of the optional request body. */
+        /** 设置可选请求体的防御性副本。 */
         public Builder body(byte[] value) {
             body = value == null ? null : value.clone();
             return this;
         }
 
-        /** Sets a positive timeout in milliseconds. */
+        /** 设置大于零的超时时间，单位为毫秒。 */
         public Builder timeoutMillis(long value) {
             if (value <= 0) throw new IllegalArgumentException("timeoutMillis must be positive");
             timeoutMillis = value;
             return this;
         }
 
-        /** Builds an immutable request snapshot from the current builder values. */
+        /** 根据当前构建器的值生成不可变请求快照。 */
         public NetworkRequest build() { return new NetworkRequest(this); }
     }
 }

@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.finace.jvm.library)
 }
 
-// Tier-0 reusable kernel; package compatibility is maintained for the current major line.
+// Tier-0 可复用内核；在当前主版本周期内保持包兼容性。
 dependencies {
 }
 

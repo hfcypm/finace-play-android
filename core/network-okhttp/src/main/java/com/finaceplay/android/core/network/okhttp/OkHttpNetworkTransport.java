@@ -21,7 +21,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
-/** Optional OkHttp adapter for the backend-neutral network contracts. */
+/** 面向后端无关网络契约的可选 OkHttp 适配器。 */
 public final class OkHttpNetworkTransport implements NetworkTransport {
     private final OkHttpClient baseClient;
 

@@ -6,10 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Finance calendar-domain helpers for interpreting trading-day and market-session dates.
+ * 用于解析交易日和市场时段日期的 Finance 日历领域辅助方法。
  *
- * <p>These rules are product-specific and should be kept out of the generic runtime scheduler.
- * Callers should use this domain layer rather than duplicating date-boundary assumptions in UI.
+ * <p>这些规则属于产品专属逻辑，不应放入通用运行时调度器。调用方应使用此领域层，避免在 UI 中重复日期边界假设。
  */
 public final class CalendarDomain {
     private static final ZoneOffset SH = ZoneOffset.ofHours(8);
