@@ -28,9 +28,79 @@ final Map<String, Set<String>> coreEdges = [
     ':core:ui': [':core:common', ':core:kernel', ':core:model', ':core:designsystem', ':core:data', ':core:router-api', ':core:runtime', ':core:uikit']
 ].collectEntries { path, edges -> [(path): edges as Set] }
 
+final Set<String> reusableFrameworkModules = [
+    ':core:config',
+    ':core:kernel',
+    ':core:store',
+    ':core:runtime',
+    ':core:uikit',
+    ':core:network-core',
+    ':core:network-okhttp',
+    ':core:router-annotations',
+    ':core:router-compiler',
+    ':core:router-api'
+] as Set
+
+// Keep this list explicit. The common package also contains platform-neutral
+// kernel primitives, so banning the entire package would create false positives.
+final List<String> forbiddenFrameworkImports = [
+    /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.core\.(?:model|data|datastore|designsystem|ui)(?:\.[A-Za-z0-9_.*]+)?\s*;?\s*$/,
+    /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.core\.network\.(?:FinanceApiClient|OkHttpTransport|EndpointGuard|EnvelopeCodec|QueryCodec)\s*;?\s*$/,
+    /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.core\.common\.(?:Endpoints|EndpointCatalog|CalendarDomain|CachePolicy|ApiSession|RouteKeys|Fields|Format)\s*;?\s*$/,
+    /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.feature\.[A-Za-z0-9_.*]+\s*;?\s*$/,
+    /(?m)^\s*import\s+(?:static\s+)?com\.finaceplay\.android\.FinacePlayApplication\s*;?\s*$/
+]
+
+// Resolve source inputs during configuration. The task action consumes only
+// declared task inputs, avoiding references to the Gradle script model.
+final Map<String, List<File>> frameworkSourceFiles = reusableFrameworkModules.collectEntries { modulePath ->
+    File sourceRoot = rootProject.file(modulePath.replace(':', '/').replaceFirst('^/', ''))
+        .toPath().resolve('src/main').toFile()
+    List<File> files = sourceRoot.exists()
+        ? fileTree(sourceRoot).matching { include '**/*.java', '**/*.kt' }.files.toList().sort { it.path }
+        : []
+    [(modulePath): files]
+}
+final Map<String, List<String>> frameworkSourcePaths = frameworkSourceFiles.collectEntries { modulePath, files ->
+    [(modulePath): files.collect { it.absolutePath }]
+}
+
+tasks.register('verifyFrameworkSourceIsolation') {
+    group = 'verification'
+    description = 'Rejects source imports from Finance product modules inside reusable Framework modules.'
+    inputs.property('frameworkModules', reusableFrameworkModules.toList().sort())
+    inputs.property('forbiddenImportPatterns', forbiddenFrameworkImports.collect { it.toString() })
+    inputs.property('frameworkSourceFilesByModule', frameworkSourcePaths)
+    inputs.files(frameworkSourceFiles.values().flatten())
+
+    doLast { task ->
+        List<String> violations = []
+        Map<String, List<String>> sourcePaths = task.inputs.properties.frameworkSourceFilesByModule
+        List<java.util.regex.Pattern> patterns = task.inputs.properties.forbiddenImportPatterns.collect {
+            java.util.regex.Pattern.compile(it.toString())
+        }
+        sourcePaths.each { modulePath, paths ->
+            paths.each { sourcePath ->
+                File sourceFile = new File(sourcePath)
+                String source = sourceFile.getText('UTF-8')
+                patterns.each { pattern ->
+                    if (pattern.matcher(source).find()) {
+                        violations.add("${modulePath}: ${sourcePath} matches forbidden Finance import pattern")
+                    }
+                }
+            }
+        }
+        if (!violations.isEmpty()) {
+            throw new GradleException('Framework source isolation violations:\n - ' + violations.unique().sort().join('\n - '))
+        }
+        task.logger.lifecycle("Framework source isolation verified across ${sourcePaths.size()} reusable modules.")
+    }
+}
+
 tasks.register('verifyArchitecture') {
     group = 'verification'
-    description = 'Rejects forbidden direct Gradle project dependencies across architecture layers.'
+    description = 'Checks Gradle module edges and source-level isolation for reusable Framework modules.'
+    dependsOn 'verifyFrameworkSourceIsolation'
     final List<String> violations = []
     rootProject.subprojects.each { module ->
         String origin = module.path
@@ -51,9 +121,9 @@ tasks.register('verifyArchitecture') {
     doLast { task ->
         List<String> forbidden = task.inputs.properties.boundaryViolations
         if (!forbidden.isEmpty()) {
-            throw new GradleException('Forbidden project dependencies:\\n - ' + forbidden.join('\\n - '))
+            throw new GradleException('Forbidden project dependencies:\n - ' + forbidden.join('\n - '))
         }
-        task.logger.lifecycle('Architecture boundaries verified.')
+        task.logger.lifecycle('Gradle project dependency boundaries verified.')
     }
 }
 
