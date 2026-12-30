@@ -1,0 +1,235 @@
+package com.finaceplay.android.core.store;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import com.finaceplay.android.core.kernel.state.DataState;
+
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class DataStoreTest {
+
+    private static final class ManualExecutor implements Executor {
+        private final List<Runnable> tasks = new ArrayList<>();
+
+        @Override
+        public void execute(Runnable command) {
+            tasks.add(command);
+        }
+
+        void runAll() {
+            while (!tasks.isEmpty()) {
+                tasks.remove(0).run();
+            }
+        }
+
+        int size() {
+            return tasks.size();
+        }
+    }
+
+    private static final class MutableClock implements DataStore.TimeSource {
+        long now;
+
+        MutableClock(long now) {
+            this.now = now;
+        }
+
+        @Override
+        public long nowMillis() {
+            return now;
+        }
+    }
+
+    private DataStore<String, String, String> directStore(MutableClock clock, int capacity) {
+        return new DataStore<>(
+                Runnable::run,
+                Runnable::run,
+                clock,
+                capacity,
+                Throwable::getMessage,
+                DataStore.Diagnostics.noop());
+    }
+
+    @Test
+    public void freshValueIsReusedUntilInjectedClockPassesTtl() {
+        MutableClock clock = new MutableClock(1_000L);
+        DataStore<String, String, String> store = directStore(clock, 8);
+        AtomicInteger fetches = new AtomicInteger();
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("quote:A", "fallback", 100L, () -> {
+            fetches.incrementAndGet();
+            return "value-" + fetches.get();
+        }, false, states::add);
+
+        clock.now = 1_099L;
+        store.load("quote:A", "fallback", 100L, () -> {
+            fetches.incrementAndGet();
+            return "value-" + fetches.get();
+        }, false, states::add);
+
+        assertEquals(1, fetches.get());
+        assertEquals(DataState.Status.SUCCESS, states.get(states.size() - 1).status);
+        assertEquals("value-1", states.get(states.size() - 1).data);
+
+        clock.now = 1_100L;
+        store.load("quote:A", "fallback", 100L, () -> {
+            fetches.incrementAndGet();
+            return "value-" + fetches.get();
+        }, false, states::add);
+
+        assertEquals(2, fetches.get());
+        assertEquals("value-2", states.get(states.size() - 1).data);
+    }
+
+    @Test
+    public void concurrentSameKeyLoadsShareOneFetchAndKeepSubscriberFallbacks() {
+        ManualExecutor io = new ManualExecutor();
+        DataStore<String, String, String> store = new DataStore<>(
+                io, Runnable::run, () -> 5_000L, 8,
+                Throwable::getMessage, DataStore.Diagnostics.noop());
+        List<DataState<String, String>> first = new ArrayList<>();
+        List<DataState<String, String>> second = new ArrayList<>();
+        AtomicInteger fetches = new AtomicInteger();
+
+        store.load("same", "first-fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            throw new IllegalStateException("host failure");
+        }, false, first::add);
+        store.load("same", "second-fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "unexpected";
+        }, false, second::add);
+
+        assertEquals(1, io.size());
+        assertEquals(0, fetches.get());
+        io.runAll();
+
+        assertEquals(1, fetches.get());
+        assertEquals(DataState.Status.ERROR, first.get(first.size() - 1).status);
+        assertEquals(DataState.Status.ERROR, second.get(second.size() - 1).status);
+        assertEquals("first-fallback", first.get(first.size() - 1).data);
+        assertEquals("second-fallback", second.get(second.size() - 1).data);
+        assertEquals("host failure", first.get(first.size() - 1).failure);
+        assertEquals("host failure", second.get(second.size() - 1).failure);
+    }
+
+    @Test
+    public void failedRefreshRetainsLastSuccessfulValueAsStale() {
+        MutableClock clock = new MutableClock(100L);
+        DataStore<String, String, String> store = directStore(clock, 8);
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("item", "fallback", 60_000L, () -> "cached-value", false, states::add);
+        store.load("item", "fallback", 60_000L, () -> {
+            throw new IllegalArgumentException("refresh failed");
+        }, true, states::add);
+
+        DataState<String, String> last = states.get(states.size() - 1);
+        assertEquals(DataState.Status.STALE, last.status);
+        assertEquals("cached-value", last.data);
+        assertEquals("refresh failed", last.failure);
+        assertEquals(Long.valueOf(100L), last.updatedAt);
+    }
+
+    @Test
+    public void lruEvictsLeastRecentlyUsedEntryAtConfiguredCapacity() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 2);
+        AtomicInteger aFetches = new AtomicInteger();
+        AtomicInteger bFetches = new AtomicInteger();
+
+        store.load("A", "", 60_000L, () -> {
+            aFetches.incrementAndGet();
+            return "A";
+        }, false, state -> { });
+        store.load("B", "", 60_000L, () -> {
+            bFetches.incrementAndGet();
+            return "B";
+        }, false, state -> { });
+
+        // A becomes most recently used, so inserting C must evict B.
+        store.load("A", "", 60_000L, () -> "unexpected-A-refetch", false, state -> { });
+        store.load("C", "", 60_000L, () -> "C", false, state -> { });
+        store.load("A", "", 60_000L, () -> "unexpected-A-refetch", false, state -> { });
+        store.load("B", "", 60_000L, () -> {
+            bFetches.incrementAndGet();
+            return "B-reloaded";
+        }, false, state -> { });
+
+        assertEquals(1, aFetches.get());
+        assertEquals(2, bFetches.get());
+    }
+
+    @Test
+    public void invalidationDetachesInFlightEntryWithoutCancellingSubmittedFetch() {
+        ManualExecutor io = new ManualExecutor();
+        DataStore<String, String, String> store = new DataStore<>(
+                io, Runnable::run, () -> 100L, 8,
+                Throwable::getMessage, DataStore.Diagnostics.noop());
+        List<DataState<String, String>> oldStates = new ArrayList<>();
+        List<DataState<String, String>> newStates = new ArrayList<>();
+
+        store.load("key", "fallback", 60_000L, () -> "old-value", false, oldStates::add);
+        store.invalidate("key");
+        store.load("key", "fallback", 60_000L, () -> "new-value", false, newStates::add);
+
+        assertEquals(2, io.size());
+        io.runAll();
+
+        assertEquals("old-value", oldStates.get(oldStates.size() - 1).data);
+        assertEquals("new-value", newStates.get(newStates.size() - 1).data);
+    }
+
+    @Test
+    public void rejectedIoWorkIsMappedToHostFailure() {
+        DataStore<String, String, String> store = new DataStore<>(
+                command -> { throw new RejectedExecutionException("queue full"); },
+                Runnable::run,
+                () -> 1L,
+                8,
+                Throwable::getMessage,
+                DataStore.Diagnostics.noop());
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("busy", "fallback", 10L, () -> "never", false, states::add);
+
+        DataState<String, String> last = states.get(states.size() - 1);
+        assertEquals(DataState.Status.ERROR, last.status);
+        assertEquals("fallback", last.data);
+        assertEquals("queue full", last.failure);
+    }
+
+    @Test
+    public void oneShotFetchDoesNotReadOrPopulateKeyedCache() {
+        MutableClock clock = new MutableClock(1L);
+        DataStore<String, String, String> store = directStore(clock, 8);
+        List<DataState<String, String>> states = new ArrayList<>();
+        AtomicInteger fetches = new AtomicInteger();
+
+        store.fetchOnce("one-shot-fallback", () -> "one-shot", states::add);
+        assertEquals("one-shot", states.get(states.size() - 1).data);
+
+        store.load("same-key", "fallback", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "cached";
+        }, false, states::add);
+
+        assertEquals(1, fetches.get());
+        assertTrue(states.get(states.size() - 1).fresh);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsNonPositiveCapacity() {
+        new DataStore<>(
+                Runnable::run, Runnable::run, DataStore.TimeSource.system(),
+                0, Throwable::getMessage, DataStore.Diagnostics.noop());
+    }
+}
