@@ -61,6 +61,7 @@ release build that excludes the embedded-key material and applies R8).
 This repository is being evolved into a reusable Android foundation. The product-specific app remains the integration host; reusable capabilities are extracted behind explicit module boundaries and host-supplied policies.
 
 - Consolidated framework architecture: [docs/FRAMEWORK_ARCHITECTURE.md](docs/FRAMEWORK_ARCHITECTURE.md)
+- Android CI learning guide: [docs/ANDROID_CI_GUIDE.md](docs/ANDROID_CI_GUIDE.md)
 - Framework architecture and migration plan: [docs/ANDROID_FRAMEWORK_BLUEPRINT.md](docs/ANDROID_FRAMEWORK_BLUEPRINT.md)
 - Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
 - Independent consumer sample: [sample/README.md](sample/README.md)
