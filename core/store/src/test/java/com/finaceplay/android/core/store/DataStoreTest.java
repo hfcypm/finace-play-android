@@ -9,9 +9,12 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class DataStoreTest {
 
@@ -232,4 +235,134 @@ public class DataStoreTest {
                 Runnable::run, Runnable::run, DataStore.TimeSource.system(),
                 0, Throwable::getMessage, DataStore.Diagnostics.noop());
     }
+
+    @Test
+    public void matchingInvalidationRemovesOnlyKeysSelectedByHostPredicate() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 4);
+        AtomicInteger retainedFetches = new AtomicInteger();
+        AtomicInteger removedFetches = new AtomicInteger();
+
+        store.load("quote:A", "", 60_000L, () -> "A", false, state -> { });
+        store.load("quote:B", "", 60_000L, () -> "B", false, state -> { });
+        store.load("profile:user", "", 60_000L, () -> "profile", false, state -> { });
+
+        assertEquals(2, store.invalidateMatching(key -> key.startsWith("quote:")));
+
+        store.load("profile:user", "", 60_000L, () -> {
+            retainedFetches.incrementAndGet();
+            return "unexpected-profile-refetch";
+        }, false, state -> { });
+        store.load("quote:A", "", 60_000L, () -> {
+            removedFetches.incrementAndGet();
+            return "A-reloaded";
+        }, false, state -> { });
+
+        assertEquals(0, retainedFetches.get());
+        assertEquals(1, removedFetches.get());
+    }
+
+    @Test
+    public void predicateExceptionDoesNotPartiallyInvalidateCache() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 4);
+        AtomicInteger fetches = new AtomicInteger();
+        AtomicInteger predicateFailures = new AtomicInteger();
+
+        store.load("keep", "", 60_000L, () -> "cached", false, state -> { });
+        try {
+            store.invalidateMatching(key -> {
+                throw new IllegalStateException("predicate failed");
+            });
+        } catch (IllegalStateException expected) {
+            predicateFailures.incrementAndGet();
+            assertEquals("predicate failed", expected.getMessage());
+        }
+
+        store.load("keep", "", 60_000L, () -> {
+            fetches.incrementAndGet();
+            return "unexpected-refetch";
+        }, false, state -> { });
+
+        assertEquals(1, predicateFailures.get());
+        assertEquals(0, fetches.get());
+    }
+
+    @Test
+    public void matchingInvalidationDoesNotRemoveConcurrentReplacement() throws Exception {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 4);
+        CountDownLatch predicateEntered = new CountDownLatch(1);
+        CountDownLatch continuePredicate = new CountDownLatch(1);
+        AtomicInteger removed = new AtomicInteger(-1);
+        AtomicReference<Throwable> invalidationFailure = new AtomicReference<>();
+        List<DataState<String, String>> states = new ArrayList<>();
+
+        store.load("key", "", 60_000L, () -> "old-value", false, state -> { });
+        Thread invalidator = new Thread(() -> {
+            try {
+                removed.set(store.invalidateMatching(key -> {
+                    predicateEntered.countDown();
+                    try {
+                        if (!continuePredicate.await(5, TimeUnit.SECONDS)) {
+                            throw new IllegalStateException("timed out waiting to continue predicate");
+                        }
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException("predicate interrupted", interrupted);
+                    }
+                    return true;
+                }));
+            } catch (Throwable failure) {
+                invalidationFailure.set(failure);
+            }
+        });
+        invalidator.start();
+
+        assertTrue(predicateEntered.await(5, TimeUnit.SECONDS));
+        // Replace the snapshotted entry while the predicate is running outside the map lock.
+        store.invalidate("key");
+        store.load("key", "", 60_000L, () -> "new-value", false, states::add);
+        continuePredicate.countDown();
+        invalidator.join(5_000L);
+
+        assertTrue(!invalidator.isAlive());
+        assertEquals(null, invalidationFailure.get());
+        assertEquals(0, removed.get());
+
+        store.load("key", "", 60_000L, () -> "unexpected-refetch", false, states::add);
+        assertEquals("new-value", states.get(states.size() - 1).data);
+    }
+
+    @Test
+    public void nonMatchingInvalidationDoesNotChangeLruRecency() {
+        MutableClock clock = new MutableClock(10L);
+        DataStore<String, String, String> store = directStore(clock, 2);
+        AtomicInteger aFetches = new AtomicInteger();
+        AtomicInteger bFetches = new AtomicInteger();
+
+        store.load("A", "", 60_000L, () -> {
+            aFetches.incrementAndGet();
+            return "A";
+        }, false, state -> { });
+        store.load("B", "", 60_000L, () -> {
+            bFetches.incrementAndGet();
+            return "B";
+        }, false, state -> { });
+
+        assertEquals(0, store.invalidateMatching(key -> false));
+        store.load("C", "", 60_000L, () -> "C", false, state -> { });
+        store.load("B", "", 60_000L, () -> {
+            bFetches.incrementAndGet();
+            return "B-reloaded";
+        }, false, state -> { });
+        store.load("A", "", 60_000L, () -> {
+            aFetches.incrementAndGet();
+            return "A-reloaded";
+        }, false, state -> { });
+
+        assertEquals(1, bFetches.get());
+        assertEquals(2, aFetches.get());
+    }
+
 }
