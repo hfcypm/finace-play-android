@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   submit:
+    if: vars.ENABLE_GITHUB_DEPENDENCY_GRAPH == 'true'
     name: Submit resolved Gradle dependency graph
     runs-on: ubuntu-latest
     steps:
