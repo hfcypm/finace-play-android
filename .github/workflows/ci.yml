@@ -126,7 +126,7 @@ jobs:
           ./gradlew verifyFrameworkResolvedDependencies --stacktrace
 
       - name: Upload resolved Framework dependency report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-resolved-dependencies-${{ github.sha }}
           path: build/reports/framework-resolved-dependencies.tsv
@@ -134,7 +134,7 @@ jobs:
           retention-days: 30
 
       - name: Upload local Framework Maven repository for device tests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-maven-repository
           path: build/framework-repository/
@@ -175,7 +175,7 @@ jobs:
             --write-baseline "$RUNNER_TEMP/framework-api-baseline"
 
       - name: Upload Framework API baseline snapshot
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-api-baseline-${{ github.sha }}
           path: ${{ runner.temp }}/framework-api-baseline/
@@ -200,7 +200,7 @@ jobs:
           echo "Generated external-consumer route root: $generated_root"
 
       - name: Upload published consumer dependency report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-published-consumer-dependencies-${{ github.sha }}
           path: sample/published-host/build/reports/framework-resolved-consumer-dependencies.tsv
@@ -313,14 +313,14 @@ jobs:
           }
 
       - name: Upload Release APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: finace-play-android-release
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: warn
 
       - name: Upload Debug APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-debug-apks
           path: |

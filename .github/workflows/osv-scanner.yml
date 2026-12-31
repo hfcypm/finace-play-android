@@ -44,7 +44,7 @@ jobs:
             cp "$pom" "osv-scan-input/$artifact/pom.xml"
           done
       - name: Upload Framework Maven manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-osv-pom-manifests
           path: osv-scan-input/
