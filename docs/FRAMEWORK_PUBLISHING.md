@@ -51,8 +51,9 @@ See [Framework Release and Versioning Policy](FRAMEWORK_RELEASE_POLICY.md) for S
 
 The following repository automation is included:
 - .github/dependabot.yml — weekly Gradle and GitHub Actions update proposals.
-- .github/workflows/dependency-review.yml — PR dependency review; high/critical advisory changes fail.
-- .github/workflows/dependency-submission.yml — submits the Gradle dependency graph to GitHub on main updates and weekly.
+- .github/workflows/osv-scanner.yml — scans generated POM manifests and their Maven dependency trees on PRs, main updates and weekly.
+- .github/workflows/dependency-review.yml — optional native GitHub PR dependency review, activated by ENABLE_GITHUB_DEPENDENCY_GRAPH after enabling the repository Dependency Graph.
+- .github/workflows/dependency-submission.yml — optional Gradle dependency graph submission to GitHub, activated by the same repository variable.
 - .github/workflows/framework-release.yml — manual controlled release workflow.
 
-Enable GitHub Dependency Graph and Dependabot alerts in repository settings; workflows cannot turn on those repository-level controls. The original Framework license remains an owner decision. The release workflow deliberately blocks remote publication until a root LICENSE file exists.
+The OSV scan does not require GitHub Dependency Graph. For GitHub-native dependency review/Dependabot alerts, enable Dependency Graph and Dependabot alerts in repository settings, then set ENABLE_GITHUB_DEPENDENCY_GRAPH=true. The original Framework license remains an owner decision. The release workflow deliberately blocks remote publication until a root LICENSE file exists.
