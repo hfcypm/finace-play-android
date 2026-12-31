@@ -78,13 +78,15 @@ jobs:
 
       - name: Verify minified release on Android API 35
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest --stacktrace
+          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
 
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@v0
