@@ -32,9 +32,11 @@ android {
     }
 }
 
+def frameworkVersion = providers.gradleProperty("frameworkVersion").getOrElse("0.1.0-SNAPSHOT")
+
 dependencies {
     // The only Framework artifact in this consumer.
-    implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-config:${frameworkVersion}"
 }
 
 tasks.register("verifySingleFrameworkModule") {
