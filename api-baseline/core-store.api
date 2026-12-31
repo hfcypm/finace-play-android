@@ -1,0 +1,67 @@
+descriptor: ()J
+descriptor: ()Lcom/finaceplay/android/core/store/DataStore$CachePolicy;
+descriptor: ()Lcom/finaceplay/android/core/store/DataStore$Diagnostics;
+descriptor: ()Lcom/finaceplay/android/core/store/DataStore$FallbackPolicy;
+descriptor: ()Lcom/finaceplay/android/core/store/DataStore$TimeSource;
+descriptor: ()Ljava/lang/Object;
+descriptor: ()Ljava/util/concurrent/Executor;
+descriptor: ()V
+descriptor: ()Z
+descriptor: (JJJ)Z
+descriptor: (Lcom/finaceplay/android/core/data/LiveStore$Fetcher;Lcom/finaceplay/android/core/common/LiveState$Callback;)V
+descriptor: (Ljava/lang/Exception;)Ljava/lang/Object;
+descriptor: (Ljava/lang/Object;)V
+descriptor: (Ljava/lang/Object;)Z
+descriptor: (Ljava/lang/Object;J)V
+descriptor: (Ljava/lang/Object;JLjava/lang/Exception;)V
+descriptor: (Ljava/lang/Object;Lcom/finaceplay/android/core/store/DataStore$Fetcher;Lcom/finaceplay/android/core/kernel/state/DataState$Callback;)V
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;JLcom/finaceplay/android/core/store/DataStore$Fetcher;ZLcom/finaceplay/android/core/kernel/state/DataState$Callback;)V
+descriptor: (Ljava/lang/String;)V
+descriptor: (Ljava/lang/String;Ljava/lang/Object;JLcom/finaceplay/android/core/data/LiveStore$Fetcher;ZLcom/finaceplay/android/core/common/LiveState$Callback;)V
+descriptor: (Ljava/util/concurrent/Executor;)V
+descriptor: (Ljava/util/concurrent/Executor;Lcom/finaceplay/android/core/common/EventLogger;)V
+descriptor: (Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lcom/finaceplay/android/core/common/EventLogger;)V
+descriptor: (Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lcom/finaceplay/android/core/store/DataStore$TimeSource;ILcom/finaceplay/android/core/store/DataStore$ErrorMapper;Lcom/finaceplay/android/core/store/DataStore$Diagnostics;)V
+descriptor: (Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lcom/finaceplay/android/core/store/DataStore$TimeSource;ILcom/finaceplay/android/core/store/DataStore$ErrorMapper;Lcom/finaceplay/android/core/store/DataStore$Diagnostics;Lcom/finaceplay/android/core/store/DataStore$CachePolicy;)V
+descriptor: (Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lcom/finaceplay/android/core/store/DataStore$TimeSource;ILcom/finaceplay/android/core/store/DataStore$ErrorMapper;Lcom/finaceplay/android/core/store/DataStore$Diagnostics;Lcom/finaceplay/android/core/store/DataStore$CachePolicy;Lcom/finaceplay/android/core/store/DataStore$FallbackPolicy;)V
+descriptor: (Ljava/util/function/Predicate;)I
+public <T> void fetchOnce(com.finaceplay.android.core.data.LiveStore$Fetcher<T>, com.finaceplay.android.core.common.LiveState$Callback<T>);
+public <T> void load(java.lang.String, T, long, com.finaceplay.android.core.data.LiveStore$Fetcher<T>, boolean, com.finaceplay.android.core.common.LiveState$Callback<T>);
+public abstract E map(java.lang.Exception);
+public abstract T fetch() throws com.finaceplay.android.core.common.ApiError;
+public abstract T fetch() throws java.lang.Exception;
+public abstract T select(T, T);
+public abstract boolean isFresh(long, long, long);
+public abstract boolean shouldCache(T);
+public abstract long nowMillis();
+public abstract void onCacheHit(K);
+public abstract void onLoadFailed(K, long, java.lang.Exception);
+public abstract void onLoadSucceeded(K, long);
+public com.finaceplay.android.core.data.LiveStore(java.util.concurrent.Executor);
+public com.finaceplay.android.core.data.LiveStore(java.util.concurrent.Executor, com.finaceplay.android.core.common.EventLogger);
+public com.finaceplay.android.core.data.LiveStore(java.util.concurrent.Executor, java.util.concurrent.Executor, com.finaceplay.android.core.common.EventLogger);
+public com.finaceplay.android.core.store.DataStore(java.util.concurrent.Executor, java.util.concurrent.Executor, com.finaceplay.android.core.store.DataStore$TimeSource, int, com.finaceplay.android.core.store.DataStore$ErrorMapper<E>, com.finaceplay.android.core.store.DataStore$Diagnostics<K>);
+public com.finaceplay.android.core.store.DataStore(java.util.concurrent.Executor, java.util.concurrent.Executor, com.finaceplay.android.core.store.DataStore$TimeSource, int, com.finaceplay.android.core.store.DataStore$ErrorMapper<E>, com.finaceplay.android.core.store.DataStore$Diagnostics<K>, com.finaceplay.android.core.store.DataStore$CachePolicy<? super T>);
+public com.finaceplay.android.core.store.DataStore(java.util.concurrent.Executor, java.util.concurrent.Executor, com.finaceplay.android.core.store.DataStore$TimeSource, int, com.finaceplay.android.core.store.DataStore$ErrorMapper<E>, com.finaceplay.android.core.store.DataStore$Diagnostics<K>, com.finaceplay.android.core.store.DataStore$CachePolicy<? super T>, com.finaceplay.android.core.store.DataStore$FallbackPolicy<T>);
+public default boolean exposeFailureOnFreshHit();
+public final class com.finaceplay.android.core.data.LiveStore {
+public final class com.finaceplay.android.core.store.DataStore<K, T, E> {
+public int invalidateMatching(java.util.function.Predicate<? super K>);
+public interface com.finaceplay.android.core.data.LiveStore$Fetcher<T> {
+public interface com.finaceplay.android.core.store.DataStore$CachePolicy<T> {
+public interface com.finaceplay.android.core.store.DataStore$Diagnostics<K> {
+public interface com.finaceplay.android.core.store.DataStore$ErrorMapper<E> {
+public interface com.finaceplay.android.core.store.DataStore$FallbackPolicy<T> {
+public interface com.finaceplay.android.core.store.DataStore$Fetcher<T> {
+public interface com.finaceplay.android.core.store.DataStore$TimeSource {
+public java.util.concurrent.Executor ioExecutor();
+public static <K> com.finaceplay.android.core.store.DataStore$Diagnostics<K> noop();
+public static <T> com.finaceplay.android.core.store.DataStore$CachePolicy<T> defaults();
+public static <T> com.finaceplay.android.core.store.DataStore$FallbackPolicy<T> perSubscriber();
+public static com.finaceplay.android.core.store.DataStore$TimeSource system();
+public void fetchOnce(T, com.finaceplay.android.core.store.DataStore$Fetcher<T>, com.finaceplay.android.core.kernel.state.DataState$Callback<T, E>);
+public void invalidate(K);
+public void invalidate(java.lang.String);
+public void invalidateAll();
+public void load(K, T, long, com.finaceplay.android.core.store.DataStore$Fetcher<T>, boolean, com.finaceplay.android.core.kernel.state.DataState$Callback<T, E>);

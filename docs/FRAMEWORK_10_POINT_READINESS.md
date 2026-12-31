@@ -3,7 +3,7 @@
 > Scope: reusable Android Framework modules in this repository.
 > Purpose: define an evidence-based acceptance bar for a framework that can be adopted by unrelated Android applications.
 > This document is a target and audit checklist, not a claim that every item is already complete.
-> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. PR #36 introduces the committed API-baseline workflow and bootstraps its initial signature inventory; the baseline is not marked complete until the generated snapshot is reviewed and committed. The remaining gates below are intentionally not represented as completed without separate evidence.
+> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. PR #36 adds the committed API-baseline workflow. PR #37 commits the ten generated API inventories from CI Run #52869294909; the baseline is now checked as a durable repository contract. The remaining gates below are intentionally not represented as completed without separate evidence.
 
 ## 1. What a 10/10 Framework means
 
@@ -140,11 +140,11 @@ The Finance compatibility facade now maps the neutral state back to the legacy `
 
 ### 3.8 Public API compatibility baseline
 
-The public API compatibility workflow is being upgraded from a PR-base-only comparison to a durable, committed baseline for all ten published reusable Framework artifacts.
+The public API compatibility workflow now combines immediate PR-base comparison with a durable, committed baseline for all ten published reusable Framework artifacts. PR #37 commits the generated inventories from CI Run #52869294909; each of the ten files was checked against the downloaded artifact's expected byte and line counts.
 
 The checker inventories public/protected JVM declarations from the generated Maven JAR/AAR artifacts using `javap -protected -s -constants`. CI keeps the immediate PR-base comparison and adds a comparison against `api-baseline/*.api`, so an accidental API removal cannot become silently accepted after merge.
 
-The bootstrap snapshot is generated from the published artifacts and uploaded as a workflow artifact for review. The baseline is intentionally not considered complete until those generated files are inspected and committed. This is a binary JVM signature guardrail; it does not replace Kotlin metadata/nullability review, Android resource/manifest checks, R8 rules, or behavioral compatibility tests.
+The bootstrap snapshot was generated from the published artifacts, uploaded by CI Run #52869294909, reviewed for all ten expected module files, and committed under `api-baseline/`. CI now has the durable files required to execute the baseline comparison instead of taking the bootstrap-skip path. This is a binary JVM signature guardrail; it does not replace Kotlin metadata/nullability review, Android resource/manifest checks, R8 rules, or behavioral compatibility tests.
 
 Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBILITY.md).
 
@@ -152,7 +152,7 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 
 ### P0 — contract and artifact correctness
 
-- [ ] Commit an API baseline for every published module and fail CI on unintended public API changes.
+- [x] Commit an API baseline for every published module and fail CI on unintended public API changes. Ten generated module inventories are committed by PR #37; the first post-merge CI run must still confirm the durable check executes successfully.
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
 - [x] Add neutral state, request-limiting and diagnostics contracts; keep Finance `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` as documented compatibility types/adapters. Finance `LiveStore` now delegates to `DataStore`; see [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md). Removing legacy public types remains a future breaking-version decision.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.

@@ -1,0 +1,7 @@
+descriptor: ()V
+descriptor: (Lcom/finaceplay/android/core/network/core/NetworkRequest;Lcom/finaceplay/android/core/network/core/NetworkCallback;)Lcom/finaceplay/android/core/network/core/NetworkCall;
+descriptor: (Lokhttp3/OkHttpClient;)V
+public com.finaceplay.android.core.network.core.NetworkCall enqueue(com.finaceplay.android.core.network.core.NetworkRequest, com.finaceplay.android.core.network.core.NetworkCallback);
+public com.finaceplay.android.core.network.okhttp.OkHttpNetworkTransport();
+public com.finaceplay.android.core.network.okhttp.OkHttpNetworkTransport(okhttp3.OkHttpClient);
+public final class com.finaceplay.android.core.network.okhttp.OkHttpNetworkTransport implements com.finaceplay.android.core.network.core.NetworkTransport {

@@ -1,0 +1,39 @@
+descriptor: ()J
+descriptor: ()V
+descriptor: ()Z
+descriptor: (J)Ljava/lang/String;
+descriptor: (Landroid/widget/TextView;)V
+descriptor: (Landroidx/lifecycle/LifecycleOwner;Landroid/os/Handler;)V
+descriptor: (Landroidx/lifecycle/LifecycleOwner;Landroid/os/Handler;Lcom/finaceplay/android/core/runtime/PollingController$IntervalPolicy;Lcom/finaceplay/android/core/runtime/PollingController$ClockFormatter;)V
+descriptor: (Landroidx/lifecycle/LifecycleOwner;Lcom/finaceplay/android/core/runtime/PollingController$Scheduler;)V
+descriptor: (Landroidx/lifecycle/LifecycleOwner;Lcom/finaceplay/android/core/runtime/PollingController$Scheduler;Lcom/finaceplay/android/core/runtime/PollingController$IntervalPolicy;Lcom/finaceplay/android/core/runtime/PollingController$ClockFormatter;Lcom/finaceplay/android/core/runtime/PollingController$TimeSource;)V
+descriptor: (Ljava/lang/Runnable;)V
+descriptor: (Ljava/lang/Runnable;J)V
+descriptor: (Ljava/lang/Runnable;JLjava/lang/String;)Lcom/finaceplay/android/core/runtime/PollingController$TaskHandle;
+descriptor: (Ljava/lang/Runnable;JLjava/lang/String;)V
+descriptor: (Ljava/lang/String;JJ)J
+descriptor: (Ljava/util/function/Consumer;)Lcom/finaceplay/android/core/runtime/PollingController$TaskHandle;
+descriptor: (Ljava/util/function/Consumer;J)Lcom/finaceplay/android/core/runtime/PollingController$TaskHandle;
+public abstract boolean isCancelled();
+public abstract java.lang.String format(long);
+public abstract long nowMillis();
+public abstract long resolveInterval(java.lang.String, long, long);
+public abstract void cancel();
+public abstract void post(java.lang.Runnable, long);
+public abstract void remove(java.lang.Runnable);
+public com.finaceplay.android.core.runtime.PollingController$TaskHandle schedule(java.lang.Runnable, long, java.lang.String);
+public com.finaceplay.android.core.runtime.PollingController$TaskHandle scheduleClock(java.util.function.Consumer<java.lang.String>);
+public com.finaceplay.android.core.runtime.PollingController$TaskHandle scheduleClock(java.util.function.Consumer<java.lang.String>, long);
+public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, android.os.Handler);
+public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, android.os.Handler, com.finaceplay.android.core.runtime.PollingController$IntervalPolicy, com.finaceplay.android.core.runtime.PollingController$ClockFormatter);
+public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, com.finaceplay.android.core.runtime.PollingController$Scheduler);
+public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, com.finaceplay.android.core.runtime.PollingController$Scheduler, com.finaceplay.android.core.runtime.PollingController$IntervalPolicy, com.finaceplay.android.core.runtime.PollingController$ClockFormatter, com.finaceplay.android.core.runtime.PollingController$TimeSource);
+public final class com.finaceplay.android.core.runtime.PollingController {
+public interface com.finaceplay.android.core.runtime.PollingController$ClockFormatter {
+public interface com.finaceplay.android.core.runtime.PollingController$IntervalPolicy {
+public interface com.finaceplay.android.core.runtime.PollingController$Scheduler {
+public interface com.finaceplay.android.core.runtime.PollingController$TaskHandle {
+public interface com.finaceplay.android.core.runtime.PollingController$TimeSource {
+public void destroy();
+public void start(java.lang.Runnable, long, java.lang.String);
+public void startClock(android.widget.TextView);

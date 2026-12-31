@@ -1,0 +1,371 @@
+descriptor: ()I
+descriptor: ()Landroid/content/Context;
+descriptor: ()Landroid/net/Uri;
+descriptor: ()Landroid/os/Bundle;
+descriptor: ()Lio/navcore/router/facade/Postcard;
+descriptor: ()Lio/navcore/router/facade/template/IProvider;
+descriptor: ()Lio/navcore/router/launcher/NavCore;
+descriptor: ()Lio/navcore/router/thread/DefaultPoolExecutor;
+descriptor: ()Ljava/lang/Class;
+descriptor: ()Ljava/lang/Object;
+descriptor: ()Ljava/lang/String;
+descriptor: ()V
+descriptor: ()Z
+descriptor: (I)Lio/navcore/router/facade/Postcard;
+descriptor: (I)V
+descriptor: (II)Lio/navcore/router/facade/Postcard;
+descriptor: (Landroid/app/Activity;)V
+descriptor: (Landroid/app/Activity;I)V
+descriptor: (Landroid/app/Activity;ILio/navcore/router/facade/callback/NavigationCallback;)V
+descriptor: (Landroid/app/Activity;Landroid/os/Bundle;)V
+descriptor: (Landroid/app/Application;)V
+descriptor: (Landroid/content/Context;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;)Ljava/util/List;
+descriptor: (Landroid/content/Context;)V
+descriptor: (Landroid/content/Context;)Z
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;)V
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;)Z
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;ILio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;Lio/navcore/router/facade/callback/NavigationLauncher;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio/navcore/router/facade/callback/NavigationLauncher;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
+descriptor: (Landroid/content/Context;Ljava/util/concurrent/ThreadPoolExecutor;)V
+descriptor: (Landroid/content/Intent;)V
+descriptor: (Landroid/content/Intent;Lio/navcore/router/PageParam;)Landroid/content/Intent;
+descriptor: (Landroid/content/Intent;Ljava/lang/Class;)Lio/navcore/router/PageParam;
+descriptor: (Landroid/net/Uri;)Landroid/net/Uri;
+descriptor: (Landroid/net/Uri;)Lio/navcore/router/facade/Postcard;
+descriptor: (Landroid/net/Uri;)Ljava/util/Map;
+descriptor: (Landroid/os/Bundle;)Lio/navcore/router/facade/Postcard;
+descriptor: (Landroidx/core/app/ActivityOptionsCompat;)Lio/navcore/router/facade/Postcard;
+descriptor: (Lio/navcore/router/facade/Postcard;)V
+descriptor: (Lio/navcore/router/facade/Postcard;)Z
+descriptor: (Lio/navcore/router/facade/Postcard;Lio/navcore/router/PageParam;)Lio/navcore/router/facade/Postcard;
+descriptor: (Lio/navcore/router/facade/Postcard;Lio/navcore/router/facade/callback/InterceptorCallback;)V
+descriptor: (Lio/navcore/router/facade/template/ILogger;)V
+descriptor: (Lio/navcore/router/facade/template/IProvider;)Lio/navcore/router/facade/Postcard;
+descriptor: (Lio/navcore/router/facade/template/IRouteGroup;)Z
+descriptor: (Ljava/lang/CharSequence;)Z
+descriptor: (Ljava/lang/Class;)Ljava/lang/Object;
+descriptor: (Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/app/Activity;
+descriptor: (Ljava/lang/Object;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/Object;)Ljava/lang/String;
+descriptor: (Ljava/lang/Object;)V
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+descriptor: (Ljava/lang/Runnable;)Ljava/lang/Thread;
+descriptor: (Ljava/lang/Runnable;Ljava/lang/Throwable;)V
+descriptor: (Ljava/lang/StackTraceElement;)Ljava/lang/String;
+descriptor: (Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;)Ljava/lang/String;
+descriptor: (Ljava/lang/String;)V
+descriptor: (Ljava/lang/String;)Z
+descriptor: (Ljava/lang/String;B)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;C)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;D)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;F)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;I)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;J)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/os/Bundle;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/os/Parcelable;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/util/SparseArray;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Lio/navcore/router/facade/template/IRouteGroup;)V
+descriptor: (Ljava/lang/String;Ljava/io/Serializable;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/CharSequence;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+descriptor: (Ljava/lang/String;Ljava/lang/Object;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+descriptor: (Ljava/lang/String;Ljava/lang/String;Landroid/net/Uri;Landroid/os/Bundle;)V
+descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+descriptor: (Ljava/lang/String;Ljava/lang/Throwable;)V
+descriptor: (Ljava/lang/String;Ljava/lang/reflect/Type;)Ljava/lang/Object;
+descriptor: (Ljava/lang/String;Ljava/util/ArrayList;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;S)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Z)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[B)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[C)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[D)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[F)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[I)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[J)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Landroid/os/Parcelable;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Ljava/lang/CharSequence;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[S)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Z)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/Throwable;)V
+descriptor: (Ljava/util/Map;)V
+descriptor: (Ljava/util/Map;)Z
+descriptor: (Ljava/util/concurrent/ThreadPoolExecutor;)V
+descriptor: (Z)V
+descriptor: ([Ljava/lang/Class;)V
+descriptor: ([Ljava/lang/StackTraceElement;)Ljava/lang/String;
+descriptor: Lio/navcore/router/facade/template/ILogger;
+descriptor: Ljava/lang/String;
+descriptor: Z
+protected void afterExecute(java.lang.Runnable, java.lang.Throwable);
+public <T> T navigation(java.lang.Class<? extends T>);
+public V put(K, V);
+public abstract <T> T json2Object(java.lang.String, java.lang.Class<T>);
+public abstract <T> T parseObject(java.lang.String, java.lang.reflect.Type);
+public abstract android.net.Uri forUri(android.net.Uri);
+public abstract boolean isMonitorMode();
+public abstract boolean onPretreatment(android.content.Context, io.navcore.router.facade.Postcard);
+public abstract class io.navcore.router.facade.callback.NavCallback implements io.navcore.router.facade.callback.NavigationCallback {
+public abstract int getFlag();
+public abstract java.lang.Class<?> forName();
+public abstract java.lang.String forString(java.lang.String);
+public abstract java.lang.String getDefaultTag();
+public abstract java.lang.String object2Json(java.lang.Object);
+public abstract void autowire(java.lang.Object);
+public abstract void debug(java.lang.String, java.lang.String);
+public abstract void doInterceptions(io.navcore.router.facade.Postcard, io.navcore.router.facade.callback.InterceptorCallback);
+public abstract void error(java.lang.String, java.lang.String);
+public abstract void error(java.lang.String, java.lang.String, java.lang.Throwable);
+public abstract void info(java.lang.String, java.lang.String);
+public abstract void init(android.content.Context);
+public abstract void inject(java.lang.Object);
+public abstract void launch(android.content.Intent);
+public abstract void loadInto(java.util.Map<java.lang.Integer, java.lang.Class<? extends io.navcore.router.facade.template.IInterceptor>>);
+public abstract void loadInto(java.util.Map<java.lang.String, io.navcore.router.facade.model.RouteMeta>);
+public abstract void loadInto(java.util.Map<java.lang.String, java.lang.Class<? extends io.navcore.router.facade.template.IRouteGroup>>);
+public abstract void monitor(java.lang.String);
+public abstract void onArrival(io.navcore.router.facade.Postcard);
+public abstract void onContinue(io.navcore.router.facade.Postcard);
+public abstract void onFound(io.navcore.router.facade.Postcard);
+public abstract void onInterrupt(io.navcore.router.facade.Postcard);
+public abstract void onInterrupt(java.lang.Throwable);
+public abstract void onLost(android.content.Context, io.navcore.router.facade.Postcard);
+public abstract void onLost(io.navcore.router.facade.Postcard);
+public abstract void process(io.navcore.router.facade.Postcard, io.navcore.router.facade.callback.InterceptorCallback);
+public abstract void showLog(boolean);
+public abstract void showStackTrace(boolean);
+public abstract void warning(java.lang.String, java.lang.String);
+public android.app.Activity newActivity(java.lang.ClassLoader, java.lang.String, android.content.Intent) throws java.lang.InstantiationException, java.lang.IllegalAccessException, java.lang.ClassNotFoundException;
+public android.content.Context getContext();
+public android.net.Uri getUri();
+public android.os.Bundle getExtras();
+public android.os.Bundle getOptionsBundle();
+public boolean addRouteGroup(io.navcore.router.facade.template.IRouteGroup);
+public boolean hasRoute(java.lang.String);
+public boolean isGreenChannel();
+public boolean isMonitorMode();
+public class io.navcore.router.base.UniqueKeyTreeMap<K, V> extends java.util.TreeMap<K, V> {
+public class io.navcore.router.core.AutowiredLifecycleCallback implements android.app.Application$ActivityLifecycleCallbacks {
+public class io.navcore.router.core.AutowiredServiceImpl implements io.navcore.router.facade.service.AutowiredService {
+public class io.navcore.router.core.InstrumentationHook extends android.app.Instrumentation {
+public class io.navcore.router.core.InterceptorServiceImpl implements io.navcore.router.facade.service.InterceptorService {
+public class io.navcore.router.core.LogisticsCenter {
+public class io.navcore.router.exception.HandlerException extends java.lang.RuntimeException {
+public class io.navcore.router.exception.InitException extends java.lang.RuntimeException {
+public class io.navcore.router.exception.NoRouteFoundException extends java.lang.RuntimeException {
+public class io.navcore.router.routes.NavCore$$Group$$navcore implements io.navcore.router.facade.template.IRouteGroup {
+public class io.navcore.router.routes.NavCore$$Providers$$navcoreapi implements io.navcore.router.facade.template.IProviderGroup {
+public class io.navcore.router.routes.NavCore$$Root$$navcoreapi implements io.navcore.router.facade.template.IRouteRoot {
+public class io.navcore.router.thread.CancelableCountDownLatch extends java.util.concurrent.CountDownLatch {
+public class io.navcore.router.thread.DefaultPoolExecutor extends java.util.concurrent.ThreadPoolExecutor {
+public class io.navcore.router.thread.DefaultThreadFactory implements java.util.concurrent.ThreadFactory {
+public class io.navcore.router.utils.ClassUtils {
+public class io.navcore.router.utils.DefaultLogger implements io.navcore.router.facade.template.ILogger {
+public class io.navcore.router.utils.MapUtils {
+public class io.navcore.router.utils.PackageUtils {
+public class io.navcore.router.utils.TextUtils {
+public final class io.navcore.router.PageParams {
+public final class io.navcore.router.facade.Postcard extends io.navcore.router.facade.model.RouteMeta {
+public final class io.navcore.router.launcher.NavCore {
+public final class io.navcore.router.utils.Consts {
+public int getEnterAnim();
+public int getExitAnim();
+public int getFlags();
+public int getTimeout();
+public interface io.navcore.router.PageParam extends android.os.Parcelable {
+public interface io.navcore.router.facade.callback.InterceptorCallback {
+public interface io.navcore.router.facade.callback.NavigationCallback {
+public interface io.navcore.router.facade.callback.NavigationLauncher {
+public interface io.navcore.router.facade.service.AutowiredService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.ClassLoaderService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.DegradeService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.InterceptorService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.PathReplaceService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.PretreatmentService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.service.SerializationService extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.template.IInterceptor extends io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.template.IInterceptorGroup {
+public interface io.navcore.router.facade.template.ILogger {
+public interface io.navcore.router.facade.template.IPolicy {
+public interface io.navcore.router.facade.template.IProvider {
+public interface io.navcore.router.facade.template.IProviderGroup {
+public interface io.navcore.router.facade.template.IRouteGroup {
+public interface io.navcore.router.facade.template.IRouteRoot {
+public interface io.navcore.router.facade.template.ISyringe {
+public io.navcore.router.base.UniqueKeyTreeMap(java.lang.String);
+public io.navcore.router.core.AutowiredLifecycleCallback();
+public io.navcore.router.core.AutowiredServiceImpl();
+public io.navcore.router.core.InstrumentationHook();
+public io.navcore.router.core.InterceptorServiceImpl();
+public io.navcore.router.core.LogisticsCenter();
+public io.navcore.router.exception.HandlerException(java.lang.String);
+public io.navcore.router.exception.HandlerException(java.lang.String, java.lang.Throwable);
+public io.navcore.router.exception.InitException(java.lang.String);
+public io.navcore.router.exception.NoRouteFoundException(java.lang.String);
+public io.navcore.router.facade.Postcard addFlags(int);
+public io.navcore.router.facade.Postcard build(android.net.Uri);
+public io.navcore.router.facade.Postcard build(java.lang.String);
+public io.navcore.router.facade.Postcard build(java.lang.String, java.lang.String);
+public io.navcore.router.facade.Postcard greenChannel();
+public io.navcore.router.facade.Postcard setProvider(io.navcore.router.facade.template.IProvider);
+public io.navcore.router.facade.Postcard setTag(java.lang.Object);
+public io.navcore.router.facade.Postcard setTimeout(int);
+public io.navcore.router.facade.Postcard setUri(android.net.Uri);
+public io.navcore.router.facade.Postcard with(android.os.Bundle);
+public io.navcore.router.facade.Postcard withAction(java.lang.String);
+public io.navcore.router.facade.Postcard withBoolean(java.lang.String, boolean);
+public io.navcore.router.facade.Postcard withBooleanArray(java.lang.String, boolean[]);
+public io.navcore.router.facade.Postcard withBundle(java.lang.String, android.os.Bundle);
+public io.navcore.router.facade.Postcard withByte(java.lang.String, byte);
+public io.navcore.router.facade.Postcard withByteArray(java.lang.String, byte[]);
+public io.navcore.router.facade.Postcard withChar(java.lang.String, char);
+public io.navcore.router.facade.Postcard withCharArray(java.lang.String, char[]);
+public io.navcore.router.facade.Postcard withCharSequence(java.lang.String, java.lang.CharSequence);
+public io.navcore.router.facade.Postcard withCharSequenceArray(java.lang.String, java.lang.CharSequence[]);
+public io.navcore.router.facade.Postcard withCharSequenceArrayList(java.lang.String, java.util.ArrayList<java.lang.CharSequence>);
+public io.navcore.router.facade.Postcard withDouble(java.lang.String, double);
+public io.navcore.router.facade.Postcard withDoubleArray(java.lang.String, double[]);
+public io.navcore.router.facade.Postcard withFlags(int);
+public io.navcore.router.facade.Postcard withFloat(java.lang.String, float);
+public io.navcore.router.facade.Postcard withFloatArray(java.lang.String, float[]);
+public io.navcore.router.facade.Postcard withInt(java.lang.String, int);
+public io.navcore.router.facade.Postcard withIntArray(java.lang.String, int[]);
+public io.navcore.router.facade.Postcard withIntegerArrayList(java.lang.String, java.util.ArrayList<java.lang.Integer>);
+public io.navcore.router.facade.Postcard withLong(java.lang.String, long);
+public io.navcore.router.facade.Postcard withLongArray(java.lang.String, long[]);
+public io.navcore.router.facade.Postcard withObject(java.lang.String, java.lang.Object);
+public io.navcore.router.facade.Postcard withOptionsCompat(androidx.core.app.ActivityOptionsCompat);
+public io.navcore.router.facade.Postcard withParcelable(java.lang.String, android.os.Parcelable);
+public io.navcore.router.facade.Postcard withParcelableArray(java.lang.String, android.os.Parcelable[]);
+public io.navcore.router.facade.Postcard withParcelableArrayList(java.lang.String, java.util.ArrayList<? extends android.os.Parcelable>);
+public io.navcore.router.facade.Postcard withSerializable(java.lang.String, java.io.Serializable);
+public io.navcore.router.facade.Postcard withShort(java.lang.String, short);
+public io.navcore.router.facade.Postcard withShortArray(java.lang.String, short[]);
+public io.navcore.router.facade.Postcard withSparseParcelableArray(java.lang.String, android.util.SparseArray<? extends android.os.Parcelable>);
+public io.navcore.router.facade.Postcard withString(java.lang.String, java.lang.String);
+public io.navcore.router.facade.Postcard withStringArray(java.lang.String, java.lang.String[]);
+public io.navcore.router.facade.Postcard withStringArrayList(java.lang.String, java.util.ArrayList<java.lang.String>);
+public io.navcore.router.facade.Postcard withTransition(int, int);
+public io.navcore.router.facade.Postcard();
+public io.navcore.router.facade.Postcard(java.lang.String, java.lang.String);
+public io.navcore.router.facade.Postcard(java.lang.String, java.lang.String, android.net.Uri, android.os.Bundle);
+public io.navcore.router.facade.callback.NavCallback();
+public io.navcore.router.facade.template.IProvider getProvider();
+public io.navcore.router.routes.NavCore$$Group$$navcore();
+public io.navcore.router.routes.NavCore$$Providers$$navcoreapi();
+public io.navcore.router.routes.NavCore$$Root$$navcoreapi();
+public io.navcore.router.thread.CancelableCountDownLatch(int);
+public io.navcore.router.thread.DefaultThreadFactory();
+public io.navcore.router.utils.ClassUtils();
+public io.navcore.router.utils.Consts();
+public io.navcore.router.utils.DefaultLogger();
+public io.navcore.router.utils.DefaultLogger(java.lang.String);
+public io.navcore.router.utils.MapUtils();
+public io.navcore.router.utils.PackageUtils();
+public io.navcore.router.utils.TextUtils();
+public java.lang.Object getTag();
+public java.lang.Object navigation();
+public java.lang.Object navigation(android.content.Context);
+public java.lang.Object navigation(android.content.Context, io.navcore.router.facade.Postcard, int, io.navcore.router.facade.callback.NavigationCallback);
+public java.lang.Object navigation(android.content.Context, io.navcore.router.facade.Postcard, io.navcore.router.facade.callback.NavigationLauncher, io.navcore.router.facade.callback.NavigationCallback);
+public java.lang.Object navigation(android.content.Context, io.navcore.router.facade.callback.NavigationCallback);
+public java.lang.Object navigation(android.content.Context, io.navcore.router.facade.callback.NavigationLauncher, io.navcore.router.facade.callback.NavigationCallback);
+public java.lang.String getAction();
+public java.lang.String getDefaultTag();
+public java.lang.String toString();
+public java.lang.Thread newThread(java.lang.Runnable);
+public static <T extends io.navcore.router.PageParam> T read(android.content.Intent, java.lang.Class<T>);
+public static android.content.Intent write(android.content.Intent, io.navcore.router.PageParam);
+public static boolean canAutoInject();
+public static boolean debuggable();
+public static boolean isEmpty(java.lang.CharSequence);
+public static boolean isEmpty(java.util.Map<?, ?>);
+public static boolean isMonitorMode();
+public static boolean isNewVersion(android.content.Context);
+public static boolean isNotEmpty(java.util.Map<?, ?>);
+public static final boolean isShowLog = false;
+public static final boolean isShowStackTrace = false;
+public static final java.lang.String AUTO_INJECT = "wmHzgD4lOj5o4241";
+public static final java.lang.String DOT = ".";
+public static final java.lang.String KEY = "navcore_page_param";
+public static final java.lang.String LAST_UPDATE_TIME = "LAST_UPDATE_TIME";
+public static final java.lang.String LAST_VERSION_CODE = "LAST_VERSION_CODE";
+public static final java.lang.String LAST_VERSION_NAME = "LAST_VERSION_NAME";
+public static final java.lang.String NAVCORE_SP_CACHE_KEY = "SP_NAVCORE_CACHE";
+public static final java.lang.String NAVCORE_SP_KEY_MAP = "ROUTER_MAP";
+public static final java.lang.String RAW_URI = "NTeRQWvye18AkPd6G";
+public static final java.lang.String ROUTE_ROOT_PAKCAGE = "io.navcore.router.routes";
+public static final java.lang.String SDK_NAME = "NavCore";
+public static final java.lang.String SEPARATOR = "$$";
+public static final java.lang.String SUFFIX_AUTOWIRED = "$$NavCore$$Autowired";
+public static final java.lang.String SUFFIX_INTERCEPTORS = "Interceptors";
+public static final java.lang.String SUFFIX_PROVIDERS = "Providers";
+public static final java.lang.String SUFFIX_ROOT = "Root";
+public static final java.lang.String TAG = "NavCore::";
+public static final java.lang.String defaultTag = "NavCore::";
+public static io.navcore.router.facade.Postcard buildProvider(java.lang.String);
+public static io.navcore.router.facade.Postcard write(io.navcore.router.facade.Postcard, io.navcore.router.PageParam);
+public static io.navcore.router.facade.template.ILogger logger;
+public static io.navcore.router.launcher.NavCore getInstance();
+public static io.navcore.router.thread.DefaultPoolExecutor getInstance();
+public static java.lang.String formatStackTrace(java.lang.StackTraceElement[]);
+public static java.lang.String getExtInfo(java.lang.StackTraceElement);
+public static java.lang.String getLeft(java.lang.String);
+public static java.lang.String getRight(java.lang.String);
+public static java.util.List<java.lang.String> getSourcePaths(android.content.Context) throws android.content.pm.PackageManager$NameNotFoundException, java.io.IOException;
+public static java.util.Map<java.lang.String, java.lang.String> splitQueryParameters(android.net.Uri);
+public static java.util.Set<java.lang.String> getFileNameByPackageName(android.content.Context, java.lang.String) throws android.content.pm.PackageManager$NameNotFoundException, java.io.IOException, java.lang.InterruptedException;
+public static synchronized boolean hasRoute(io.navcore.router.facade.Postcard);
+public static synchronized void addRouteGroupDynamic(java.lang.String, io.navcore.router.facade.template.IRouteGroup) throws java.lang.NoSuchMethodException, java.lang.IllegalAccessException, java.lang.reflect.InvocationTargetException, java.lang.InstantiationException;
+public static synchronized void completion(io.navcore.router.facade.Postcard);
+public static synchronized void enableAutoInject();
+public static synchronized void init(android.content.Context, java.util.concurrent.ThreadPoolExecutor) throws io.navcore.router.exception.HandlerException;
+public static synchronized void monitorMode();
+public static synchronized void openDebug();
+public static synchronized void openLog();
+public static synchronized void printStackTrace();
+public static synchronized void registerModuleRoot(java.lang.String);
+public static synchronized void registerModuleRoots(java.lang.Class<?>...);
+public static synchronized void setExecutor(java.util.concurrent.ThreadPoolExecutor);
+public static void attachBaseContext();
+public static void init(android.app.Application);
+public static void setLogger(io.navcore.router.facade.template.ILogger);
+public static void suspend();
+public static void updateVersion(android.content.Context);
+public synchronized void destroy();
+public void autowire(java.lang.Object);
+public void cancel();
+public void debug(java.lang.String, java.lang.String);
+public void doInterceptions(io.navcore.router.facade.Postcard, io.navcore.router.facade.callback.InterceptorCallback);
+public void error(java.lang.String, java.lang.String);
+public void error(java.lang.String, java.lang.String, java.lang.Throwable);
+public void info(java.lang.String, java.lang.String);
+public void init(android.content.Context);
+public void inject(java.lang.Object);
+public void loadInto(java.util.Map<java.lang.String, io.navcore.router.facade.model.RouteMeta>);
+public void loadInto(java.util.Map<java.lang.String, java.lang.Class<? extends io.navcore.router.facade.template.IRouteGroup>>);
+public void monitor(java.lang.String);
+public void navigation(android.app.Activity, int);
+public void navigation(android.app.Activity, int, io.navcore.router.facade.callback.NavigationCallback);
+public void onActivityCreated(android.app.Activity, android.os.Bundle);
+public void onActivityDestroyed(android.app.Activity);
+public void onActivityPaused(android.app.Activity);
+public void onActivityResumed(android.app.Activity);
+public void onActivitySaveInstanceState(android.app.Activity, android.os.Bundle);
+public void onActivityStarted(android.app.Activity);
+public void onActivityStopped(android.app.Activity);
+public void onFound(io.navcore.router.facade.Postcard);
+public void onInterrupt(io.navcore.router.facade.Postcard);
+public void onLost(io.navcore.router.facade.Postcard);
+public void setContext(android.content.Context);
+public void showLog(boolean);
+public void showMonitor(boolean);
+public void showStackTrace(boolean);
+public void warning(java.lang.String, java.lang.String);

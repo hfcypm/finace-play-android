@@ -1,0 +1,34 @@
+descriptor: ()J
+descriptor: ()Lcom/finaceplay/android/core/config/FrameworkConfig$Builder;
+descriptor: ()Lcom/finaceplay/android/core/config/FrameworkConfig$Logger;
+descriptor: ()Lcom/finaceplay/android/core/config/FrameworkConfig$TimeSource;
+descriptor: ()Lcom/finaceplay/android/core/config/FrameworkConfig;
+descriptor: ()Z
+descriptor: ()[Lcom/finaceplay/android/core/config/FrameworkConfig$LogLevel;
+descriptor: (Lcom/finaceplay/android/core/config/FrameworkConfig$LogLevel;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+descriptor: (Lcom/finaceplay/android/core/config/FrameworkConfig$Logger;)Lcom/finaceplay/android/core/config/FrameworkConfig$Builder;
+descriptor: (Lcom/finaceplay/android/core/config/FrameworkConfig$TimeSource;)Lcom/finaceplay/android/core/config/FrameworkConfig$Builder;
+descriptor: (Ljava/lang/String;)Lcom/finaceplay/android/core/config/FrameworkConfig$LogLevel;
+descriptor: (Z)Lcom/finaceplay/android/core/config/FrameworkConfig$Builder;
+descriptor: Lcom/finaceplay/android/core/config/FrameworkConfig$LogLevel;
+public abstract long nowMillis();
+public abstract void log(com.finaceplay.android.core.config.FrameworkConfig$LogLevel, java.lang.String, java.lang.String, java.lang.Throwable);
+public boolean isDebug();
+public com.finaceplay.android.core.config.FrameworkConfig build();
+public com.finaceplay.android.core.config.FrameworkConfig$Builder debug(boolean);
+public com.finaceplay.android.core.config.FrameworkConfig$Builder logger(com.finaceplay.android.core.config.FrameworkConfig$Logger);
+public com.finaceplay.android.core.config.FrameworkConfig$Builder timeSource(com.finaceplay.android.core.config.FrameworkConfig$TimeSource);
+public com.finaceplay.android.core.config.FrameworkConfig$Logger logger();
+public com.finaceplay.android.core.config.FrameworkConfig$TimeSource timeSource();
+public final class com.finaceplay.android.core.config.FrameworkConfig {
+public final class com.finaceplay.android.core.config.FrameworkConfig$Builder {
+public final class com.finaceplay.android.core.config.FrameworkConfig$LogLevel extends java.lang.Enum<com.finaceplay.android.core.config.FrameworkConfig$LogLevel> {
+public interface com.finaceplay.android.core.config.FrameworkConfig$Logger {
+public interface com.finaceplay.android.core.config.FrameworkConfig$TimeSource {
+public static com.finaceplay.android.core.config.FrameworkConfig$Builder builder();
+public static com.finaceplay.android.core.config.FrameworkConfig$LogLevel valueOf(java.lang.String);
+public static com.finaceplay.android.core.config.FrameworkConfig$LogLevel[] values();
+public static final com.finaceplay.android.core.config.FrameworkConfig$LogLevel DEBUG;
+public static final com.finaceplay.android.core.config.FrameworkConfig$LogLevel ERROR;
+public static final com.finaceplay.android.core.config.FrameworkConfig$LogLevel INFO;
+public static final com.finaceplay.android.core.config.FrameworkConfig$LogLevel WARN;

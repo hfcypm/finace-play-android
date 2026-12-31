@@ -1,0 +1,46 @@
+descriptor: ()I
+descriptor: ()J
+descriptor: ()Lcom/finaceplay/android/core/network/core/NetworkRequest;
+descriptor: ()Ljava/lang/String;
+descriptor: ()Ljava/util/Map;
+descriptor: ()V
+descriptor: ()Z
+descriptor: ()[B
+descriptor: (ILcom/finaceplay/android/core/network/core/NetworkResponse;Ljava/lang/Throwable;)J
+descriptor: (ILcom/finaceplay/android/core/network/core/NetworkResponse;Ljava/lang/Throwable;)Z
+descriptor: (ILjava/util/Map;[B)V
+descriptor: (J)Lcom/finaceplay/android/core/network/core/NetworkRequest$Builder;
+descriptor: (Lcom/finaceplay/android/core/network/core/NetworkRequest;Lcom/finaceplay/android/core/network/core/NetworkCallback;)Lcom/finaceplay/android/core/network/core/NetworkCall;
+descriptor: (Lcom/finaceplay/android/core/network/core/NetworkResponse;)V
+descriptor: (Ljava/lang/String;Ljava/lang/String;)Lcom/finaceplay/android/core/network/core/NetworkRequest$Builder;
+descriptor: (Ljava/lang/Throwable;)V
+descriptor: (Ljava/util/Map;)Lcom/finaceplay/android/core/network/core/NetworkRequest$Builder;
+descriptor: ([B)Lcom/finaceplay/android/core/network/core/NetworkRequest$Builder;
+public abstract boolean isCancelled();
+public abstract boolean shouldRetry(int, com.finaceplay.android.core.network.core.NetworkResponse, java.lang.Throwable);
+public abstract com.finaceplay.android.core.network.core.NetworkCall enqueue(com.finaceplay.android.core.network.core.NetworkRequest, com.finaceplay.android.core.network.core.NetworkCallback);
+public abstract long delayMillis(int, com.finaceplay.android.core.network.core.NetworkResponse, java.lang.Throwable);
+public abstract void cancel();
+public abstract void onFailure(java.lang.Throwable);
+public abstract void onResponse(com.finaceplay.android.core.network.core.NetworkResponse);
+public boolean isSuccessful();
+public byte[] body();
+public com.finaceplay.android.core.network.core.NetworkRequest build();
+public com.finaceplay.android.core.network.core.NetworkRequest$Builder body(byte[]);
+public com.finaceplay.android.core.network.core.NetworkRequest$Builder header(java.lang.String, java.lang.String);
+public com.finaceplay.android.core.network.core.NetworkRequest$Builder headers(java.util.Map<java.lang.String, java.lang.String>);
+public com.finaceplay.android.core.network.core.NetworkRequest$Builder timeoutMillis(long);
+public com.finaceplay.android.core.network.core.NetworkResponse(int, java.util.Map<java.lang.String, java.lang.String>, byte[]);
+public final class com.finaceplay.android.core.network.core.NetworkRequest {
+public final class com.finaceplay.android.core.network.core.NetworkRequest$Builder {
+public final class com.finaceplay.android.core.network.core.NetworkResponse {
+public int statusCode();
+public interface com.finaceplay.android.core.network.core.NetworkCall {
+public interface com.finaceplay.android.core.network.core.NetworkCallback {
+public interface com.finaceplay.android.core.network.core.NetworkTransport {
+public interface com.finaceplay.android.core.network.core.RetryPolicy {
+public java.lang.String method();
+public java.lang.String url();
+public java.util.Map<java.lang.String, java.lang.String> headers();
+public long timeoutMillis();
+public static com.finaceplay.android.core.network.core.NetworkRequest$Builder builder(java.lang.String, java.lang.String);

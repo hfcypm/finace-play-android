@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Keep sort/comm behavior deterministic across developer machines and CI locales.
+export LC_ALL=C
+
 # Compare the published JVM-visible public/protected API of the PR base and
 # candidate. The check is removal-sensitive: additions are reported for review,
 # while removals or signature changes fail the build.

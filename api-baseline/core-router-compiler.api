@@ -1,0 +1,134 @@
+descriptor: ()I
+descriptor: ()Ljava/lang/String;
+descriptor: ()Ljava/util/List;
+descriptor: ()Ljava/util/Set;
+descriptor: ()Ljavax/lang/model/SourceVersion;
+descriptor: ()Ljavax/lang/model/element/Element;
+descriptor: ()V
+descriptor: ()Z
+descriptor: (I)V
+descriptor: (Lio/navcore/router/facade/annotation/Route;Ljavax/lang/model/element/Element;Lio/navcore/router/facade/enums/RouteType;Ljava/util/Map;)V
+descriptor: (Lio/navcore/router/facade/enums/RouteType;Ljavax/lang/model/element/Element;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;II)V
+descriptor: (Ljava/lang/CharSequence;)V
+descriptor: (Ljava/lang/CharSequence;)Z
+descriptor: (Ljava/lang/String;)V
+descriptor: (Ljava/lang/Throwable;)V
+descriptor: (Ljava/util/Collection;)Z
+descriptor: (Ljava/util/List;)V
+descriptor: (Ljava/util/Map;)Z
+descriptor: (Ljava/util/Set;Ljavax/annotation/processing/RoundEnvironment;)Z
+descriptor: (Ljavax/annotation/processing/Messager;)V
+descriptor: (Ljavax/annotation/processing/ProcessingEnvironment;)V
+descriptor: (Ljavax/lang/model/element/Element;)I
+descriptor: (Ljavax/lang/model/element/Element;)Lio/navcore/router/compiler/entity/RouteMeta;
+descriptor: (Ljavax/lang/model/util/Types;Ljavax/lang/model/util/Elements;)V
+descriptor: (Z)V
+descriptor: Ljava/lang/String;
+public abstract class io.navcore.router.compiler.processor.BaseProcessor extends javax.annotation.processing.AbstractProcessor {
+public boolean isRequired();
+public boolean process(java.util.Set<? extends javax.lang.model.element.TypeElement>, javax.annotation.processing.RoundEnvironment);
+public class io.navcore.router.compiler.entity.RouteDoc {
+public class io.navcore.router.compiler.entity.RouteDoc$Param {
+public class io.navcore.router.compiler.entity.RouteMeta extends io.navcore.router.facade.model.RouteMeta {
+public class io.navcore.router.compiler.processor.AutowiredProcessor extends io.navcore.router.compiler.processor.BaseProcessor {
+public class io.navcore.router.compiler.processor.InterceptorProcessor extends io.navcore.router.compiler.processor.BaseProcessor {
+public class io.navcore.router.compiler.processor.RouteProcessor extends io.navcore.router.compiler.processor.BaseProcessor {
+public class io.navcore.router.compiler.utils.Consts {
+public class io.navcore.router.compiler.utils.Logger {
+public class io.navcore.router.compiler.utils.TypeUtils {
+public final class io.navcore.router.compiler.utils.CollectionUtils {
+public final class io.navcore.router.compiler.utils.MapUtils {
+public final class io.navcore.router.compiler.utils.StringUtils {
+public int getMark();
+public int typeExchange(javax.lang.model.element.Element);
+public io.navcore.router.compiler.entity.RouteDoc$Param();
+public io.navcore.router.compiler.entity.RouteDoc();
+public io.navcore.router.compiler.entity.RouteMeta setRawType(javax.lang.model.element.Element);
+public io.navcore.router.compiler.entity.RouteMeta();
+public io.navcore.router.compiler.entity.RouteMeta(io.navcore.router.facade.annotation.Route, javax.lang.model.element.Element, io.navcore.router.facade.enums.RouteType, java.util.Map<java.lang.String, java.lang.Integer>);
+public io.navcore.router.compiler.entity.RouteMeta(io.navcore.router.facade.enums.RouteType, javax.lang.model.element.Element, java.lang.Class<?>, java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Integer>, int, int);
+public io.navcore.router.compiler.processor.AutowiredProcessor();
+public io.navcore.router.compiler.processor.BaseProcessor();
+public io.navcore.router.compiler.processor.InterceptorProcessor();
+public io.navcore.router.compiler.processor.RouteProcessor();
+public io.navcore.router.compiler.utils.Consts();
+public io.navcore.router.compiler.utils.Logger(javax.annotation.processing.Messager);
+public io.navcore.router.compiler.utils.TypeUtils(javax.lang.model.util.Types, javax.lang.model.util.Elements);
+public java.lang.String getClassName();
+public java.lang.String getDescription();
+public java.lang.String getGroup();
+public java.lang.String getKey();
+public java.lang.String getPath();
+public java.lang.String getPrototype();
+public java.lang.String getType();
+public java.lang.String toString();
+public java.util.List<io.navcore.router.compiler.entity.RouteDoc$Param> getParams();
+public java.util.Set<java.lang.String> getSupportedOptions();
+public javax.lang.model.SourceVersion getSupportedSourceVersion();
+public javax.lang.model.element.Element getRawType();
+public static boolean isEmpty(java.lang.CharSequence);
+public static boolean isEmpty(java.util.Collection<?>);
+public static boolean isNotEmpty(java.lang.CharSequence);
+public static boolean isNotEmpty(java.util.Collection<?>);
+public static boolean isNotEmpty(java.util.Map<?, ?>);
+public static final java.lang.String ACTIVITY = "android.app.Activity";
+public static final java.lang.String ANNOTATION_TYPE_AUTOWIRED = "io.navcore.router.facade.annotation.Autowired";
+public static final java.lang.String ANNOTATION_TYPE_INTECEPTOR = "io.navcore.router.facade.annotation.Interceptor";
+public static final java.lang.String ANNOTATION_TYPE_ROUTE = "io.navcore.router.facade.annotation.Route";
+public static final java.lang.String BOOLEAN = "java.lang.Boolean";
+public static final java.lang.String BYTE = "java.lang.Byte";
+public static final java.lang.String CHAR = "java.lang.Character";
+public static final java.lang.String DOUBEL = "java.lang.Double";
+public static final java.lang.String FLOAT = "java.lang.Float";
+public static final java.lang.String FRAGMENT = "android.app.Fragment";
+public static final java.lang.String FRAGMENT_ANDROIDX = "androidx.fragment.app.Fragment";
+public static final java.lang.String FRAGMENT_V4 = "android.support.v4.app.Fragment";
+public static final java.lang.String IINTERCEPTOR = "io.navcore.router.facade.template.IInterceptor";
+public static final java.lang.String IINTERCEPTOR_GROUP = "io.navcore.router.facade.template.IInterceptorGroup";
+public static final java.lang.String INTEGER = "java.lang.Integer";
+public static final java.lang.String IPROVIDER = "io.navcore.router.facade.template.IProvider";
+public static final java.lang.String IPROVIDER_GROUP = "io.navcore.router.facade.template.IProviderGroup";
+public static final java.lang.String IROUTE_GROUP = "io.navcore.router.facade.template.IRouteGroup";
+public static final java.lang.String ISYRINGE = "io.navcore.router.facade.template.ISyringe";
+public static final java.lang.String ITROUTE_ROOT = "io.navcore.router.facade.template.IRouteRoot";
+public static final java.lang.String JSON_SERVICE = "io.navcore.router.facade.service.SerializationService";
+public static final java.lang.String KEY_GENERATE_DOC_NAME = "NAVCORE_GENERATE_DOC";
+public static final java.lang.String KEY_MODULE_NAME = "NAVCORE_MODULE_NAME";
+public static final java.lang.String LONG = "java.lang.Long";
+public static final java.lang.String METHOD_INJECT = "inject";
+public static final java.lang.String METHOD_LOAD_INTO = "loadInto";
+public static final java.lang.String NAME_OF_AUTOWIRED = "$$NavCore$$Autowired";
+public static final java.lang.String NAME_OF_GROUP = "NavCore$$Group$$";
+public static final java.lang.String NAME_OF_INTERCEPTOR = "NavCore$$Interceptors";
+public static final java.lang.String NAME_OF_PROVIDER = "NavCore$$Providers";
+public static final java.lang.String NAME_OF_ROOT = "NavCore$$Root";
+public static final java.lang.String NO_MODULE_NAME_TIPS = "These no module name, at 'build.gradle', like :\nandroid {\n    defaultConfig {\n        ...\n        javaCompileOptions {\n            annotationProcessorOptions {\n                arguments = [NAVCORE_MODULE_NAME: project.getName()]\n            }\n        }\n    }\n}\n";
+public static final java.lang.String PACKAGE_OF_GENERATE_DOCS = "io.navcore.router.docs";
+public static final java.lang.String PACKAGE_OF_GENERATE_FILE = "io.navcore.router.routes";
+public static final java.lang.String PARCELABLE = "android.os.Parcelable";
+public static final java.lang.String PROJECT = "NavCore";
+public static final java.lang.String SEPARATOR = "$$";
+public static final java.lang.String SERIALIZABLE = "java.io.Serializable";
+public static final java.lang.String SERVICE = "android.app.Service";
+public static final java.lang.String SHORT = "java.lang.Short";
+public static final java.lang.String STRING = "java.lang.String";
+public static final java.lang.String TAG = "NavCore::";
+public static final java.lang.String TYPE_WRAPPER = "io.navcore.router.facade.model.TypeWrapper";
+public static final java.lang.String VALUE_ENABLE = "enable";
+public static final java.lang.String WARNING_TIPS = "DO NOT EDIT THIS FILE!!! IT WAS GENERATED BY NAVCORE.";
+public synchronized void init(javax.annotation.processing.ProcessingEnvironment);
+public void addPrototype(java.lang.String);
+public void error(java.lang.CharSequence);
+public void error(java.lang.Throwable);
+public void info(java.lang.CharSequence);
+public void setClassName(java.lang.String);
+public void setDescription(java.lang.String);
+public void setGroup(java.lang.String);
+public void setKey(java.lang.String);
+public void setMark(int);
+public void setParams(java.util.List<io.navcore.router.compiler.entity.RouteDoc$Param>);
+public void setPath(java.lang.String);
+public void setPrototype(java.lang.String);
+public void setRequired(boolean);
+public void setType(java.lang.String);
+public void warning(java.lang.CharSequence);
