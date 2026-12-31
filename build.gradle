@@ -164,6 +164,7 @@ gradle.projectsEvaluated {
 // The POM allowlist above checks direct Maven metadata; this task audits the
 // actual Gradle-selected transitive graph and rejects Finance product leakage.
 tasks.register('verifyFrameworkResolvedDependencies') {
+    notCompatibleWithConfigurationCache('Audits resolved Gradle configuration graphs and must inspect project configurations at execution time.')
     group = 'verification'
     description = 'Audits resolved compile/runtime dependency graphs for all published Framework modules.'
 
@@ -258,11 +259,13 @@ tasks.register('verifyFrameworkResolvedDependencies') {
 
 
 tasks.register('verifyFrameworkRemotePublicationConfiguration') {
+    notCompatibleWithConfigurationCache('Validates environment-provided Maven credentials and dynamically registered publication tasks.')
     group = 'verification'
     description = 'Checks remote Maven credentials and all ten publication tasks before any artifact is uploaded.'
 }
 
 tasks.register('publishFrameworkToRemoteRepository') {
+    notCompatibleWithConfigurationCache('Publishes dynamically registered remote Maven publication tasks.')
     group = 'publishing'
     description = 'Publishes all Framework modules to the authenticated repository configured by FRAMEWORK_MAVEN_* environment variables.'
 }
