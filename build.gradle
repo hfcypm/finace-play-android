@@ -206,12 +206,12 @@ gradle.projectsEvaluated {
         final Project ownerProject = rootProject.project(currentModulePath)
         final File moduleReport = ownerProject.layout.buildDirectory
             .file('reports/framework-resolved-dependencies.tsv').get().asFile
-        final String moduleTaskPath = "\${currentModulePath}:verifyFrameworkResolvedDependenciesForModule"
+        final String moduleTaskPath = "${currentModulePath}:verifyFrameworkResolvedDependenciesForModule"
 
         ownerProject.tasks.register('verifyFrameworkResolvedDependenciesForModule') {
             notCompatibleWithConfigurationCache('Resolves this module’s own dependency configurations during its audit.')
             group = 'verification'
-            description = "Audits resolved Framework dependency configurations for \${currentModulePath}."
+            description = "Audits resolved Framework dependency configurations for ${currentModulePath}."
             inputs.property('modulePath', currentModulePath)
             inputs.property('configurationNames', currentConfigurationNames)
             outputs.file(moduleReport)
@@ -223,7 +223,7 @@ gradle.projectsEvaluated {
                 currentConfigurationNames.each { configurationName ->
                     def configuration = ownerProject.configurations.findByName(configurationName)
                     if (configuration == null) {
-                        failures.add("\${currentModulePath}: required configuration \${configurationName} does not exist")
+                        failures.add("${currentModulePath}: required configuration ${configurationName} does not exist")
                     } else {
                         try {
                             def result = configuration.incoming.resolutionResult
@@ -233,24 +233,24 @@ gradle.projectsEvaluated {
                                     String group = id.group.toString()
                                     String artifact = id.module.toString()
                                     String version = id.version.toString()
-                                    reportLines.add("\${currentModulePath}\t\${configurationName}\t\${group}:\${artifact}:\${version}")
+                                    reportLines.add("${currentModulePath}\t${configurationName}\t${group}:${artifact}:${version}")
                                     if (group == 'io.github.hfcypm.finaceplay' && forbiddenProductArtifacts.contains(artifact)) {
-                                        failures.add("\${currentModulePath} [\${configurationName}] resolves Finance product artifact \${group}:\${artifact}")
+                                        failures.add("${currentModulePath} [${configurationName}] resolves Finance product artifact ${group}:${artifact}")
                                     }
                                     if (group == 'io.github.hfcypm.finaceplay' && !allowedFrameworkArtifacts.contains(artifact) && !forbiddenProductArtifacts.contains(artifact)) {
-                                        failures.add("\${currentModulePath} [\${configurationName}] resolves unknown internal artifact \${group}:\${artifact}")
+                                        failures.add("${currentModulePath} [${configurationName}] resolves unknown internal artifact ${group}:${artifact}")
                                     }
                                 } else if (id.class.simpleName.contains('ProjectComponentIdentifier')) {
                                     String targetPath = id.projectPath.toString()
-                                    reportLines.add("\${currentModulePath}\t\${configurationName}\tproject:\${targetPath}")
+                                    reportLines.add("${currentModulePath}\t${configurationName}\tproject:${targetPath}")
                                     if (!reusableFrameworkModules.contains(targetPath)) {
-                                        failures.add("\${currentModulePath} [\${configurationName}] resolves non-Framework project \${targetPath}")
+                                        failures.add("${currentModulePath} [${configurationName}] resolves non-Framework project ${targetPath}")
                                     }
                                 }
 
                                 component.dependencies.each { dependency ->
                                     if (dependency.class.simpleName.contains('UnresolvedDependencyResult')) {
-                                        failures.add("\${currentModulePath} [\${configurationName}] has unresolved dependency \${dependency.requested.displayName}: \${dependency.failure.message}")
+                                        failures.add("${currentModulePath} [${configurationName}] has unresolved dependency ${dependency.requested.displayName}: ${dependency.failure.message}")
                                     } else {
                                         def requested = dependency.requested
                                         if (requested.class.simpleName.contains('ModuleComponentSelector')) {
@@ -258,14 +258,14 @@ gradle.projectsEvaluated {
                                             if (selector.contains('+') || selector.toLowerCase().contains('latest') ||
                                                     selector.contains('[') || selector.contains(']') ||
                                                     selector.contains('(') || selector.contains(')')) {
-                                                failures.add("\${currentModulePath} [\${configurationName}] uses dynamic/ranged dependency selector \${requested.displayName}")
+                                                failures.add("${currentModulePath} [${configurationName}] uses dynamic/ranged dependency selector ${requested.displayName}")
                                             }
                                         }
                                     }
                                 }
                             }
                         } catch (Exception failure) {
-                            failures.add("\${currentModulePath} [\${configurationName}] resolution failed: \${failure.message}")
+                            failures.add("${currentModulePath} [${configurationName}] resolution failed: ${failure.message}")
                         }
                     }
                 }
@@ -275,8 +275,8 @@ gradle.projectsEvaluated {
                 if (!failures.isEmpty()) {
                     throw new GradleException('Resolved Framework dependency graph violations:\n - ' + failures.unique().sort().join('\n - '))
                 }
-                logger.lifecycle("Verified resolved dependency configurations for \${currentModulePath}.")
-                logger.lifecycle("Module dependency report: \${moduleReport}")
+                logger.lifecycle("Verified resolved dependency configurations for ${currentModulePath}.")
+                logger.lifecycle("Module dependency report: ${moduleReport}")
             }
         }
 
@@ -295,14 +295,14 @@ gradle.projectsEvaluated {
             final List<String> reportLines = []
             moduleReportFiles.each { reportFile ->
                 if (!reportFile.isFile()) {
-                    throw new GradleException("Missing Framework dependency report from module audit: \${reportFile}")
+                    throw new GradleException("Missing Framework dependency report from module audit: ${reportFile}")
                 }
                 reportLines.addAll(reportFile.readLines('UTF-8'))
             }
             aggregateReport.parentFile.mkdirs()
             aggregateReport.setText(reportLines.findAll { !it.trim().isEmpty() }.unique().sort().join('\n') + '\n', 'UTF-8')
-            logger.lifecycle("Verified resolved compile/runtime dependency graphs for \${frameworkDependencyConfigurations.size()} Framework modules.")
-            logger.lifecycle("Aggregate dependency graph report: \${aggregateReport}")
+            logger.lifecycle("Verified resolved compile/runtime dependency graphs for ${frameworkDependencyConfigurations.size()} Framework modules.")
+            logger.lifecycle("Aggregate dependency graph report: ${aggregateReport}")
         }
     }
 }
