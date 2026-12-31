@@ -1,30 +1,30 @@
 [versions]
-androidDesugarJdkLibs = "2.1.4"
+androidDesugarJdkLibs = "2.1.5"
 androidGradlePlugin = "8.9.0"
 androidTools = "31.9.0"
 # AndroidX Core & UI (XML View System, Java artifacts)
-androidxAnnotation = "1.9.1"
-androidxAppCompat = "1.7.0"
+androidxAnnotation = "1.11.0"
+androidxAppCompat = "1.8.0"
 androidxActivity = "1.9.3"
 androidxConstraintLayout = "2.2.2"
-androidxCore = "1.15.0"
-androidxFragment = "1.8.5"
+androidxCore = "1.20.0"
+androidxFragment = "1.9.2"
 androidxLifecycle = "2.8.7"
-androidxRecyclerView = "1.3.2"
-androidxSwipeRefreshLayout = "1.1.0"
-material = "1.12.0"
+androidxRecyclerView = "1.4.0"
+androidxSwipeRefreshLayout = "1.2.0"
+material = "1.14.0"
 # Serialization & Network & Parsing (same stack as android-play-java)
-gson = "2.11.0"
-jsoup = "1.18.3"
-okhttp = "4.12.0"
+gson = "2.15.0"
+jsoup = "1.24.1"
+okhttp = "5.5.1"
 # Testing
 junit4 = "4.13.2"
 # ARouter compiler (vendored in :core:router-compiler) generates route tables with JavaPoet;
 # pinned to upstream-tested 1.8.0 (pure string generation, JDK 17 safe).
-javapoet = "1.8.0"
-okhttpMockWebServer = "4.12.0"
+javapoet = "1.13.0"
+okhttpMockWebServer = "5.5.1"
 # Robolectric: JVM-side Android runtime for activity inflation smoke tests (no emulator)
-robolectric = "4.14.1"
+robolectric = "4.18.1"
 
 [libraries]
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "androidDesugarJdkLibs" }
