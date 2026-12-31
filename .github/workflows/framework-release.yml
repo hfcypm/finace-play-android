@@ -72,8 +72,8 @@ jobs:
           FRAMEWORK_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
-          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease verifyPublishedFrameworkDependencyGraph -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease verifyMinimalFrameworkDependencyGraph -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
           ./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
 
       - name: Verify minified release on Android API 35
