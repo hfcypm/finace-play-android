@@ -3,7 +3,7 @@
 > Scope: reusable Android Framework modules in this repository.
 > Purpose: define an evidence-based acceptance bar for a framework that can be adopted by unrelated Android applications.
 > This document is a target and audit checklist, not a claim that every item is already complete.
-> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. The remaining gates below are intentionally not represented as completed without separate evidence.
+> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. PR #36 introduces the committed API-baseline workflow and bootstraps its initial signature inventory; the baseline is not marked complete until the generated snapshot is reviewed and committed. The remaining gates below are intentionally not represented as completed without separate evidence.
 
 ## 1. What a 10/10 Framework means
 
@@ -137,6 +137,16 @@ The new path provides:
 The new JVM suite covers injected-clock TTL boundaries, request coalescing, subscriber-specific fallbacks, stale retention, configurable LRU capacity, in-flight invalidation, executor rejection and one-shot isolation. The standalone `sample/minimal-host` now consumes the published `core-store` Maven artifact and instantiates `DataStore<String,String,String>` without Finance types.
 
 The Finance compatibility facade now maps the neutral state back to the legacy `LiveState` API, including prefix invalidation, null-as-absent behavior, first-subscriber fallback, fresh-hit state mapping, restricted errors and existing executor ownership. See [`FRAMEWORK_DATASTORE_MIGRATION.md`](FRAMEWORK_DATASTORE_MIGRATION.md) for the parity matrix and tests.
+
+### 3.8 Public API compatibility baseline
+
+The public API compatibility workflow is being upgraded from a PR-base-only comparison to a durable, committed baseline for all ten published reusable Framework artifacts.
+
+The checker inventories public/protected JVM declarations from the generated Maven JAR/AAR artifacts using `javap -protected -s -constants`. CI keeps the immediate PR-base comparison and adds a comparison against `api-baseline/*.api`, so an accidental API removal cannot become silently accepted after merge.
+
+The bootstrap snapshot is generated from the published artifacts and uploaded as a workflow artifact for review. The baseline is intentionally not considered complete until those generated files are inspected and committed. This is a binary JVM signature guardrail; it does not replace Kotlin metadata/nullability review, Android resource/manifest checks, R8 rules, or behavioral compatibility tests.
+
+Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBILITY.md).
 
 ## 4. Required next gates before calling the Framework production-ready
 
