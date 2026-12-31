@@ -22,7 +22,7 @@ implementation("io.github.hfcypm.finaceplay:core-uikit:<version>")
 UiRowAdapter adapter = new UiRowAdapter();
 adapter.setToneColors(positiveColor, negativeColor, neutralColor, accentColor);
 adapter.setOnRowClickListener((row, position) -> openHostDetail(row.id));
-adapter.submitRows(List.of(new UiRow(
+adapter.submitRows(Collections.singletonList(new UiRow(
     "stable-id", "Title", "Subtitle", "Value", "Description",
     UiRow.Tone.NEUTRAL, null)));
 recyclerView.setAdapter(adapter);
