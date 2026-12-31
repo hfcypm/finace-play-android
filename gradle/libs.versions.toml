@@ -1,6 +1,6 @@
 [versions]
 androidDesugarJdkLibs = "2.1.4"
-androidGradlePlugin = "8.9.0"
+androidGradlePlugin = "9.5.3"
 androidTools = "31.9.0"
 # AndroidX Core & UI (XML View System, Java artifacts)
 androidxAnnotation = "1.9.1"
