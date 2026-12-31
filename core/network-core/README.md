@@ -15,7 +15,7 @@ NetworkRequest request = NetworkRequest.builder("GET", "https://api.example.com/
     .build();
 NetworkCall call = transport.enqueue(request, new NetworkCallback() {
     @Override public void onResponse(NetworkResponse response) { handle(response); }
-    @Override public void onFailure(Exception failure) { handleFailure(failure); }
+    @Override public void onFailure(Throwable failure) { handleFailure(failure); }
 });
 call.cancel(); // best effort; callback/cancel races remain possible
 ```
