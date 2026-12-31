@@ -41,9 +41,10 @@ The original Framework code license is not selected by this repository. NavCore'
 ## Dependency security
 
 - Dependabot checks Gradle and GitHub Actions dependencies weekly.
-- Dependency Review blocks pull requests introducing high/critical vulnerable dependencies.
-- The dependency-submission workflow publishes the resolved Gradle dependency graph to GitHub so repository Dependabot alerts can evaluate it.
-- Repository settings must have Dependency graph and Dependabot alerts enabled. These are GitHub repository controls and cannot be enabled by a workflow file.
+- The OSV Scanner workflow builds the ten published Maven POM manifests and scans their direct/transitive dependency trees on pull requests, main updates and a weekly schedule. A known vulnerability fails the scan.
+- Dependabot proposes weekly Gradle and GitHub Actions updates.
+- GitHub's native Dependency Review and Gradle dependency submission are also configured, but are gated until repository Dependency Graph support is enabled. Enable Dependency graph and Dependabot alerts in repository settings, then set the repository Actions variable `ENABLE_GITHUB_DEPENDENCY_GRAPH=true` to activate those two workflows.
+- The OSV scan is independent of GitHub Dependency Graph and remains active when that repository feature is disabled.
 - Review every Dependabot PR, especially Android Gradle Plugin, Gradle Wrapper, AndroidX and router compiler updates; do not auto-merge major toolchain changes.
 
 ## Release notes and migration
