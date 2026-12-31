@@ -44,16 +44,22 @@ tasks.register("verifySingleFrameworkModule") {
     description = "Fails if this consumer resolves any Framework artifact except core-config."
     doLast {
         def frameworkGroup = "io.github.hfcypm.finaceplay"
-        def artifacts = configurations.releaseRuntimeClasspath
-                .resolvedConfiguration.resolvedArtifacts
-        def frameworkArtifacts = artifacts.findAll { it.moduleVersion.id.group == frameworkGroup }
-                .collect { it.name }
-                .toSet()
-        if (frameworkArtifacts != (["core-config"] as Set)) {
-            throw new GradleException(
-                    "Expected only core-config from the Framework, resolved: " +
-                            frameworkArtifacts.sort())
+        def graphConfigurations = [
+                "debugCompileClasspath", "debugRuntimeClasspath",
+                "releaseCompileClasspath", "releaseRuntimeClasspath"
+        ]
+        graphConfigurations.each { configurationName ->
+            def artifacts = configurations.getByName(configurationName)
+                    .resolvedConfiguration.resolvedArtifacts
+            def frameworkArtifacts = artifacts.findAll { it.moduleVersion.id.group == frameworkGroup }
+                    .collect { it.name }
+                    .toSet()
+            if (frameworkArtifacts != (["core-config"] as Set)) {
+                throw new GradleException(
+                        configurationName + ": expected only core-config from the Framework, resolved: " +
+                                frameworkArtifacts.sort())
+            }
         }
-        println "Verified one-module Framework adoption: core-config only"
+        println "Verified one-module Framework adoption across Debug/Release compile/runtime graphs: core-config only"
     }
 }
