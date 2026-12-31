@@ -30,13 +30,17 @@ Remote publication is opt-in. Configure repository secrets in GitHub Actions:
 - FRAMEWORK_MAVEN_USERNAME
 - FRAMEWORK_MAVEN_PASSWORD
 
+Also configure repository variables matching the root LICENSE:
+- FRAMEWORK_LICENSE_NAME
+- FRAMEWORK_LICENSE_URL
+
 The manual Framework Release workflow requires a non-SNAPSHOT semantic version and a main-branch run. It runs the release gates, publishes the ten artifacts to the configured authenticated Maven repository, generates a CycloneDX SBOM and checksums, and creates a GitHub release with generated notes.
 
 No repository URL or credential is committed to source. Maven Central publication is not implied: Central additionally requires its current namespace, signing, metadata and portal requirements to be configured and verified.
 
 ## License gate
 
-The original Framework code license is not selected by this repository. NavCore's retained Apache-2.0 notices apply to the derived router modules only. The release workflow intentionally refuses remote publication until a repository-level LICENSE file is present. The repository owner must choose the license before the first public release.
+The original Framework code license is not selected by this repository. NavCore's retained Apache-2.0 notices apply to the derived router modules only. The release workflow intentionally refuses remote publication until a repository-level LICENSE file and matching FRAMEWORK_LICENSE_NAME / FRAMEWORK_LICENSE_URL variables are present. The owner-selected license is written into all ten Maven POMs; router POMs additionally retain Apache-2.0 metadata for NavCore-derived source.
 
 ## Dependency security
 
