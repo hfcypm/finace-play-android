@@ -288,6 +288,13 @@ gradle.projectsEvaluated {
                     'Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD.'
                 )
             }
+            def licenseName = rootProject.findProperty('frameworkLicenseName') ?: System.getenv('FRAMEWORK_LICENSE_NAME')
+            def licenseUrl = rootProject.findProperty('frameworkLicenseUrl') ?: System.getenv('FRAMEWORK_LICENSE_URL')
+            if (!rootProject.file('LICENSE').isFile() || !licenseName || !licenseUrl) {
+                throw new GradleException(
+                    'Remote publication requires a root LICENSE file plus frameworkLicenseName/frameworkLicenseUrl Gradle properties (or FRAMEWORK_LICENSE_NAME/FRAMEWORK_LICENSE_URL environment variables).'
+                )
+            }
             if (remotePublicationTaskPaths.size() != 10) {
                 throw new GradleException(
                     "Expected 10 remote Framework publication tasks, found ${remotePublicationTaskPaths.size()}: " +
@@ -305,6 +312,7 @@ gradle.projectsEvaluated {
     }
 
     tasks.named('publishFrameworkToRemoteRepository').configure {
+        dependsOn('verifyFrameworkRemotePublicationConfiguration')
         dependsOn(remotePublicationTaskPaths)
         doLast {
             logger.lifecycle("Published all ten Framework modules to the configured remote Maven repository.")
