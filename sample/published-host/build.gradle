@@ -48,16 +48,18 @@ android {
     }
 }
 
+def frameworkVersion = providers.gradleProperty("frameworkVersion").getOrElse("0.1.0-SNAPSHOT")
+
 dependencies {
-    implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-runtime:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-uikit:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-network-okhttp:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-config:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-runtime:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-uikit:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-network-core:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-network-okhttp:${frameworkVersion}"
 
     // Router is optional: this consumer opts in explicitly to both runtime and processor.
-    implementation "io.github.hfcypm.finaceplay:core-router-api:0.1.0-SNAPSHOT"
-    annotationProcessor "io.github.hfcypm.finaceplay:core-router-compiler:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-router-api:${frameworkVersion}"
+    annotationProcessor "io.github.hfcypm.finaceplay:core-router-compiler:${frameworkVersion}"
 
     implementation "androidx.activity:activity:1.9.3"
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
