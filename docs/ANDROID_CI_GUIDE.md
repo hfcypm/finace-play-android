@@ -234,6 +234,22 @@ CI 不只检查源码能否编译，还要检查发布出去的依赖契约：
 - PR 会把当前分支发布产物与 PR base 的公开 API 对比；所有分支还会检查 `api-baseline/*.api` 已提交基线。
 - CI 上传解析依赖报告和 API baseline snapshot，便于审查，不应把上传成功误认为设备运行成功。
 
+#### Gradle 9 的依赖图审计边界
+
+Gradle 9 对跨项目解析依赖配置施加了更严格的状态锁要求。不能在根项目的 Task Action 中直接遍历其他子项目的 `compileClasspath` / `runtimeClasspath` 并读取 `resolutionResult`；这种做法会在并行构建时触发：
+
+```text
+Resolution of the configuration ':core:config:compileClasspath'
+was attempted without an exclusive lock.
+```
+
+当前实现采用两层任务：
+
+1. 每个 Framework 子模块执行自己的 `verifyFrameworkResolvedDependenciesForModule`，只解析本模块的配置，并输出模块级 TSV 报告。
+2. 根项目的 `verifyFrameworkResolvedDependencies` 只依赖这些子任务并汇总报告，不再跨项目解析配置。
+
+这样保留了十个模块的 compile/runtime 依赖图审计，也保留 Gradle 并行执行能力。不要把 `org.gradle.parallel=false` 当成永久修复，也不要删除依赖图质量门禁。
+
 ### 5.6 Android 真机验收不在 GitHub Hosted CI 执行
 
 当前 GitHub Hosted Runner 不作为 Android Emulator 的运行环境。此前 Emulator Job 曾因启动超时而失败，因此已从主 CI 和正式发布 Workflow 移除；不会通过增加等待或重试来掩盖 Runner 能力限制。
