@@ -22,7 +22,7 @@ junit4 = "4.13.2"
 # ARouter compiler (vendored in :core:router-compiler) generates route tables with JavaPoet;
 # pinned to upstream-tested 1.8.0 (pure string generation, JDK 17 safe).
 javapoet = "1.8.0"
-okhttpMockWebServer = "4.12.0"
+okhttpMockWebServer = "5.5.1"
 # Robolectric: JVM-side Android runtime for activity inflation smoke tests (no emulator)
 robolectric = "4.14.1"
 
