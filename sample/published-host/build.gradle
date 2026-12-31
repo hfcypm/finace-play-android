@@ -74,6 +74,7 @@ dependencies {
 
 
 tasks.register("verifyPublishedFrameworkDependencyGraph") {
+    notCompatibleWithConfigurationCache("Resolves independent Maven consumer configurations for dependency auditing.")
     group = "verification"
     description = "Audits the resolved Maven dependency graph for the published Framework consumer."
     doLast {
