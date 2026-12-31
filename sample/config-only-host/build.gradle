@@ -47,7 +47,7 @@ tasks.register("verifySingleFrameworkModule") {
         def frameworkArtifacts = artifacts.findAll { it.moduleVersion.id.group == frameworkGroup }
                 .collect { it.name }
                 .toSet()
-        if (frameworkArtifacts != ["core-config"] as Set) {
+        if (frameworkArtifacts != (["core-config"] as Set)) {
             throw new GradleException(
                     "Expected only core-config from the Framework, resolved: " +
                             frameworkArtifacts.sort())
