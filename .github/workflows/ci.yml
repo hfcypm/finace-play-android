@@ -177,7 +177,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease --stacktrace 2>&1 | tee gradle-published-consumer.log || {
+          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease verifyPublishedFrameworkDependencyGraph --stacktrace 2>&1 | tee gradle-published-consumer.log || {
             grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-published-consumer.log | tail -n 60 | while IFS= read -r line; do
               echo "::error title=Consumer Failure::$line"
             done
@@ -190,11 +190,19 @@ jobs:
           fi
           echo "Generated external-consumer route root: $generated_root"
 
+      - name: Upload published consumer dependency report
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-published-consumer-dependencies-${{ github.sha }}
+          path: sample/published-host/build/reports/framework-resolved-consumer-dependencies.tsv
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Build minimal independent Maven consumer
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease --stacktrace 2>&1 | tee gradle-minimal-consumer.log || {
+          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease verifyMinimalFrameworkDependencyGraph --stacktrace 2>&1 | tee gradle-minimal-consumer.log || {
             grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-minimal-consumer.log | tail -n 60 | while IFS= read -r line; do
               echo "::error title=Minimal Consumer Failure::$line"
             done
