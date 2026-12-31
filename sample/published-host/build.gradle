@@ -86,7 +86,7 @@ tasks.register("verifyPublishedFrameworkDependencyGraph") {
         def graphConfigurations = [
                 "debugCompileClasspath", "debugRuntimeClasspath",
                 "releaseCompileClasspath", "releaseRuntimeClasspath",
-                "annotationProcessor"
+                "debugAnnotationProcessorClasspath", "releaseAnnotationProcessorClasspath"
         ]
         def failures = []
         def lines = []
