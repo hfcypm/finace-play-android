@@ -19,5 +19,5 @@ From the repository root:
 
 ```bash
 ./gradlew publishFrameworkToBuildRepository
-./gradlew -p sample/config-only-host :app:assembleDebug :app:assembleRelease :app:lintDebug :app:lintRelease :app:verifySingleFrameworkModule
+./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule
 ```
