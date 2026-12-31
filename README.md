@@ -94,7 +94,7 @@ Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
 ./gradlew :app:lintDebug
 ```
 
-CI (`.github/workflows/ci.yml`) verifies architecture boundaries, all ten Maven publications, direct and resolved dependency graphs, the committed public API baseline, three independent Maven consumers, JVM tests, Android Lint, Debug APKs and a minified Release consumer instrumentation smoke test on Android emulator API 26 and 35.
+CI (`.github/workflows/ci.yml`) verifies architecture boundaries, all ten Maven publications, direct and resolved dependency graphs, the committed public API baseline, three independent Maven consumers, JVM tests, Android Lint, Debug APKs and is configured to run a minified Release consumer instrumentation smoke test on Android emulator API 26 and 35.
 
 All builds sign with the fixed debug keystore committed at `keystore/debug.keystore`
 (public debug-only key, passwords `android`) so CI artifacts always carry the same
