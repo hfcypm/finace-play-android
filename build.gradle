@@ -255,3 +255,41 @@ tasks.register('verifyFrameworkResolvedDependencies') {
         logger.lifecycle("Dependency graph report: ${report}")
     }
 }
+
+
+tasks.register('publishFrameworkToRemoteRepository') {
+    group = 'publishing'
+    description = 'Publishes all Framework modules to the authenticated repository configured by FRAMEWORK_MAVEN_* environment variables.'
+}
+
+gradle.projectsEvaluated {
+    def remotePublicationTaskPaths = rootProject.subprojects.collectMany { module ->
+        module.tasks.names.findAll { taskName ->
+            taskName.startsWith('publish') &&
+                taskName.contains('FrameworkRemoteRepository') &&
+                !taskName.startsWith('publishAllPublications')
+        }.collect { taskName -> "${module.path}:${taskName}" }
+    }.sort()
+
+    tasks.named('publishFrameworkToRemoteRepository').configure {
+        dependsOn(remotePublicationTaskPaths)
+        doFirst {
+            if (!System.getenv('FRAMEWORK_MAVEN_URL') ||
+                    !System.getenv('FRAMEWORK_MAVEN_USERNAME') ||
+                    !System.getenv('FRAMEWORK_MAVEN_PASSWORD')) {
+                throw new GradleException(
+                    'Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD.'
+                )
+            }
+            if (remotePublicationTaskPaths.size() != 10) {
+                throw new GradleException(
+                    "Expected 10 remote Framework publication tasks, found ${remotePublicationTaskPaths.size()}: " +
+                    remotePublicationTaskPaths.join(', ')
+                )
+            }
+        }
+        doLast {
+            logger.lifecycle("Published all ten Framework modules to the configured remote Maven repository.")
+        }
+    }
+}
