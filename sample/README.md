@@ -31,3 +31,17 @@ its minSdk, Gradle/AGP version, lifecycle and dependency constraints.
 ```
 
 It validates that a host can resolve the published config, runtime, UI Kit and network artifacts without `project(...)` dependencies. This is a local/CI publication integration test; it is not a public Maven release.
+
+## One-module-only consumer
+
+`config-only-host/` is a third standalone Gradle build. It consumes only the published
+`core-config` Maven artifact, builds both Debug and minified Release variants, and checks
+the resolved release runtime classpath so no other Framework artifact can enter transitively.
+
+```bash
+./gradlew publishFrameworkToBuildRepository
+./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule
+```
+
+This proves one-module dependency selection at build time; it is not a device/API-level
+runtime matrix.

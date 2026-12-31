@@ -3,7 +3,7 @@
 > Scope: reusable Android Framework modules in this repository.
 > Purpose: define an evidence-based acceptance bar for a framework that can be adopted by unrelated Android applications.
 > This document is a target and audit checklist, not a claim that every item is already complete.
-> P0/P1 implementation update: see [FRAMEWORK_P0_P1_COMPLETION.md](FRAMEWORK_P0_P1_COMPLETION.md); combined PR CI remains the validation gate.
+> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. The remaining gates below are intentionally not represented as completed without separate evidence.
 
 ## 1. What a 10/10 Framework means
 
@@ -146,7 +146,7 @@ The Finance compatibility facade now maps the neutral state back to the legacy `
 - [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
 - [x] Add neutral state, request-limiting and diagnostics contracts; keep Finance `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` as documented compatibility types/adapters. Finance `LiveStore` now delegates to `DataStore`; see [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md). Removing legacy public types remains a future breaking-version decision.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
-- [ ] Verify the published consumer with R8/minification enabled, not only Debug.
+- [x] Verify the published consumer with R8/minification enabled, not only Debug (`sample/published-host` Release build in CI).
 - [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
 - [ ] Define the supported Android/AGP/Gradle/JDK compatibility matrix from actual CI builds.
 - [ ] Decide the original Framework license; do not infer it from third-party NavCore source notices.
@@ -154,7 +154,7 @@ The Finance compatibility facade now maps the neutral state back to the legacy `
 ### P1 — real consumer experience
 
 - [x] Add a second independent consumer with a different integration profile and host-owned HTTP transport; the minimal Maven consumer is built independently in CI. Its current sample uses platform `HttpURLConnection`; a second existing DI framework is not part of this sample.
-- [ ] Demonstrate one-module-only adoption and verify no unrelated transitive dependencies are pulled in.
+- [x] Demonstrate one-module-only adoption and verify no unrelated Framework artifacts are pulled in (`sample/config-only-host`, enforced by `verifySingleFrameworkModule`).
 - [ ] Add copy-paste minimal examples for each public module.
 - [ ] Document router annotation processor setup separately from runtime dependency setup.
 - [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
@@ -208,8 +208,10 @@ The repository already has meaningful foundations: modular reusable candidates, 
 
 The recent iterations strengthen network contracts and LiveStore concurrency behavior with deterministic tests and independent consumer validation.
 
-The semantic audit found legacy Finance types inside the kernel despite clean Gradle boundaries. The P0/P1 implementation now adds neutral `RequestLimiter<E>` and `DiagnosticLogger` contracts, makes EventLogger host-configurable, and moves LiveStore cache mechanics onto the generic DataStore while retaining old Finance APIs. The combined branch's full CI and API-compatibility result is still pending; do not treat the earlier PR #33 CI as validation of this larger change.
+PR #34 merged the P0/P1 implementation into `main` at `aad67584318925235519900921f6b54ed4eec4a2`. GitHub Actions Run #266 passed the public API compatibility check, architecture boundaries, Maven publication checks, both existing independent Maven consumers, JVM tests, Android Lint and Debug APK assembly. This is the validation evidence for the P0/P1 implementation.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, Finance-consumer migration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
+PR #35 adds a third standalone `sample/config-only-host` consumer that declares only `core-config`. GitHub Actions Run #269 passed its Debug build, minified/resource-shrunk Release build, lint checks and resolved release runtime-classpath assertion. This demonstrates one-module dependency selection at build time, not device runtime compatibility.
+
+It does **not** yet establish a 10/10 production-ready Framework. In particular, committed API compatibility baselines, complete publication metadata review, formal license/release governance, dependency vulnerability automation, measured performance budgets, and full external-host lifecycle/device smoke coverage remain acceptance work.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.

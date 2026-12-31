@@ -1,7 +1,8 @@
 # DataStore to LiveStore Compatibility Audit
 
-> Status: P0/P1 implementation completed in branch `framework/p0-p1-complete-hardening`; CI validation is pending.
-> Baseline: `main` after PR #33 (commit `fbc19f9faffe3b5399db0f796c75349042e1cecc`).
+> Status: P0/P1 implementation merged to `main` through PR #34; GitHub Actions Run #266 passed.
+> Implementation baseline: `main` after PR #33 (`fbc19f9faffe3b5399db0f796c75349042e1cecc`).
+> Merge commit: `aad67584318925235519900921f6b54ed4eec4a2`.
 
 ## 1. Goal
 
@@ -116,8 +117,8 @@ The neutral store must continue to own no threads.
 
 - [x] Keep `BaseRepository`, all Finance repositories, `AppContainer` and feature callers source-compatible at source level; no call-site migration was required.
 - [x] Retain and extend the existing `LiveStoreTest` suite against the delegated implementation.
-- [ ] Run all Finance repository and feature tests, architecture checks, API compatibility checks and lint in CI for the combined PR.
-- [ ] Rebuild the independent Maven host to prove neutral consumers still compile without Finance dependencies.
+- [x] Run Finance repository and feature tests, architecture checks, API compatibility checks and lint in CI for PR #34 (Run #266 passed).
+- [x] Rebuild both independent Maven consumers (`published-host` and `minimal-host`) to prove neutral consumers still compile without Finance dependencies.
 - [x] Update public API documentation and migration notes alongside the implementation.
 
 ## 6. Non-goals
@@ -130,7 +131,7 @@ The neutral store must continue to own no threads.
 
 ## 7. Acceptance criteria
 
-The migration is ready to merge only when:
+The migration was merged in PR #34 after the following acceptance criteria passed:
 
 1. Existing public API compatibility checks pass.
 2. Every behavior in section 3 has an explicit parity test or a documented, approved intentional change.
