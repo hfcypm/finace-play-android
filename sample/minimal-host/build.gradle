@@ -37,6 +37,7 @@ dependencies {
 
 
 tasks.register("verifyMinimalFrameworkDependencyGraph") {
+    notCompatibleWithConfigurationCache("Resolves independent Maven consumer configurations for dependency auditing.")
     group = "verification"
     description = "Verifies the minimal consumer resolves only the Framework modules it explicitly adopts and their declared kernel contract."
     doLast {
