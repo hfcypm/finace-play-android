@@ -32,4 +32,15 @@ From the repository root:
 ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease
 ```
 
-CI also asserts that the host-specific generated root source exists. A successful Release build proves that the published consumer's R8 configuration can process the combined host and Framework artifacts; it is not a substitute for an instrumented runtime navigation test on a device.
+CI also asserts that the host-specific generated root source exists. The Release variant is minified and resource-shrunk. `PublishedHostReleaseSmokeTest` runs against that Release APK, launches the host, asserts the generated NavCore route survived R8, and moves the Activity through CREATED/RESUMED lifecycle states. CI runs this test on Android emulator API 26 and 35; physical-device/OEM-specific validation remains a release-owner task.
+
+## Versioned release verification
+
+The consumer accepts the same version override as the publisher:
+
+```bash
+./gradlew publishFrameworkToBuildRepository -PframeworkVersion=1.0.0
+./gradlew -p sample/published-host connectedReleaseAndroidTest -PframeworkVersion=1.0.0
+```
+
+This makes the exact candidate version testable before remote publication.
