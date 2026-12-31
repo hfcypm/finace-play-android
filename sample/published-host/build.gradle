@@ -40,6 +40,9 @@ android {
 
     buildTypes {
         release {
+            // This is a test consumer, not a production app. Debug signing makes
+            // the minified Release APK installable by connectedReleaseAndroidTest.
+            signingConfig signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
