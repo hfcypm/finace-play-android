@@ -38,7 +38,7 @@ Do not publish to Maven Central / a public Maven repository until all of these a
 4. POM dependency scopes, Android minSdk/AGP/Gradle compatibility and consumer ProGuard rules are checked from a clean consumer build.
 5. Release notes, sources, licenses, NOTICE files and checksums are attached to the release.
 
-Local/CI publications remain credential-free. The manual .github/workflows/framework-release.yml workflow accepts a SemVer version, reruns release gates, verifies the minified consumer on an Android emulator, generates a CycloneDX SBOM and SHA-256 checksums, and publishes all ten modules to the configured authenticated remote Maven repository. Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD GitHub Actions secrets. It is restricted to main and rejects SNAPSHOT versions.
+Local/CI publications remain credential-free. The manual .github/workflows/framework-release.yml workflow accepts a SemVer version, reruns release gates, verifies the minified consumer on an Android emulator, generates a CycloneDX SBOM and SHA-256 checksums, and publishes all ten modules to the configured authenticated remote Maven repository. Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD GitHub Actions secrets, plus FRAMEWORK_LICENSE_NAME and FRAMEWORK_LICENSE_URL repository variables matching the root LICENSE. The owner-selected license is included in all ten POMs; NavCore-derived router POMs retain their additional Apache-2.0 entry. It is restricted to main and rejects SNAPSHOT versions.
 
 
 ## Isolated consumer verification
@@ -56,4 +56,4 @@ The following repository automation is included:
 - .github/workflows/dependency-submission.yml — optional Gradle dependency graph submission to GitHub, activated by the same repository variable.
 - .github/workflows/framework-release.yml — manual controlled release workflow.
 
-The OSV scan does not require GitHub Dependency Graph. For GitHub-native dependency review/Dependabot alerts, enable Dependency Graph and Dependabot alerts in repository settings, then set ENABLE_GITHUB_DEPENDENCY_GRAPH=true. The original Framework license remains an owner decision. The release workflow deliberately blocks remote publication until a root LICENSE file exists.
+The OSV scan does not require GitHub Dependency Graph. For GitHub-native dependency review/Dependabot alerts, enable Dependency Graph and Dependabot alerts in repository settings, then set ENABLE_GITHUB_DEPENDENCY_GRAPH=true. The original Framework license remains an owner decision. The release workflow deliberately blocks remote publication until a root LICENSE file and matching license metadata variables exist.
