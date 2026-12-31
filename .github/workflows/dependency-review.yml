@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   dependency-review:
+    if: vars.ENABLE_GITHUB_DEPENDENCY_GRAPH == 'true'
     name: Review dependency vulnerabilities
     runs-on: ubuntu-latest
     steps:
