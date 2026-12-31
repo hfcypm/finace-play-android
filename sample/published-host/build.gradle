@@ -68,3 +68,46 @@ dependencies {
     androidTestImplementation "androidx.test:runner:1.6.2"
     androidTestImplementation "androidx.test:core:1.6.1"
 }
+
+
+tasks.register("verifyPublishedFrameworkDependencyGraph") {
+    group = "verification"
+    description = "Audits the resolved Maven dependency graph for the published Framework consumer."
+    doLast {
+        def allowedFrameworkArtifacts = [
+                "core-config", "core-runtime", "core-uikit", "core-network-core",
+                "core-network-okhttp", "core-router-api", "core-router-annotations",
+                "core-router-compiler"
+        ] as Set
+        def graphConfigurations = [
+                "debugCompileClasspath", "debugRuntimeClasspath",
+                "releaseCompileClasspath", "releaseRuntimeClasspath",
+                "annotationProcessor"
+        ]
+        def failures = []
+        def lines = []
+        graphConfigurations.each { configurationName ->
+            def configuration = configurations.findByName(configurationName)
+            if (configuration == null) {
+                failures.add("Missing required configuration: " + configurationName)
+            } else {
+                configuration.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+                    def id = artifact.moduleVersion.id
+                    lines.add(configurationName + "\t" + id.group + ":" + id.name + ":" + id.version)
+                    if (id.group == "io.github.hfcypm.finaceplay" &&
+                            !allowedFrameworkArtifacts.contains(id.name)) {
+                        failures.add(configurationName + " resolves unexpected Framework artifact " + id)
+                    }
+                }
+            }
+        }
+        def report = layout.buildDirectory.file("reports/framework-resolved-consumer-dependencies.tsv").get().asFile
+        report.parentFile.mkdirs()
+        report.setText(lines.unique().sort().join("\n") + "\n", "UTF-8")
+        if (!failures.isEmpty()) {
+            throw new GradleException("Published Maven consumer dependency graph violations:\n - " + failures.unique().sort().join("\n - "))
+        }
+        println "Verified published Maven consumer dependency graph across " + graphConfigurations.size() + " configurations."
+        println "Consumer dependency report: " + report
+    }
+}
