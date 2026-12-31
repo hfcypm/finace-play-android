@@ -120,6 +120,37 @@ jobs:
             base/build/framework-repository \
             build/framework-repository
 
+      - name: Verify committed Framework API baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          if compgen -G "api-baseline/*.api" > /dev/null; then
+            bash scripts/verify-framework-api-compatibility.sh \
+              build/framework-repository \
+              build/framework-repository \
+              --check-baseline api-baseline
+          else
+            echo "::notice title=API baseline bootstrap::No committed API baseline exists yet. The generated snapshot will be uploaded for initial review."
+          fi
+
+      - name: Generate Framework API baseline snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/framework-api-baseline"
+          bash scripts/verify-framework-api-compatibility.sh \
+            build/framework-repository \
+            build/framework-repository \
+            --write-baseline "$RUNNER_TEMP/framework-api-baseline"
+
+      - name: Upload Framework API baseline snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-api-baseline-${{ github.sha }}
+          path: ${{ runner.temp }}/framework-api-baseline/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Build isolated Maven consumer
         shell: bash
         run: |

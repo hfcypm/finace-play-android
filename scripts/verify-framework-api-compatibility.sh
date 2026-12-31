@@ -8,6 +8,18 @@ set -euo pipefail
 BASE_REPOSITORY="${1:?Usage: verify-framework-api-compatibility.sh <base-maven-repo> <candidate-maven-repo>}"
 CANDIDATE_REPOSITORY="${2:?Usage: verify-framework-api-compatibility.sh <base-maven-repo> <candidate-maven-repo>}"
 VERSION="0.1.0-SNAPSHOT"
+MODE="${3:-compare}"
+BASELINE_DIR="${4:-}"
+
+if [[ "$MODE" != "compare" && "$MODE" != "--write-baseline" && "$MODE" != "--check-baseline" ]]; then
+  echo "Unsupported mode: $MODE"
+  echo "Usage: $0 <base-maven-repo> <candidate-maven-repo> [--write-baseline|--check-baseline <directory>]"
+  exit 2
+fi
+if [[ "$MODE" != "compare" && -z "$BASELINE_DIR" ]]; then
+  echo "A baseline directory is required for $MODE"
+  exit 2
+fi
 MODULES=(
   core-config
   core-kernel
@@ -136,6 +148,49 @@ generate_api_dump() {
 
 generate_api_dump base
 generate_api_dump candidate
+
+if [[ "$MODE" == "--write-baseline" ]]; then
+  mkdir -p "$BASELINE_DIR"
+  for artifact in "${MODULES[@]}"; do
+    cp "$WORK_DIR/api-candidate/$artifact.api" "$BASELINE_DIR/$artifact.api"
+    echo "Wrote API baseline: $BASELINE_DIR/$artifact.api"
+  done
+  exit 0
+fi
+
+if [[ "$MODE" == "--check-baseline" ]]; then
+  FAILED=0
+  for artifact in "${MODULES[@]}"; do
+    baseline="$BASELINE_DIR/$artifact.api"
+    candidate="$WORK_DIR/api-candidate/$artifact.api"
+    removed="$WORK_DIR/$artifact.baseline-removed"
+    added="$WORK_DIR/$artifact.baseline-added"
+    if [[ ! -s "$baseline" ]]; then
+      FAILED=1
+      echo "::error title=Missing API baseline::$baseline is missing or empty"
+      continue
+    fi
+    comm -23 "$baseline" "$candidate" > "$removed"
+    comm -13 "$baseline" "$candidate" > "$added"
+    if [[ -s "$removed" ]]; then
+      FAILED=1
+      echo "::error title=Framework API baseline::$artifact removes or changes committed public/protected signatures:"
+      sed 's/^/  - /' "$removed"
+    else
+      echo "Baseline compatible: $artifact"
+    fi
+    if [[ -s "$added" ]]; then
+      echo "::notice title=Framework API additions::$artifact adds public/protected signatures; review and update the baseline intentionally."
+      sed 's/^/  + /' "$added"
+    fi
+  done
+  if [[ "$FAILED" -ne 0 ]]; then
+    echo "::error title=Framework API baseline failed::Restore removed signatures or intentionally version the breaking change and update the baseline with review."
+    exit 1
+  fi
+  echo "Committed Framework public/protected API baseline check passed."
+  exit 0
+fi
 
 FAILED=0
 for artifact in "${MODULES[@]}"; do
