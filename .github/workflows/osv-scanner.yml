@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
       - name: Publish Framework modules locally
         run: ./gradlew publishFrameworkToBuildRepository --stacktrace
       - name: Prepare standard Maven POM filenames for OSV
