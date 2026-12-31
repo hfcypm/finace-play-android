@@ -101,16 +101,16 @@ def audit(repository: Path, version: str = VERSION) -> None:
             for dependency in dependencies_node.findall("m:dependency", ns):
                 group = child_text(dependency, "groupId", ns)
                 name = child_text(dependency, "artifactId", ns)
-                version = child_text(dependency, "version", ns)
+                dependency_version = child_text(dependency, "version", ns)
                 scope = child_text(dependency, "scope", ns) or "compile"
                 coordinate = (group, name)
                 if coordinate in actual:
                     failures.append(f"{artifact}: duplicate dependency {group}:{name}")
                 actual[coordinate] = scope
-                if not version:
+                if not dependency_version:
                     failures.append(f"{artifact}: dependency {group}:{name} has no pinned version")
-                elif any(token in version for token in ("+", "latest", "release", "[", "]", "(", ")")):
-                    failures.append(f"{artifact}: dependency {group}:{name} uses non-reproducible version {version}")
+                elif any(token in dependency_version for token in ("+", "latest", "release", "[", "]", "(", ")")):
+                    failures.append(f"{artifact}: dependency {group}:{name} uses non-reproducible version {dependency_version}")
                 if name in PRODUCT_ARTIFACTS:
                     failures.append(f"{artifact}: leaks Finance product artifact {group}:{name}")
 
