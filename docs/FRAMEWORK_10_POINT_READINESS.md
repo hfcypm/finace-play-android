@@ -3,7 +3,7 @@
 > Scope: reusable Android Framework modules in this repository.
 > Purpose: define an evidence-based acceptance bar for a framework that can be adopted by unrelated Android applications.
 > This document is a target and audit checklist, not a claim that every item is already complete.
-> P0/P1 implementation update: see [FRAMEWORK_P0_P1_COMPLETION.md](FRAMEWORK_P0_P1_COMPLETION.md); combined PR CI remains the validation gate.
+> P0/P1 implementation is merged through PR #34. PR #35 adds the one-module-only external consumer proof; its CI Run #269 passed. The remaining gates below are intentionally not represented as completed without separate evidence.
 
 ## 1. What a 10/10 Framework means
 
@@ -210,8 +210,8 @@ The recent iterations strengthen network contracts and LiveStore concurrency beh
 
 PR #34 merged the P0/P1 implementation into `main` at `aad67584318925235519900921f6b54ed4eec4a2`. GitHub Actions Run #266 passed the public API compatibility check, architecture boundaries, Maven publication checks, both existing independent Maven consumers, JVM tests, Android Lint and Debug APK assembly. This is the validation evidence for the P0/P1 implementation.
 
-P2 now adds a third standalone `sample/config-only-host` consumer that declares only `core-config`. Its CI gate builds Debug and minified Release variants and inspects the resolved release runtime classpath to reject additional Framework artifacts. This demonstrates one-module dependency selection at build time, not device runtime compatibility.
+PR #35 adds a third standalone `sample/config-only-host` consumer that declares only `core-config`. GitHub Actions Run #269 passed its Debug build, minified/resource-shrunk Release build, lint checks and resolved release runtime-classpath assertion. This demonstrates one-module dependency selection at build time, not device runtime compatibility.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, API compatibility baselines, Finance-consumer migration, a minified external consumer, a one-module-only adoption proof, complete publication metadata review, formal license/release governance, and full lifecycle automation remain acceptance work.
+It does **not** yet establish a 10/10 production-ready Framework. In particular, committed API compatibility baselines, complete publication metadata review, formal license/release governance, dependency vulnerability automation, measured performance budgets, and full external-host lifecycle/device smoke coverage remain acceptance work.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
