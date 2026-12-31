@@ -26,6 +26,8 @@ jobs:
       - name: Validate release version and repository license
         env:
           FRAMEWORK_VERSION: ${{ inputs.version }}
+          FRAMEWORK_LICENSE_NAME: ${{ vars.FRAMEWORK_LICENSE_NAME }}
+          FRAMEWORK_LICENSE_URL: ${{ vars.FRAMEWORK_LICENSE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -39,6 +41,10 @@ jobs:
           fi
           if [[ ! -s LICENSE ]]; then
             echo "::error title=License decision required::The repository owner must select and add the license for original Framework code before public publication."
+            exit 1
+          fi
+          if [[ -z "$FRAMEWORK_LICENSE_NAME" || -z "$FRAMEWORK_LICENSE_URL" ]]; then
+            echo "::error title=License metadata missing::Set repository variables FRAMEWORK_LICENSE_NAME and FRAMEWORK_LICENSE_URL to match the root LICENSE."
             exit 1
           fi
 
@@ -56,8 +62,16 @@ jobs:
           FRAMEWORK_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          ./gradlew verifyArchitecture publishFrameworkToBuildRepository verifyFrameworkResolvedDependencies -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew verifyArchitecture publishFrameworkToBuildRepository verifyFrameworkResolvedDependencies \
+            -PframeworkVersion="$FRAMEWORK_VERSION" \
+            -PframeworkLicenseName="$FRAMEWORK_LICENSE_NAME" \
+            -PframeworkLicenseUrl="$FRAMEWORK_LICENSE_URL" --stacktrace
           python3 scripts/verify-framework-maven-dependencies.py build/framework-repository "$FRAMEWORK_VERSION"
+          for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
+            pom="$(find build/framework-repository -type f -path "*/$artifact/$FRAMEWORK_VERSION/$artifact-*.pom" -print -quit)"
+            grep -Fq "<name>$FRAMEWORK_LICENSE_NAME</name>" "$pom"
+            grep -Fq "<url>$FRAMEWORK_LICENSE_URL</url>" "$pom"
+          done
           bash scripts/verify-framework-api-compatibility.sh \
             build/framework-repository build/framework-repository \
             --check-baseline api-baseline
@@ -113,12 +127,17 @@ jobs:
       - name: Publish all Framework modules to remote Maven
         env:
           FRAMEWORK_VERSION: ${{ inputs.version }}
+          FRAMEWORK_LICENSE_NAME: ${{ vars.FRAMEWORK_LICENSE_NAME }}
+          FRAMEWORK_LICENSE_URL: ${{ vars.FRAMEWORK_LICENSE_URL }}
           FRAMEWORK_MAVEN_URL: ${{ secrets.FRAMEWORK_MAVEN_URL }}
           FRAMEWORK_MAVEN_USERNAME: ${{ secrets.FRAMEWORK_MAVEN_USERNAME }}
           FRAMEWORK_MAVEN_PASSWORD: ${{ secrets.FRAMEWORK_MAVEN_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew publishFrameworkToRemoteRepository -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew publishFrameworkToRemoteRepository \
+            -PframeworkVersion="$FRAMEWORK_VERSION" \
+            -PframeworkLicenseName="$FRAMEWORK_LICENSE_NAME" \
+            -PframeworkLicenseUrl="$FRAMEWORK_LICENSE_URL" --stacktrace
 
       - name: Upload release evidence
         uses: actions/upload-artifact@v4
