@@ -19,7 +19,7 @@ A release must be created from a green main commit and pass:
 1. Architecture/source isolation and resolved dependency graph checks.
 2. Ten Maven publication/POM checks and committed public API baseline comparison.
 3. JVM tests, Android lint, and independent Maven consumer builds.
-4. Minified Release consumer instrumentation smoke tests on Android API 26 and 35.
+4. Minified Release consumer build and R8 rule checks in GitHub CI; run the published consumer instrumentation smoke test on a physical Android device and attach the completed [device acceptance record](ANDROID_DEVICE_ACCEPTANCE.md).
 5. Review of transitive dependency graph, consumer R8 rules, license inventory, SBOM and vulnerability status.
 6. Release notes, checksums, source artifacts and immutable artifact version.
 
@@ -34,7 +34,7 @@ Also configure repository variables matching the root LICENSE:
 - FRAMEWORK_LICENSE_NAME
 - FRAMEWORK_LICENSE_URL
 
-The manual Framework Release workflow requires a non-SNAPSHOT semantic version and a main-branch run. It runs the release gates, publishes the ten artifacts to the configured authenticated Maven repository, generates a CycloneDX SBOM and checksums, and creates a GitHub release with generated notes.
+The manual Framework Release workflow requires a non-SNAPSHOT semantic version, a main-branch run, and an HTTPS link to the physical-device acceptance record. It runs the release gates, publishes the ten artifacts to the configured authenticated Maven repository, generates a CycloneDX SBOM and checksums, and creates a GitHub release with generated notes. The workflow validates that the evidence link is supplied; the release owner must review the linked record and confirm it covers the exact candidate commit/version.
 
 No repository URL or credential is committed to source. Maven Central publication is not implied: Central additionally requires its current namespace, signing, metadata and portal requirements to be configured and verified.
 
@@ -62,3 +62,10 @@ Each release should state:
 - SBOM and checksum artifact references.
 
 Use the GitHub-generated PR notes as a starting point, then edit the release description to include compatibility and migration details.
+
+
+## Physical-device acceptance
+
+GitHub-hosted CI intentionally does not boot an Android Emulator for this repository. The main CI verifies build-time contracts, Maven consumers, R8/minified Release packaging, API compatibility, JVM tests and Android Lint. Before a public release, the release owner must run the published-host instrumentation smoke test on a physical device and retain the result.
+
+Use [ANDROID_DEVICE_ACCEPTANCE.md](ANDROID_DEVICE_ACCEPTANCE.md) for the reproducible procedure and evidence fields. The manual release workflow requires an HTTPS evidence URL; this is an accountability gate, not automated verification of the linked record.

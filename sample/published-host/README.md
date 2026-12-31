@@ -32,7 +32,7 @@ From the repository root:
 ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease
 ```
 
-CI also asserts that the host-specific generated root source exists. The Release variant is minified and resource-shrunk. `PublishedHostReleaseSmokeTest` runs against that Release APK, launches the host, asserts the generated NavCore route survived R8, and moves the Activity through CREATED/RESUMED lifecycle states. CI runs this test on Android emulator API 26 and 35; physical-device/OEM-specific validation remains a release-owner task.
+CI also asserts that the host-specific generated root source exists. The Release variant is minified and resource-shrunk. `PublishedHostReleaseSmokeTest` runs against that Release APK, launches the host, asserts the generated NavCore route survived R8, and moves the Activity through CREATED/RESUMED lifecycle states. The test is not run on GitHub-hosted CI because this repository's runner is not provisioned for Android Emulator boot. Run it on a connected physical Android device from a Mac; record the tested commit, device model, Android API level, command and result using [the device acceptance checklist](../../docs/ANDROID_DEVICE_ACCEPTANCE.md).
 
 ## Versioned release verification
 

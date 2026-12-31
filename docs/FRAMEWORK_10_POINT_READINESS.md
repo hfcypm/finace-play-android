@@ -157,8 +157,8 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 - [x] Add neutral state, request-limiting and diagnostics contracts; keep Finance `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` as documented compatibility types/adapters. Finance `LiveStore` now delegates to `DataStore`; see [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md). Removing legacy public types remains a future breaking-version decision.
 - [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. The new `verifyFrameworkResolvedDependencies` task audits resolved compile/runtime graphs for all ten modules and uploads a report; its first PR CI run is the acceptance evidence.
 - [x] Verify the published consumer with R8/minification enabled, not only Debug (`sample/published-host` Release build in CI).
-- [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points with the new minified Release instrumentation test; pending CI matrix evidence.
-- [ ] Confirm the documented Android API 26/35 and AGP 8.9.0 / Gradle 8.13 / JDK 17 compatibility matrix after the new emulator CI matrix passes.
+- [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points by running the minified Release consumer instrumentation test on a physical Android device and retaining the result in the device acceptance record.
+- [ ] Confirm the documented Android API 26/35 and AGP 8.9.0 / Gradle 8.13 / JDK 17 compatibility matrix through physical-device validation; do not count an unexecuted emulator matrix as evidence.
 - [ ] Decide the original Framework license; do not infer it from third-party NavCore source notices.
 
 ### P1 — real consumer experience
@@ -169,7 +169,7 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 - [x] Document NavCore annotation processor and runtime dependency setup separately in `core/router-compiler/README.md` and `core/router-api/README.md`.
 - [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
 - [x] Add deterministic tests for same-key request coalescing, in-flight invalidation semantics, LRU access-order eviction, and rejected work.
-- [x] Add widget-neutral clock callbacks and deterministic lifecycle scheduler tests for stop, restart, destroy, cancellation and clock scheduling. A minified published Maven consumer instrumentation test now exercises Activity CREATED/RESUMED transitions and route discovery; API 26/35 emulator CI is added and awaits its first successful run.
+- [x] Add widget-neutral clock callbacks and deterministic lifecycle scheduler tests for stop, restart, destroy, cancellation and clock scheduling. A minified published Maven consumer instrumentation test exercises Activity CREATED/RESUMED transitions and route discovery. The test is available for local execution on a connected physical device; GitHub-hosted CI does not run Android Emulator jobs.
 
 ### P2 — long-term engineering maturity
 
@@ -177,7 +177,7 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 - [x] Define SemVer, release notes, deprecation/migration policy and a manual main-only release workflow in `FRAMEWORK_RELEASE_POLICY.md`.
 - [x] Add weekly Gradle/GitHub Actions Dependabot updates and OSV Scanner scans of the ten generated Maven POM dependency trees on PRs, main updates and a weekly schedule. GitHub-native dependency review/submission is optional and activates only after Dependency Graph is enabled and `ENABLE_GITHUB_DEPENDENCY_GRAPH=true`.
 - [ ] Track performance budgets for startup, memory, thread count and UI rendering.
-- [ ] Add a minified Maven consumer instrumentation test and Android emulator API 26/35 matrix; mark complete only after both matrix jobs pass.
+- [ ] Execute the minified Maven consumer instrumentation test on physical Android devices, covering API 26 minimum and API 35 reference environments where available; attach reproducible device evidence.
 - [x] Add CycloneDX SBOM generation and Maven SHA-256 checksums to the release workflow. A complete license inventory still requires the owner license decision and dependency-license review.
 
 ## 5. Independent consumer acceptance matrix
@@ -192,7 +192,7 @@ A release candidate should pass all applicable rows:
 | OkHttp adapter | Adapter resolves OkHttp transitively and cancellation is observable; delayed-response cancellation is covered by a MockWebServer test |
 | UI Kit adoption | Host supplies its own model, colors and formatted values |
 | Router adoption | Annotation processing generates routes and runtime resolves them |
-| Shrunk release | R8/minified consumer builds and route registration still works under instrumentation on API 26 and 35 |
+| Shrunk release | R8/minified consumer builds in CI; route registration and lifecycle instrumentation test passes on a recorded physical device (API 26 minimum / API 35 reference where available) |
 | Version upgrade | Previous supported consumer compiles against the candidate version |
 | Partial adoption | Unused modules are absent from the consumer dependency graph |
 | Removal | Removing a module does not require cleanup of hidden global state or manifests |
@@ -223,6 +223,15 @@ PR #34 merged the P0/P1 implementation into `main` at `aad6758431892523551990092
 
 PR #35 adds a third standalone `sample/config-only-host` consumer that declares only `core-config`. GitHub Actions Run #269 passed its Debug build, minified/resource-shrunk Release build, lint checks and resolved release runtime-classpath assertion. This demonstrates one-module dependency selection at build time, not device runtime compatibility.
 
-It does **not** yet establish a 10/10 production-ready Framework. The remaining acceptance gates are the first successful run of the new resolved dependency and emulator matrix checks, a machine-readable nullability policy, owner selection of the original Framework license, repository-level Dependabot alert enablement, and the first authenticated remote Maven publication. Physical-device/OEM coverage and measured performance budgets remain separate operational validation.
+It does **not** yet establish a 10/10 production-ready Framework. The remaining acceptance gates include physical-device instrumentation evidence, a machine-readable nullability policy, owner selection of the original Framework license, repository-level Dependabot alert enablement, and the first authenticated remote Maven publication. OEM coverage and measured performance budgets remain separate operational validation.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
+
+
+## 8. CI runner and physical-device validation policy
+
+The repository's GitHub-hosted runner is not used to boot Android Emulator. The previous API 26/35 emulator jobs failed while waiting for the emulator to boot, so those jobs were removed rather than weakened with longer waits or retries.
+
+This does not mark device runtime validation complete. The minified published-host instrumentation test remains in the project and must be run on a connected physical Android device from a Mac. Record the exact commit/version, model, Android API level, test command and result in [ANDROID_DEVICE_ACCEPTANCE.md](ANDROID_DEVICE_ACCEPTANCE.md). The manual release workflow requires an HTTPS link to that record; the release owner must review it.
+
+The CI checks still required on every applicable change are architecture/source isolation, Maven publication and resolved dependency graph checks, API compatibility/baseline, independent Maven consumers, JVM tests, Android Lint, R8/minified Release builds and security scanning.
