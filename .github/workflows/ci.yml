@@ -117,7 +117,7 @@ jobs:
             echo "::error title=Missing injector consumer rules::Published core-router-api AAR does not contain its generated-injector keep rules."
             exit 1
           fi
-          python3 scripts/verify-framework-maven-dependencies.py "$repo_root"
+          python3 scripts/verify-framework-maven-dependencies.py "$repo_root" "$version"
 
       - name: Verify resolved Framework dependency graphs
         shell: bash
