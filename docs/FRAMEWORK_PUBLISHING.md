@@ -38,9 +38,21 @@ Do not publish to Maven Central / a public Maven repository until all of these a
 4. POM dependency scopes, Android minSdk/AGP/Gradle compatibility and consumer ProGuard rules are checked from a clean consumer build.
 5. Release notes, sources, licenses, NOTICE files and checksums are attached to the release.
 
-This PR intentionally creates local/CI publications only. It does not configure credentials or upload artifacts externally.
+Local/CI publications remain credential-free. The manual .github/workflows/framework-release.yml workflow accepts a SemVer version, reruns release gates, verifies the minified consumer on an Android emulator, generates a CycloneDX SBOM and SHA-256 checksums, and publishes all ten modules to the configured authenticated remote Maven repository. Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD GitHub Actions secrets. It is restricted to main and rejects SNAPSHOT versions.
 
 
 ## Isolated consumer verification
 
 The separate Gradle build at `sample/published-host` resolves only Maven coordinates from the generated local repository. CI builds and lints it after publishing. This catches missing AAR/JAR files, invalid POM dependency metadata, and consumer compile failures that an in-repository project dependency would hide.
+
+## Release and security governance
+
+See [Framework Release and Versioning Policy](FRAMEWORK_RELEASE_POLICY.md) for SemVer, migration/deprecation windows, release gates, remote repository configuration, SBOM and vulnerability workflow.
+
+The following repository automation is included:
+- .github/dependabot.yml — weekly Gradle and GitHub Actions update proposals.
+- .github/workflows/dependency-review.yml — PR dependency review; high/critical advisory changes fail.
+- .github/workflows/dependency-submission.yml — submits the Gradle dependency graph to GitHub on main updates and weekly.
+- .github/workflows/framework-release.yml — manual controlled release workflow.
+
+Enable GitHub Dependency Graph and Dependabot alerts in repository settings; workflows cannot turn on those repository-level controls. The original Framework license remains an owner decision. The release workflow deliberately blocks remote publication until a root LICENSE file exists.
