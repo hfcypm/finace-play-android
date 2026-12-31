@@ -63,6 +63,18 @@ This is an additive semantic separation, not a destructive package move. Removin
 - No public legacy type is removed or renamed.
 - This change does not claim the Framework is release-ready. PR #35 subsequently adds a one-module-only external consumer with a minified Release build (CI Run #269 passed). Remaining work includes the supported toolchain matrix, API/release governance and a complete external-host lifecycle/device smoke test.
 
+## Follow-up P0 — durable public API compatibility
+
+PR #36 adds a committed API-baseline workflow on top of the existing PR-base compatibility comparison:
+
+- Generate the inventory from published Maven JAR/AAR artifacts rather than source-file guesses.
+- Record public/protected JVM declarations and descriptors for all ten reusable Framework artifacts.
+- Fail CI when a committed signature is removed or changed.
+- Report additive API changes for human review.
+- Upload a generated baseline snapshot as a workflow artifact so the initial inventory can be reviewed before it is committed.
+
+The initial baseline is a bootstrap step and is not considered complete until the generated inventory has been reviewed and added under `api-baseline/`. The checker does not claim to cover Kotlin metadata/nullability, Android resources/manifests, R8 behavior or semantic compatibility. See [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBILITY.md).
+
 ## Validation completed
 
 PR #34 was merged after GitHub Actions Run #266 completed successfully (35/35 steps):
