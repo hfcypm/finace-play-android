@@ -1,0 +1,132 @@
+name: Framework Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic version to publish (for example 1.0.0 or 1.0.0-rc.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate and publish Framework
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate release version and repository license
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$FRAMEWORK_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error title=Invalid version::Use MAJOR.MINOR.PATCH with optional SemVer prerelease/build metadata."
+            exit 1
+          fi
+          if [[ "$FRAMEWORK_VERSION" == *SNAPSHOT* ]]; then
+            echo "::error title=Snapshot release blocked::Stable release workflow does not publish SNAPSHOT versions."
+            exit 1
+          fi
+          if [[ ! -s LICENSE ]]; then
+            echo "::error title=License decision required::The repository owner must select and add the license for original Framework code before public publication."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify architecture, publication and resolved dependencies
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew verifyArchitecture publishFrameworkToBuildRepository verifyFrameworkResolvedDependencies -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+
+      - name: Run JVM unit tests and Android lint
+        run: |
+          set -euo pipefail
+          ./gradlew testDebugUnitTest \
+            :core:config:test :core:kernel:test :core:store:test :core:runtime:test \
+            :core:uikit:testDebugUnitTest :core:network-core:test :core:network-okhttp:test \
+            :core:common:test :core:model:test :core:data:test :core:network:test \
+            :app:lintDebug :sample:host:lintDebug :core:uikit:lintDebug --continue --stacktrace
+
+      - name: Validate independent Maven consumers at release version
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+
+      - name: Verify minified release on Android API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest --stacktrace
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: framework-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Create Maven artifact checksums
+        run: |
+          set -euo pipefail
+          find build/framework-repository -type f -print0 | sort -z | xargs -0 sha256sum > framework-maven-repository.sha256
+
+      - name: Publish all Framework modules to remote Maven
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
+          FRAMEWORK_MAVEN_URL: ${{ secrets.FRAMEWORK_MAVEN_URL }}
+          FRAMEWORK_MAVEN_USERNAME: ${{ secrets.FRAMEWORK_MAVEN_USERNAME }}
+          FRAMEWORK_MAVEN_PASSWORD: ${{ secrets.FRAMEWORK_MAVEN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew publishFrameworkToRemoteRepository -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+
+      - name: Upload release evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-release-evidence-${{ inputs.version }}
+          path: |
+            framework-sbom.cdx.json
+            framework-maven-repository.sha256
+            build/reports/framework-resolved-dependencies.tsv
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          target_commitish: main
+          generate_release_notes: true
+          files: |
+            framework-sbom.cdx.json
+            framework-maven-repository.sha256
