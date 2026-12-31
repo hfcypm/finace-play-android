@@ -257,6 +257,11 @@ tasks.register('verifyFrameworkResolvedDependencies') {
 }
 
 
+tasks.register('verifyFrameworkRemotePublicationConfiguration') {
+    group = 'verification'
+    description = 'Checks remote Maven credentials and all ten publication tasks before any artifact is uploaded.'
+}
+
 tasks.register('publishFrameworkToRemoteRepository') {
     group = 'publishing'
     description = 'Publishes all Framework modules to the authenticated repository configured by FRAMEWORK_MAVEN_* environment variables.'
@@ -271,9 +276,8 @@ gradle.projectsEvaluated {
         }.collect { taskName -> "${module.path}:${taskName}" }
     }.sort()
 
-    tasks.named('publishFrameworkToRemoteRepository').configure {
-        dependsOn(remotePublicationTaskPaths)
-        doFirst {
+    tasks.named('verifyFrameworkRemotePublicationConfiguration').configure {
+        doLast {
             if (!System.getenv('FRAMEWORK_MAVEN_URL') ||
                     !System.getenv('FRAMEWORK_MAVEN_USERNAME') ||
                     !System.getenv('FRAMEWORK_MAVEN_PASSWORD')) {
@@ -287,7 +291,18 @@ gradle.projectsEvaluated {
                     remotePublicationTaskPaths.join(', ')
                 )
             }
+            logger.lifecycle('Remote Maven publication preflight passed for all ten Framework modules.')
         }
+    }
+
+    remotePublicationTaskPaths.each { taskPath ->
+        rootProject.tasks.getByPath(taskPath).dependsOn(
+            rootProject.tasks.named('verifyFrameworkRemotePublicationConfiguration')
+        )
+    }
+
+    tasks.named('publishFrameworkToRemoteRepository').configure {
+        dependsOn(remotePublicationTaskPaths)
         doLast {
             logger.lifecycle("Published all ten Framework modules to the configured remote Maven repository.")
         }
