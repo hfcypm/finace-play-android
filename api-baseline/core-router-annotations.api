@@ -1,0 +1,94 @@
+descriptor: ()I
+descriptor: ()Lio/navcore/router/facade/enums/RouteType;
+descriptor: ()Ljava/lang/Class;
+descriptor: ()Ljava/lang/String;
+descriptor: ()Ljava/lang/reflect/Type;
+descriptor: ()Ljava/util/Map;
+descriptor: ()V
+descriptor: ()Z
+descriptor: ()[Lio/navcore/router/facade/enums/RouteType;
+descriptor: ()[Lio/navcore/router/facade/enums/TypeKind;
+descriptor: (I)Lio/navcore/router/facade/enums/RouteType;
+descriptor: (I)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Lio/navcore/router/facade/annotation/Route;Ljava/lang/Class;Lio/navcore/router/facade/enums/RouteType;)V
+descriptor: (Lio/navcore/router/facade/enums/RouteType;)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Lio/navcore/router/facade/enums/RouteType;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;II)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Lio/navcore/router/facade/enums/RouteType;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;II)V
+descriptor: (Lio/navcore/router/facade/enums/RouteType;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;II)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Ljava/lang/Class;)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Ljava/lang/String;)Lio/navcore/router/facade/enums/RouteType;
+descriptor: (Ljava/lang/String;)Lio/navcore/router/facade/enums/TypeKind;
+descriptor: (Ljava/lang/String;)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Ljava/lang/String;)V
+descriptor: (Ljava/util/Map;)Lio/navcore/router/facade/model/RouteMeta;
+descriptor: (Ljava/util/Map;)V
+descriptor: Lio/navcore/router/facade/enums/RouteType;
+descriptor: Lio/navcore/router/facade/enums/TypeKind;
+descriptor: Ljava/lang/reflect/Type;
+protected final java.lang.reflect.Type type;
+protected io.navcore.router.facade.model.TypeWrapper();
+public abstract boolean required();
+public abstract int extras();
+public abstract int priority();
+public abstract java.lang.String desc();
+public abstract java.lang.String group();
+public abstract java.lang.String name();
+public abstract java.lang.String path();
+public class io.navcore.router.facade.model.RouteMeta {
+public class io.navcore.router.facade.model.TypeWrapper<T> {
+public final class io.navcore.router.facade.enums.RouteType extends java.lang.Enum<io.navcore.router.facade.enums.RouteType> {
+public final class io.navcore.router.facade.enums.TypeKind extends java.lang.Enum<io.navcore.router.facade.enums.TypeKind> {
+public int getExtra();
+public int getId();
+public int getPriority();
+public io.navcore.router.facade.enums.RouteType getType();
+public io.navcore.router.facade.enums.RouteType setClassName(java.lang.String);
+public io.navcore.router.facade.enums.RouteType setId(int);
+public io.navcore.router.facade.model.RouteMeta setDestination(java.lang.Class<?>);
+public io.navcore.router.facade.model.RouteMeta setExtra(int);
+public io.navcore.router.facade.model.RouteMeta setGroup(java.lang.String);
+public io.navcore.router.facade.model.RouteMeta setParamsType(java.util.Map<java.lang.String, java.lang.Integer>);
+public io.navcore.router.facade.model.RouteMeta setPath(java.lang.String);
+public io.navcore.router.facade.model.RouteMeta setPriority(int);
+public io.navcore.router.facade.model.RouteMeta setType(io.navcore.router.facade.enums.RouteType);
+public io.navcore.router.facade.model.RouteMeta();
+public io.navcore.router.facade.model.RouteMeta(io.navcore.router.facade.annotation.Route, java.lang.Class<?>, io.navcore.router.facade.enums.RouteType);
+public io.navcore.router.facade.model.RouteMeta(io.navcore.router.facade.enums.RouteType, java.lang.Class<?>, java.lang.String, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Integer>, int, int);
+public java.lang.Class<?> getDestination();
+public java.lang.String getClassName();
+public java.lang.String getGroup();
+public java.lang.String getName();
+public java.lang.String getPath();
+public java.lang.String toString();
+public java.lang.reflect.Type getType();
+public java.util.Map<java.lang.String, io.navcore.router.facade.annotation.Autowired> getInjectConfig();
+public java.util.Map<java.lang.String, java.lang.Integer> getParamsType();
+public static final io.navcore.router.facade.enums.RouteType ACTIVITY;
+public static final io.navcore.router.facade.enums.RouteType BOARDCAST;
+public static final io.navcore.router.facade.enums.RouteType CONTENT_PROVIDER;
+public static final io.navcore.router.facade.enums.RouteType FRAGMENT;
+public static final io.navcore.router.facade.enums.RouteType METHOD;
+public static final io.navcore.router.facade.enums.RouteType PROVIDER;
+public static final io.navcore.router.facade.enums.RouteType SERVICE;
+public static final io.navcore.router.facade.enums.RouteType UNKNOWN;
+public static final io.navcore.router.facade.enums.TypeKind BOOLEAN;
+public static final io.navcore.router.facade.enums.TypeKind BYTE;
+public static final io.navcore.router.facade.enums.TypeKind CHAR;
+public static final io.navcore.router.facade.enums.TypeKind DOUBLE;
+public static final io.navcore.router.facade.enums.TypeKind FLOAT;
+public static final io.navcore.router.facade.enums.TypeKind INT;
+public static final io.navcore.router.facade.enums.TypeKind LONG;
+public static final io.navcore.router.facade.enums.TypeKind OBJECT;
+public static final io.navcore.router.facade.enums.TypeKind PARCELABLE;
+public static final io.navcore.router.facade.enums.TypeKind SERIALIZABLE;
+public static final io.navcore.router.facade.enums.TypeKind SHORT;
+public static final io.navcore.router.facade.enums.TypeKind STRING;
+public static io.navcore.router.facade.enums.RouteType parse(java.lang.String);
+public static io.navcore.router.facade.enums.RouteType valueOf(java.lang.String);
+public static io.navcore.router.facade.enums.RouteType[] values();
+public static io.navcore.router.facade.enums.TypeKind valueOf(java.lang.String);
+public static io.navcore.router.facade.enums.TypeKind[] values();
+public static io.navcore.router.facade.model.RouteMeta build(io.navcore.router.facade.enums.RouteType, java.lang.Class<?>, java.lang.String, java.lang.String, int, int);
+public static io.navcore.router.facade.model.RouteMeta build(io.navcore.router.facade.enums.RouteType, java.lang.Class<?>, java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.Integer>, int, int);
+public void setInjectConfig(java.util.Map<java.lang.String, io.navcore.router.facade.annotation.Autowired>);
+public void setName(java.lang.String);
