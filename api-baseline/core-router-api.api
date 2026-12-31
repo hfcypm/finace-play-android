@@ -2,98 +2,98 @@ descriptor: ()I
 descriptor: ()Landroid/content/Context;
 descriptor: ()Landroid/net/Uri;
 descriptor: ()Landroid/os/Bundle;
-descriptor: ()Lio/navcore/router/facade/Postcard;
-descriptor: ()Lio/navcore/router/facade/template/IProvider;
-descriptor: ()Lio/navcore/router/launcher/NavCore;
-descriptor: ()Lio/navcore/router/thread/DefaultPoolExecutor;
+descriptor: ()Lio.navcore/router/facade/Postcard;
+descriptor: ()Lio.navcore/router/facade/template/IProvider;
+descriptor: ()Lio.navcore/router/launcher/NavCore;
+descriptor: ()Lio.navcore/router/thread/DefaultPoolExecutor;
 descriptor: ()Ljava/lang/Class;
 descriptor: ()Ljava/lang/Object;
 descriptor: ()Ljava/lang/String;
 descriptor: ()V
 descriptor: ()Z
-descriptor: (I)Lio/navcore/router/facade/Postcard;
+descriptor: (I)Lio.navcore/router/facade/Postcard;
 descriptor: (I)V
-descriptor: (II)Lio/navcore/router/facade/Postcard;
+descriptor: (II)Lio.navcore/router/facade/Postcard;
 descriptor: (Landroid/app/Activity;)V
 descriptor: (Landroid/app/Activity;I)V
-descriptor: (Landroid/app/Activity;ILio/navcore/router/facade/callback/NavigationCallback;)V
+descriptor: (Landroid/app/Activity;ILio.navcore/router/facade/callback/NavigationCallback;)V
 descriptor: (Landroid/app/Activity;Landroid/os/Bundle;)V
 descriptor: (Landroid/app/Application;)V
 descriptor: (Landroid/content/Context;)Ljava/lang/Object;
 descriptor: (Landroid/content/Context;)Ljava/util/List;
 descriptor: (Landroid/content/Context;)V
 descriptor: (Landroid/content/Context;)Z
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;)V
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;)Z
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;ILio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/Postcard;Lio/navcore/router/facade/callback/NavigationLauncher;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
-descriptor: (Landroid/content/Context;Lio/navcore/router/facade/callback/NavigationLauncher;Lio/navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/Postcard;)V
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/Postcard;)Z
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/Postcard;ILio.navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/Postcard;Lio.navcore/router/facade/callback/NavigationLauncher;Lio.navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
+descriptor: (Landroid/content/Context;Lio.navcore/router/facade/callback/NavigationLauncher;Lio.navcore/router/facade/callback/NavigationCallback;)Ljava/lang/Object;
 descriptor: (Landroid/content/Context;Ljava/lang/String;)Ljava/util/Set;
 descriptor: (Landroid/content/Context;Ljava/util/concurrent/ThreadPoolExecutor;)V
 descriptor: (Landroid/content/Intent;)V
-descriptor: (Landroid/content/Intent;Lio/navcore/router/PageParam;)Landroid/content/Intent;
-descriptor: (Landroid/content/Intent;Ljava/lang/Class;)Lio/navcore/router/PageParam;
+descriptor: (Landroid/content/Intent;Lio.navcore/router/PageParam;)Landroid/content/Intent;
+descriptor: (Landroid/content/Intent;Ljava/lang/Class;)Lio.navcore/router/PageParam;
 descriptor: (Landroid/net/Uri;)Landroid/net/Uri;
-descriptor: (Landroid/net/Uri;)Lio/navcore/router/facade/Postcard;
+descriptor: (Landroid/net/Uri;)Lio.navcore/router/facade/Postcard;
 descriptor: (Landroid/net/Uri;)Ljava/util/Map;
-descriptor: (Landroid/os/Bundle;)Lio/navcore/router/facade/Postcard;
-descriptor: (Landroidx/core/app/ActivityOptionsCompat;)Lio/navcore/router/facade/Postcard;
-descriptor: (Lio/navcore/router/facade/Postcard;)V
-descriptor: (Lio/navcore/router/facade/Postcard;)Z
-descriptor: (Lio/navcore/router/facade/Postcard;Lio/navcore/router/PageParam;)Lio/navcore/router/facade/Postcard;
-descriptor: (Lio/navcore/router/facade/Postcard;Lio/navcore/router/facade/callback/InterceptorCallback;)V
-descriptor: (Lio/navcore/router/facade/template/ILogger;)V
-descriptor: (Lio/navcore/router/facade/template/IProvider;)Lio/navcore/router/facade/Postcard;
-descriptor: (Lio/navcore/router/facade/template/IRouteGroup;)Z
+descriptor: (Landroid/os/Bundle;)Lio.navcore/router/facade/Postcard;
+descriptor: (Landroidx/core/app/ActivityOptionsCompat;)Lio.navcore/router/facade/Postcard;
+descriptor: (Lio.navcore/router/facade/Postcard;)V
+descriptor: (Lio.navcore/router/facade/Postcard;)Z
+descriptor: (Lio.navcore/router/facade/Postcard;Lio.navcore/router/PageParam;)Lio.navcore/router/facade/Postcard;
+descriptor: (Lio.navcore/router/facade/Postcard;Lio.navcore/router/facade/callback/InterceptorCallback;)V
+descriptor: (Lio.navcore/router/facade/template/ILogger;)V
+descriptor: (Lio.navcore/router/facade/template/IProvider;)Lio.navcore/router/facade/Postcard;
+descriptor: (Lio.navcore/router/facade/template/IRouteGroup;)Z
 descriptor: (Ljava/lang/CharSequence;)Z
 descriptor: (Ljava/lang/Class;)Ljava/lang/Object;
 descriptor: (Ljava/lang/ClassLoader;Ljava/lang/String;Landroid/content/Intent;)Landroid/app/Activity;
-descriptor: (Ljava/lang/Object;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/Object;)Lio.navcore/router/facade/Postcard;
 descriptor: (Ljava/lang/Object;)Ljava/lang/String;
 descriptor: (Ljava/lang/Object;)V
 descriptor: (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 descriptor: (Ljava/lang/Runnable;)Ljava/lang/Thread;
 descriptor: (Ljava/lang/Runnable;Ljava/lang/Throwable;)V
 descriptor: (Ljava/lang/StackTraceElement;)Ljava/lang/String;
-descriptor: (Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;)Lio.navcore/router/facade/Postcard;
 descriptor: (Ljava/lang/String;)Ljava/lang/String;
 descriptor: (Ljava/lang/String;)V
 descriptor: (Ljava/lang/String;)Z
-descriptor: (Ljava/lang/String;B)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;C)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;D)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;F)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;I)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;J)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Landroid/os/Bundle;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Landroid/os/Parcelable;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Landroid/util/SparseArray;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Lio/navcore/router/facade/template/IRouteGroup;)V
-descriptor: (Ljava/lang/String;Ljava/io/Serializable;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Ljava/lang/CharSequence;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;B)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;C)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;D)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;F)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;I)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;J)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/os/Bundle;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/os/Parcelable;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Landroid/util/SparseArray;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Lio.navcore/router/facade/template/IRouteGroup;)V
+descriptor: (Ljava/lang/String;Ljava/io/Serializable;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/CharSequence;)Lio.navcore/router/facade/Postcard;
 descriptor: (Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
-descriptor: (Ljava/lang/String;Ljava/lang/Object;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/Object;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/lang/String;)Lio.navcore/router/facade/Postcard;
 descriptor: (Ljava/lang/String;Ljava/lang/String;)V
 descriptor: (Ljava/lang/String;Ljava/lang/String;Landroid/net/Uri;Landroid/os/Bundle;)V
 descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
 descriptor: (Ljava/lang/String;Ljava/lang/Throwable;)V
 descriptor: (Ljava/lang/String;Ljava/lang/reflect/Type;)Ljava/lang/Object;
-descriptor: (Ljava/lang/String;Ljava/util/ArrayList;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;S)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;Z)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[B)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[C)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[D)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[F)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[I)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[J)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[Landroid/os/Parcelable;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[Ljava/lang/CharSequence;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[Ljava/lang/String;)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[S)Lio/navcore/router/facade/Postcard;
-descriptor: (Ljava/lang/String;[Z)Lio/navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Ljava/util/ArrayList;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;S)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;Z)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[B)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[C)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[D)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[F)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[I)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[J)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Landroid/os/Parcelable;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Ljava/lang/CharSequence;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Ljava/lang/String;)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[S)Lio.navcore/router/facade/Postcard;
+descriptor: (Ljava/lang/String;[Z)Lio.navcore/router/facade/Postcard;
 descriptor: (Ljava/lang/Throwable;)V
 descriptor: (Ljava/util/Map;)V
 descriptor: (Ljava/util/Map;)Z
@@ -101,7 +101,7 @@ descriptor: (Ljava/util/concurrent/ThreadPoolExecutor;)V
 descriptor: (Z)V
 descriptor: ([Ljava/lang/Class;)V
 descriptor: ([Ljava/lang/StackTraceElement;)Ljava/lang/String;
-descriptor: Lio/navcore/router/facade/template/ILogger;
+descriptor: Lio.navcore/router/facade/template/ILogger;
 descriptor: Ljava/lang/String;
 descriptor: Z
 protected void afterExecute(java.lang.Runnable, java.lang.Throwable);
@@ -226,7 +226,7 @@ public io.navcore.router.facade.Postcard withBundle(java.lang.String, android.os
 public io.navcore.router.facade.Postcard withByte(java.lang.String, byte);
 public io.navcore.router.facade.Postcard withByteArray(java.lang.String, byte[]);
 public io.navcore.router.facade.Postcard withChar(java.lang.String, char);
-public io/navcore/router/facade/Postcard withCharArray(java.lang.String, char[]);
+public io.navcore/router/facade/Postcard withCharArray(java.lang.String, char[]);
 public io.navcore.router.facade.Postcard withCharSequence(java.lang.String, java.lang.CharSequence);
 public io.navcore.router.facade.Postcard withCharSequenceArray(java.lang.String, java.lang.CharSequence[]);
 public io.navcore.router.facade.Postcard withCharSequenceArrayList(java.lang.String, java.util.ArrayList<java.lang.CharSequence>);
@@ -244,14 +244,14 @@ public io.navcore.router.facade.Postcard withObject(java.lang.String, java.lang.
 public io.navcore.router.facade.Postcard withOptionsCompat(androidx.core.app.ActivityOptionsCompat);
 public io.navcore.router.facade.Postcard withParcelable(java.lang.String, android.os.Parcelable);
 public io.navcore.router.facade.Postcard withParcelableArray(java.lang.String, android.os.Parcelable[]);
-public io/navcore/router/facade/Postcard withParcelableArrayList(java.lang.String, java.util.ArrayList<? extends android.os.Parcelable>);
+public io.navcore/router/facade/Postcard withParcelableArrayList(java.lang.String, java.util.ArrayList<? extends android.os.Parcelable>);
 public io.navcore.router.facade.Postcard withSerializable(java.lang.String, java.io.Serializable);
 public io.navcore.router.facade.Postcard withShort(java.lang.String, short);
 public io.navcore.router.facade.Postcard withShortArray(java.lang.String, short[]);
 public io.navcore.router.facade.Postcard withSparseParcelableArray(java.lang.String, android.util.SparseArray<? extends android.os.Parcelable>);
 public io.navcore.router.facade.Postcard withString(java.lang.String, java.lang.String);
 public io.navcore.router.facade.Postcard withStringArray(java.lang.String, java.lang.String[]);
-public io/navcore/router/facade/Postcard withStringArrayList(java.lang.String, java.util.ArrayList<java.lang.String>);
+public io.navcore/router/facade/Postcard withStringArrayList(java.lang.String, java.util.ArrayList<java.lang.String>);
 public io.navcore.router.facade.Postcard withTransition(int, int);
 public io.navcore.router.facade.Postcard();
 public io.navcore.router.facade.Postcard(java.lang.String, java.lang.String);
