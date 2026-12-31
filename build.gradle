@@ -179,7 +179,7 @@ tasks.register('verifyFrameworkResolvedDependencies') {
             ':core:network-okhttp': ['compileClasspath', 'runtimeClasspath'],
             ':core:router-annotations': ['compileClasspath', 'runtimeClasspath'],
             ':core:router-compiler': ['compileClasspath', 'runtimeClasspath'],
-            ':core:router-api': ['releaseCompileClasspath', 'releaseRuntimeClasspath', 'annotationProcessor']
+            ':core:router-api': ['releaseCompileClasspath', 'releaseRuntimeClasspath', 'debugAnnotationProcessorClasspath', 'releaseAnnotationProcessorClasspath']
         ]
         final Set<String> allowedFrameworkArtifacts = [
             'core-config', 'core-kernel', 'core-store', 'core-runtime', 'core-uikit',
