@@ -61,7 +61,7 @@ This is an additive semantic separation, not a destructive package move. Removin
 - No Finance endpoint, credential, response-envelope or cache-key rule is added to DataStore or network-core.
 - No default null behavior of the existing neutral DataStore is changed.
 - No public legacy type is removed or renamed.
-- This change does not claim the Framework is release-ready. P2 work remains: one-module-only adoption proof, minified external consumer, toolchain matrix, API/release governance and a complete external-host lifecycle smoke test.
+- This change does not claim the Framework is release-ready. PR #35 subsequently adds a one-module-only external consumer with a minified Release build (CI Run #269 passed). Remaining work includes the supported toolchain matrix, API/release governance and a complete external-host lifecycle/device smoke test.
 
 ## Validation completed
 
