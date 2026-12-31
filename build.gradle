@@ -203,7 +203,7 @@ tasks.register('verifyFrameworkResolvedDependencies') {
                         def result = configuration.incoming.resolutionResult
                         result.allComponents.each { component ->
                             def id = component.id
-                            if (id.hasProperty('group') && id.hasProperty('module') && id.hasProperty('version')) {
+                            if (id.class.simpleName.contains('ModuleComponentIdentifier')) {
                                 String group = id.group.toString()
                                 String artifact = id.module.toString()
                                 String version = id.version.toString()
@@ -214,7 +214,7 @@ tasks.register('verifyFrameworkResolvedDependencies') {
                                 if (group == 'io.github.hfcypm.finaceplay' && !allowedFrameworkArtifacts.contains(artifact) && !forbiddenProductArtifacts.contains(artifact)) {
                                     failures.add("${modulePath} [${configurationName}] resolves unknown internal artifact ${group}:${artifact}")
                                 }
-                            } else if (id.hasProperty('projectPath')) {
+                            } else if (id.class.simpleName.contains('ProjectComponentIdentifier')) {
                                 String targetPath = id.projectPath.toString()
                                 reportLines.add("${modulePath}\t${configurationName}\tproject:${targetPath}")
                                 if (!reusableFrameworkModules.contains(targetPath)) {
@@ -223,11 +223,11 @@ tasks.register('verifyFrameworkResolvedDependencies') {
                             }
 
                             component.dependencies.each { dependency ->
-                                if (dependency.class.simpleName == 'UnresolvedDependencyResult') {
+                                if (dependency.class.simpleName.contains('UnresolvedDependencyResult')) {
                                     failures.add("${modulePath} [${configurationName}] has unresolved dependency ${dependency.requested.displayName}: ${dependency.failure.message}")
                                 } else {
                                     def requested = dependency.requested
-                                    if (requested.hasProperty('version')) {
+                                    if (requested.class.simpleName.contains('ModuleComponentSelector')) {
                                         String selector = requested.version.toString()
                                         if (selector.contains('+') || selector.toLowerCase().contains('latest') ||
                                                 selector.contains('[') || selector.contains(']') ||
