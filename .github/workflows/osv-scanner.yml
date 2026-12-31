@@ -18,14 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
       - name: Publish Framework modules locally
         run: ./gradlew publishFrameworkToBuildRepository --stacktrace
       - name: Prepare standard Maven POM filenames for OSV
@@ -44,7 +44,7 @@ jobs:
             cp "$pom" "osv-scan-input/$artifact/pom.xml"
           done
       - name: Upload Framework Maven manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: framework-osv-pom-manifests
           path: osv-scan-input/

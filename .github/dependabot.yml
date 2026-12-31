@@ -1,20 +1,35 @@
 version: 2
+
 updates:
-  - package-ecosystem: gradle
-    directory: /
+  - package-ecosystem: "gradle"
+    directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: "weekly"
+      day: "monday"
     open-pull-requests-limit: 10
     labels:
       - dependencies
       - android-framework
-  - package-ecosystem: github-actions
-    directory: /
+    groups:
+      android-dependencies:
+        patterns:
+          - "androidx.*"
+          - "com.google.*"
+          - "com.squareup.*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: "weekly"
+      day: "monday"
     open-pull-requests-limit: 10
     labels:
       - dependencies
       - ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
