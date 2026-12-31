@@ -403,7 +403,8 @@ echo "::error title=Gradle Test Failure::测试失败"
 1. **Maven 发布任务找不到**：要验证 Gradle 任务是否实际注册，不能只确认脚本文件存在。
 2. **SNAPSHOT 文件名带时间戳**：按目录和模式查找，不要硬编码固定文件名。
 3. **独立 Consumer 缺少 AndroidX 配置**：独立 build 不会继承主工程的 Gradle 属性。
-4. **AAR 要求 Core Library Desugaring**：根据 AAR metadata 和宿主工具链配置。2026-12-31 的 main CI 曾因 Framework AAR 要求 `desugar_jdk_libs >= 2.1.5)，而独立 `sample/published-host` 仍使用 2.1.4，导致 `:checkDebugAarMetadata` 失败；修复是让 Consumer 的 desugaring 版本满足已发布 AAR 的最低要求，而不是关闭 AAR metadata 检查。
+4. **AAR 要求 Core Library Desugaring**：根据 AAR metadata 和宿主工具链配置。2026-12-31 的 main CI 曾因 Framework AAR 要求 `desugar_jdk_libs >= 2.1.5`，而独立 `sample/published-host` 仍使用 2.1.4，导致 `:checkDebugAarMetadata` 失败；修复是让 Consumer 的 desugaring 版本满足已发布 AAR 的最低要求，而不是关闭 AAR metadata 检查。
+5. **依赖版本超过当前 Android 工具链能力**：PR #64 首轮 CI 发现 `androidx.core:core(-ktx):1.20.0` 和 `okhttp-android:5.5.1` 要求 AGP 9.1.0 / compileSdk 37，而当前独立宿主是 AGP 8.9.0 / compileSdk 35。修复应先回退到与现有工具链兼容的 AndroidX Core 1.15.0 和 OkHttp 4.12.0，并在 Dependabot 中暂时阻止自动重新引入这些不兼容版本；未来升级时单独验证 AGP、Gradle Wrapper、compileSdk 和 Consumer。不要通过关闭 AAR metadata 检查绕过问题。
 5. **AGP 8 下 BuildConfig 可能未生成**：模块确实需要时，明确开启 buildFeatures { buildConfig = true }。
 6. **Lint 失败**：修复实际代码问题，不要通过关闭检查掩盖问题。
 7. **Gradle task path 不匹配**：先确认工程结构和真实 project path。独立根工程应用不一定存在 :app 子项目。
