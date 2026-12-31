@@ -3,6 +3,8 @@ apply plugin: 'maven-publish'
 
 group = findProperty('frameworkGroup') ?: 'io.github.hfcypm.finaceplay'
 version = findProperty('frameworkVersion') ?: '0.1.0-SNAPSHOT'
+def frameworkLicenseName = findProperty('frameworkLicenseName') ?: System.getenv('FRAMEWORK_LICENSE_NAME')
+def frameworkLicenseUrl = findProperty('frameworkLicenseUrl') ?: System.getenv('FRAMEWORK_LICENSE_URL')
 
 plugins.withId('com.android.library') {
     // Resolve by extension name to avoid a compile-time AGP type reference in this
@@ -27,6 +29,19 @@ afterEvaluate {
                     from components.java
                 }
                 artifactId = project.path.substring(1).replace(':', '-')
+                def licenseEntries = []
+                if (frameworkLicenseName && frameworkLicenseUrl) {
+                    licenseEntries.add([name: frameworkLicenseName, url: frameworkLicenseUrl])
+                }
+                // NavCore-derived router source retains its Apache-2.0 notice even
+                // when the repository owner selects a different license for original code.
+                if (project.path.startsWith(':core:router-') &&
+                        !licenseEntries.any { it.url == 'https://www.apache.org/licenses/LICENSE-2.0.txt' }) {
+                    licenseEntries.add([
+                            name: 'Apache License, Version 2.0',
+                            url: 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                    ])
+                }
                 pom {
                     name = artifactId
                     description = "Reusable Android framework module ${project.path}"
@@ -35,12 +50,14 @@ afterEvaluate {
                         url = 'https://github.com/hfcypm/finace-play-android'
                         connection = 'scm:git:https://github.com/hfcypm/finace-play-android.git'
                     }
-                    if (project.path.startsWith(':core:router-')) {
+                    if (!licenseEntries.isEmpty()) {
                         licenses {
-                            license {
-                                name = 'Apache License, Version 2.0'
-                                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
-                                distribution = 'repo'
+                            licenseEntries.each { entry ->
+                                license {
+                                    name = entry.name
+                                    url = entry.url
+                                    distribution = 'repo'
+                                }
                             }
                         }
                     }
@@ -51,6 +68,21 @@ afterEvaluate {
             maven {
                 name = 'frameworkBuildRepository'
                 url = rootProject.layout.buildDirectory.dir('framework-repository')
+            }
+            // Remote publication is opt-in and only configured when all credentials exist.
+            // Local/CI verification never requires or receives publishing secrets.
+            def remoteUrl = System.getenv('FRAMEWORK_MAVEN_URL')
+            def remoteUser = System.getenv('FRAMEWORK_MAVEN_USERNAME')
+            def remotePassword = System.getenv('FRAMEWORK_MAVEN_PASSWORD')
+            if (remoteUrl && remoteUser && remotePassword) {
+                maven {
+                    name = 'frameworkRemoteRepository'
+                    url = uri(remoteUrl)
+                    credentials {
+                        username = remoteUser
+                        password = remotePassword
+                    }
+                }
             }
         }
     }

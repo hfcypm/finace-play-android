@@ -108,7 +108,38 @@ jobs:
           grep -q '<artifactId>core-uikit</artifactId>' "$uikit_pom"
           grep -q '<artifactId>core-router-api</artifactId>' "$router_api_pom"
           grep -q 'Apache License, Version 2.0' "$router_api_pom"
-          python3 scripts/verify-framework-maven-dependencies.py "$repo_root"
+          router_api_aar="$(find "$router_api_dir" -maxdepth 1 -type f -name 'core-router-api-*.aar' -print -quit)"
+          if ! unzip -p "$router_api_aar" proguard.txt | grep -q 'io.navcore.router.routes'; then
+            echo "::error title=Missing NavCore consumer rules::Published core-router-api AAR does not contain its generated-route keep rules."
+            exit 1
+          fi
+          if ! unzip -p "$router_api_aar" proguard.txt | grep -q 'io.navcore.router.facade.template.ISyringe'; then
+            echo "::error title=Missing injector consumer rules::Published core-router-api AAR does not contain its generated-injector keep rules."
+            exit 1
+          fi
+          python3 scripts/verify-framework-maven-dependencies.py "$repo_root" "$version"
+
+      - name: Verify resolved Framework dependency graphs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew verifyFrameworkResolvedDependencies --stacktrace
+
+      - name: Upload resolved Framework dependency report
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-resolved-dependencies-${{ github.sha }}
+          path: build/reports/framework-resolved-dependencies.tsv
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload local Framework Maven repository for device tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-maven-repository
+          path: build/framework-repository/
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Verify Framework public API compatibility
         if: github.event_name == 'pull_request'
@@ -155,7 +186,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease --stacktrace 2>&1 | tee gradle-published-consumer.log || {
+          ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease verifyPublishedFrameworkDependencyGraph --stacktrace 2>&1 | tee gradle-published-consumer.log || {
             grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-published-consumer.log | tail -n 60 | while IFS= read -r line; do
               echo "::error title=Consumer Failure::$line"
             done
@@ -168,11 +199,19 @@ jobs:
           fi
           echo "Generated external-consumer route root: $generated_root"
 
+      - name: Upload published consumer dependency report
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-published-consumer-dependencies-${{ github.sha }}
+          path: sample/published-host/build/reports/framework-resolved-consumer-dependencies.tsv
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Build minimal independent Maven consumer
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease --stacktrace 2>&1 | tee gradle-minimal-consumer.log || {
+          ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease verifyMinimalFrameworkDependencyGraph --stacktrace 2>&1 | tee gradle-minimal-consumer.log || {
             grep -iE "(error:|FAILURE:|What went wrong|FAILED|Exception:|Caused by:|could not|Build file|A problem occurred|symbol:|location:|issues were found)" -A 6 gradle-minimal-consumer.log | tail -n 60 | while IFS= read -r line; do
               echo "::error title=Minimal Consumer Failure::$line"
             done
@@ -288,3 +327,43 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             sample/host/build/outputs/apk/debug/host-debug.apk
           if-no-files-found: error
+
+  framework-device-smoke:
+    name: Framework minified consumer smoke (API ${{ matrix.api_level }})
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api_level: [26, 35]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Download published Framework Maven repository
+        uses: actions/download-artifact@v4
+        with:
+          name: framework-maven-repository
+          path: build/framework-repository
+
+      - name: Run minified Release consumer on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest --stacktrace

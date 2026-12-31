@@ -46,6 +46,10 @@ The existing `:core:network` module remains the finance-specific API client. Do 
 
 The old `:core:ui` classes remain source-compatible for existing screens. New host projects should depend directly on `:core:uikit`; this repository's sample host demonstrates the independent dependency edge.
 
+## Per-module adoption guides
+
+Every published module has a focused README beside its source: `core/config/README.md`, `core/kernel/README.md`, `core/store/README.md`, `core/runtime/README.md`, `core/uikit/README.md`, `core/network-core/README.md`, `core/network-okhttp/README.md`, `core/router-annotations/README.md`, `core/router-compiler/README.md`, and `core/router-api/README.md`. Each guide documents the minimum dependency, Java usage, ownership, threading/lifecycle, cancellation/error behavior and shrinking requirements.
+
 ## Independent host sample
 
 `:sample:host` is intentionally independent from `:app` and all `:feature:*` modules. It consumes only `:core:config`, `:core:runtime` and `:core:uikit`.

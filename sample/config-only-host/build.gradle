@@ -32,26 +32,35 @@ android {
     }
 }
 
+def frameworkVersion = providers.gradleProperty("frameworkVersion").getOrElse("0.1.0-SNAPSHOT")
+
 dependencies {
     // The only Framework artifact in this consumer.
-    implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-config:${frameworkVersion}"
 }
 
 tasks.register("verifySingleFrameworkModule") {
+    notCompatibleWithConfigurationCache("Resolves independent Maven consumer configurations for dependency auditing.")
     group = "verification"
     description = "Fails if this consumer resolves any Framework artifact except core-config."
     doLast {
         def frameworkGroup = "io.github.hfcypm.finaceplay"
-        def artifacts = configurations.releaseRuntimeClasspath
-                .resolvedConfiguration.resolvedArtifacts
-        def frameworkArtifacts = artifacts.findAll { it.moduleVersion.id.group == frameworkGroup }
-                .collect { it.name }
-                .toSet()
-        if (frameworkArtifacts != (["core-config"] as Set)) {
-            throw new GradleException(
-                    "Expected only core-config from the Framework, resolved: " +
-                            frameworkArtifacts.sort())
+        def graphConfigurations = [
+                "debugCompileClasspath", "debugRuntimeClasspath",
+                "releaseCompileClasspath", "releaseRuntimeClasspath"
+        ]
+        graphConfigurations.each { configurationName ->
+            def artifacts = configurations.getByName(configurationName)
+                    .resolvedConfiguration.resolvedArtifacts
+            def frameworkArtifacts = artifacts.findAll { it.moduleVersion.id.group == frameworkGroup }
+                    .collect { it.name }
+                    .toSet()
+            if (frameworkArtifacts != (["core-config"] as Set)) {
+                throw new GradleException(
+                        configurationName + ": expected only core-config from the Framework, resolved: " +
+                                frameworkArtifacts.sort())
+            }
         }
-        println "Verified one-module Framework adoption: core-config only"
+        println "Verified one-module Framework adoption across Debug/Release compile/runtime graphs: core-config only"
     }
 }

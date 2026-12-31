@@ -85,7 +85,9 @@ stage_repository() {
   done
 }
 
-stage_repository "$BASE_REPOSITORY" base
+if [[ "$MODE" == "compare" ]]; then
+  stage_repository "$BASE_REPOSITORY" base
+fi
 stage_repository "$CANDIDATE_REPOSITORY" candidate
 
 # javap needs referenced supertypes and signature types available. Include all
@@ -149,7 +151,9 @@ generate_api_dump() {
   done
 }
 
-generate_api_dump base
+if [[ "$MODE" == "compare" ]]; then
+  generate_api_dump base
+fi
 generate_api_dump candidate
 
 if [[ "$MODE" == "--write-baseline" ]]; then

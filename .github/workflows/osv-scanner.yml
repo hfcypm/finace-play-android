@@ -1,0 +1,67 @@
+name: Framework OSV Vulnerability Scan
+
+on:
+  pull_request:
+    branches: [main, "framework/**"]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-framework-poms:
+    name: Prepare published Framework Maven manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+      - name: Publish Framework modules locally
+        run: ./gradlew publishFrameworkToBuildRepository --stacktrace
+      - name: Prepare standard Maven POM filenames for OSV
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="0.1.0-SNAPSHOT"
+          mkdir -p osv-scan-input
+          for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
+            pom="$(find build/framework-repository -type f -path "*/$artifact/$version/$artifact-*.pom" -print -quit)"
+            if [ -z "$pom" ]; then
+              echo "::error title=Missing Framework POM::$artifact POM was not published."
+              exit 1
+            fi
+            mkdir -p "osv-scan-input/$artifact"
+            cp "$pom" "osv-scan-input/$artifact/pom.xml"
+          done
+      - name: Upload Framework Maven manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: framework-osv-pom-manifests
+          path: osv-scan-input/
+          if-no-files-found: error
+          retention-days: 2
+
+  scan:
+    name: Scan Framework Maven dependencies
+    needs: prepare-framework-poms
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.1
+    with:
+      download-artifact: framework-osv-pom-manifests
+      scan-args: |-
+        --recursive
+        ./
+      fail-on-vuln: true
+    permissions:
+      actions: read
+      security-events: write
+      contents: read

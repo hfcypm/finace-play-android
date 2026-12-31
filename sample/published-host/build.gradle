@@ -12,6 +12,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Keep generated root names aligned with the host module registration call.
         javaCompileOptions {
@@ -34,8 +35,14 @@ android {
         buildConfig true
     }
 
+    // Exercise the actual minified application APK in instrumentation tests.
+    testBuildType "release"
+
     buildTypes {
         release {
+            // This is a test consumer, not a production app. Debug signing makes
+            // the minified Release APK installable by connectedReleaseAndroidTest.
+            signingConfig signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -44,17 +51,67 @@ android {
     }
 }
 
+def frameworkVersion = providers.gradleProperty("frameworkVersion").getOrElse("0.1.0-SNAPSHOT")
+
 dependencies {
-    implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-runtime:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-uikit:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-network-okhttp:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-config:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-runtime:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-uikit:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-network-core:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-network-okhttp:${frameworkVersion}"
 
     // Router is optional: this consumer opts in explicitly to both runtime and processor.
-    implementation "io.github.hfcypm.finaceplay:core-router-api:0.1.0-SNAPSHOT"
-    annotationProcessor "io.github.hfcypm.finaceplay:core-router-compiler:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-router-api:${frameworkVersion}"
+    annotationProcessor "io.github.hfcypm.finaceplay:core-router-compiler:${frameworkVersion}"
 
     implementation "androidx.activity:activity:1.9.3"
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+
+    androidTestImplementation "androidx.test.ext:junit:1.2.1"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:core:1.6.1"
+}
+
+
+tasks.register("verifyPublishedFrameworkDependencyGraph") {
+    notCompatibleWithConfigurationCache("Resolves independent Maven consumer configurations for dependency auditing.")
+    group = "verification"
+    description = "Audits the resolved Maven dependency graph for the published Framework consumer."
+    doLast {
+        def allowedFrameworkArtifacts = [
+                "core-config", "core-runtime", "core-uikit", "core-network-core",
+                "core-network-okhttp", "core-router-api", "core-router-annotations",
+                "core-router-compiler"
+        ] as Set
+        def graphConfigurations = [
+                "debugCompileClasspath", "debugRuntimeClasspath",
+                "releaseCompileClasspath", "releaseRuntimeClasspath",
+                "debugAnnotationProcessorClasspath", "releaseAnnotationProcessorClasspath"
+        ]
+        def failures = []
+        def lines = []
+        graphConfigurations.each { configurationName ->
+            def configuration = configurations.findByName(configurationName)
+            if (configuration == null) {
+                failures.add("Missing required configuration: " + configurationName)
+            } else {
+                configuration.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+                    def id = artifact.moduleVersion.id
+                    lines.add(configurationName + "\t" + id.group + ":" + id.name + ":" + id.version)
+                    if (id.group == "io.github.hfcypm.finaceplay" &&
+                            !allowedFrameworkArtifacts.contains(id.name)) {
+                        failures.add(configurationName + " resolves unexpected Framework artifact " + id)
+                    }
+                }
+            }
+        }
+        def report = layout.buildDirectory.file("reports/framework-resolved-consumer-dependencies.tsv").get().asFile
+        report.parentFile.mkdirs()
+        report.setText(lines.unique().sort().join("\n") + "\n", "UTF-8")
+        if (!failures.isEmpty()) {
+            throw new GradleException("Published Maven consumer dependency graph violations:\n - " + failures.unique().sort().join("\n - "))
+        }
+        println "Verified published Maven consumer dependency graph across " + graphConfigurations.size() + " configurations."
+        println "Consumer dependency report: " + report
+    }
 }

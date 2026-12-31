@@ -26,9 +26,47 @@ android {
     }
 }
 
+def frameworkVersion = providers.gradleProperty("frameworkVersion").getOrElse("0.1.0-SNAPSHOT")
+
 dependencies {
     // Deliberately small: the host opts into these capabilities independently.
-    implementation "io.github.hfcypm.finaceplay:core-config:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-network-core:0.1.0-SNAPSHOT"
-    implementation "io.github.hfcypm.finaceplay:core-store:0.1.0-SNAPSHOT"
+    implementation "io.github.hfcypm.finaceplay:core-config:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-network-core:${frameworkVersion}"
+    implementation "io.github.hfcypm.finaceplay:core-store:${frameworkVersion}"
+}
+
+
+tasks.register("verifyMinimalFrameworkDependencyGraph") {
+    notCompatibleWithConfigurationCache("Resolves independent Maven consumer configurations for dependency auditing.")
+    group = "verification"
+    description = "Verifies the minimal consumer resolves only the Framework modules it explicitly adopts and their declared kernel contract."
+    doLast {
+        def expectedFrameworkArtifacts = [
+                "core-config", "core-network-core", "core-store", "core-kernel"
+        ] as Set
+        def graphConfigurations = [
+                "debugCompileClasspath", "debugRuntimeClasspath",
+                "releaseCompileClasspath", "releaseRuntimeClasspath"
+        ]
+        def failures = []
+        graphConfigurations.each { configurationName ->
+            def configuration = configurations.findByName(configurationName)
+            if (configuration == null) {
+                failures.add("Missing required configuration: " + configurationName)
+            } else {
+                def resolved = configuration.resolvedConfiguration.resolvedArtifacts
+                        .findAll { it.moduleVersion.id.group == "io.github.hfcypm.finaceplay" }
+                        .collect { it.name }
+                        .toSet()
+                if (resolved != expectedFrameworkArtifacts) {
+                    failures.add(configurationName + " expected " + expectedFrameworkArtifacts.sort() +
+                            " but resolved " + resolved.sort())
+                }
+            }
+        }
+        if (!failures.isEmpty()) {
+            throw new GradleException("Minimal Maven consumer dependency graph violations:\n - " + failures.join("\n - "))
+        }
+        println "Verified minimal consumer Framework graph: " + expectedFrameworkArtifacts.sort()
+    }
 }

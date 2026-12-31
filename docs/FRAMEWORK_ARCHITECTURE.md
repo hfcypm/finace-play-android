@@ -342,47 +342,47 @@ Sample Framework APK 当前通过主 Gradle 工程中的 `:sample:host` 生成�
 - AndroidX Annotation 1.9.1；
 - OkHttp 4.12.0（可选网络适配器）。
 
-具体版本以 Version Catalog、Convention Plugin 和各模块 Gradle 配置为准。外部宿主接入前应核对其 AGP / Gradle Wrapper、compileSdk、minSdk、AndroidX 依赖解析和 AAR metadata 要求。不要承诺兼容未经测试的旧版本。
+具体版本以 Version Catalog、Convention Plugin 和各模块 Gradle 配置为准。当前 CI 固定验证 AGP 8.9.0、Gradle Wrapper 8.13、JDK 17、compileSdk/targetSdk 35、minSdk 26；Android emulator smoke matrix 覆盖 API 26 与 API 35。该矩阵是当前已配置的验证范围，不代表对其他 AGP、Gradle、JDK 或 OEM ROM 作兼容承诺。外部宿主接入前仍应核对 AAR metadata 与 AndroidX 依赖解析要求。
 
 ## 10. 后续演进路线
 
 ### P0：稳定契约与发布安全
 
-- 明确原创 Framework 代码许可证和第三方许可证边界；
-- 梳理公开 API，确定哪些类是真正承诺稳定的 API；
-- 建立 API dump / binary compatibility 检查；
-- 为每个发布模块补齐使用示例、线程、生命周期、取消和错误语义文档；
-- 形成正式版本前的独立 Consumer 验收清单。
+- 已建立十个 Maven 模块的 committed API baseline，并在 CI 中执行二进制签名对比；
+- 已补充公共 API 语义审查和十个模块级接入指南；Java nullability 的机器可读注解策略仍待单独收敛；
+- 已增加 Maven POM 直接依赖审计，并新增解析后 compile/runtime 传递依赖图审计；
+- 已为 NavCore 发布 AAR 保留 generated route roots / injector consumer rules，新增 minified Release instrumentation smoke；
+- 原创 Framework 代码许可证仍需仓库所有者选择；未完成前禁止首次远程公开发布。
 
-### P1：增强可组合性与可测试性
+### P1：真实宿主接入与生命周期验证
 
-- 逐步贯通 NetworkCall cancellation 到 Repository / ViewModel；
-- 为 Store 增加并发竞态、容量、失效和取消测试；
-- 补充 Host Logger、Clock、Scheduler 等 adapter 示例；
-- 为 UI Kit 建立组件行为与视觉回归；
-- 审查 Framework 模块对 AndroidX 和第三方依赖的传递暴露。
+- 十个公开模块各自提供 Maven 坐标、Java 最小示例、线程/生命周期/取消/错误语义和 R8 说明；
+- 独立 Maven Consumer 覆盖 NavCore + OkHttp 组合、宿主自有 HttpURLConnection transport，以及单模块 config-only 接入；
+- minified Maven Consumer instrumentation test 验证生成路由在 R8 后仍可发现，并驱动 Activity CREATED/RESUMED 生命周期转换；
+- CI 计划在 Android emulator API 26 和 35 上执行；只有两个矩阵任务成功后才算验收通过；
+- 宿主自有 NetworkTransport 的取消竞态仍由宿主适配器测试负责。
 
-### P2：扩大真实宿主覆盖
+### P2：版本、供应链与发布治理
 
-- 增加第二个不同结构的独立 Consumer；
-- 覆盖宿主自有网络栈实现 NetworkTransport 的案例；
-- 覆盖不采用 NavCore 的宿主；
-- 验证 Java / Kotlin 宿主的互操作性（不意味着项目必须增加 Kotlin sample host）；
-- 建立性能、内存、线程与包体积基线。
+- 已定义 SemVer、release notes、弃用窗口和迁移说明模板；
+- 已添加 Dependabot 周期更新、PR dependency review 和 Gradle dependency graph submission；
+- 已添加 CycloneDX SBOM、Maven SHA-256 checksum 与受保护的手动远程发布工作流；
+- 首次远程 Maven 发布仍需许可证决策和 FRAMEWORK_MAVEN_* 凭据；Maven Central 额外要求签名和平台元数据；
+- 继续积累真实外部宿主升级证据、性能/内存/线程/包体积基线和物理设备/OEM 覆盖。
 
 ## 11. 完成定义（Definition of Done）
 
 一个模块只有同时满足以下条件，才建议对外宣称为可复用 Framework 模块：
 
 - 不依赖 Finance App、Feature、Finance endpoint 或业务模型；
-- 公开 API 稳定且文档说明完整；
+- 公开 API 有 committed binary baseline，语义、nullability、线程、生命周期和错误契约有文档；
 - 依赖版本、线程模型、生命周期和取消语义明确；
 - 有单元测试和边界/异常测试；
 - 能被独立 Android Host 通过 Maven 坐标消费；
 - POM、AAR/JAR、Sources JAR 和 consumer rules 正确；
 - 不要求宿主提供仓库内的产品密钥或私有环境；
-- 有版本、变更日志、弃用和迁移策略；
-- 许可证和第三方声明清晰。
+- 有 SemVer 版本、变更日志、弃用窗口和迁移策略；
+- 原创代码许可证和第三方声明清晰，SBOM/依赖风险可追溯。
 
 ## 12. 相关文档
 
@@ -390,7 +390,9 @@ Sample Framework APK 当前通过主 Gradle 工程中的 `:sample:host` 生成�
 
 
 - docs/ANDROID_FRAMEWORK_BLUEPRINT.md：Framework 初始蓝图与设计原则；
-- docs/FRAMEWORK_PUBLISHING.md：Maven 本地发布和消费说明；
+- docs/FRAMEWORK_PUBLISHING.md：Maven 本地/远程发布和消费说明；
+- docs/FRAMEWORK_RELEASE_POLICY.md：SemVer、发布门禁、SBOM 和依赖安全治理；
+- docs/FRAMEWORK_PUBLIC_API_REVIEW.md：公开 API 契约审查；
 - docs/ARCHITECTURE.md：当前 Finance App 产品架构；
 - docs/ARCHITECTURE_REVIEW_AND_ROADMAP.md：架构审计与 P0–P2 改进计划；
 - core/REUSE.md：模块复用层级与接入边界；

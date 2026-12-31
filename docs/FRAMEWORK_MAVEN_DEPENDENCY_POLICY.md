@@ -4,7 +4,7 @@
 
 The Framework is consumed as published Maven artifacts, not only as Gradle project modules. Its POM files are part of the public integration contract: they determine which libraries a host must resolve and which dependencies appear on the host's compile or runtime classpaths.
 
-The CI dependency audit checks the direct dependency declarations of all ten published Framework modules after Maven publication.
+The CI dependency audit checks the direct dependency declarations of all ten published Framework modules after Maven publication, then resolves the compile/runtime graphs of every Framework module and the three independent Maven consumer profiles.
 
 ## Expected direct dependency surface
 
@@ -45,12 +45,23 @@ The annotation processor is configured as an `annotationProcessor` dependency of
 
 This is intentionally a strict allowlist. If a module genuinely needs another direct dependency, update the module's Gradle declaration, this policy table and the script in the same pull request. Explain why the dependency belongs in the public artifact contract.
 
+## Resolved graph enforcement
+
+The root Gradle task `verifyFrameworkResolvedDependencies` resolves compile and runtime configurations for all ten reusable modules. It rejects unresolved/dynamic dependency selectors and Finance product project/artifact leakage, then writes `build/reports/framework-resolved-dependencies.tsv`.
+
+The independent Maven consumers also inspect the actual artifacts resolved from generated POM metadata:
+
+- `sample/published-host`: Debug/Release compile and runtime plus annotationProcessor configurations; allowed Framework artifacts are explicit.
+- `sample/minimal-host`: Debug/Release compile and runtime graphs; only config, network-core, store and the store's kernel dependency are allowed.
+- `sample/config-only-host`: Debug/Release compile and runtime graphs; only core-config is allowed.
+
+These reports are uploaded by CI. The consumer checks ensure that unused optional modules do not leak into the tested host's resolved graph.
+
 ## What this gate does not prove
 
-- It does not enumerate every dependency selected transitively by Gradle/Maven.
-- It does not prove that a dependency is behaviorally safe or small.
-- It does not replace a clean external consumer build.
-- It does not check vulnerability status or license compatibility.
-- It does not prove that optional modules remain absent when a host does not declare them.
+- It does not prove that a dependency is behaviorally safe, performant, or license-compatible.
+- It does not replace review of the resolved graph and upstream advisory/license information.
+- It does not prove that every possible host's dependency constraints are conflict-free.
+- It does not establish runtime behavior on every OEM device or Android API level.
 
-The independent Maven consumer build remains a separate CI gate. A future dependency report should capture the resolved runtime and compile graphs for representative hosts and compare them with an approved baseline.
+Dependency vulnerability automation is provided separately by Dependabot, GitHub dependency submission and the PR dependency-review workflow. The repository owner must enable GitHub Dependency Graph and Dependabot alerts in repository settings.

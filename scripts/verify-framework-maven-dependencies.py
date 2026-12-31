@@ -62,8 +62,8 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def read_pom(repository: Path, artifact: str) -> ET.Element:
-    matches = sorted(repository.glob(f"**/{artifact}/{VERSION}/{artifact}-*.pom"))
+def read_pom(repository: Path, artifact: str, version: str) -> ET.Element:
+    matches = sorted(repository.glob(f"**/{artifact}/{version}/{artifact}-*.pom"))
     if len(matches) != 1:
         fail(f"{artifact}: expected exactly one POM, found {len(matches)}")
     try:
@@ -77,7 +77,7 @@ def child_text(parent: ET.Element, name: str, ns: dict[str, str]) -> str:
     return (node.text or "").strip() if node is not None else ""
 
 
-def audit(repository: Path) -> None:
+def audit(repository: Path, version: str = VERSION) -> None:
     if not repository.is_dir():
         fail(f"Maven repository does not exist: {repository}")
 
@@ -85,14 +85,14 @@ def audit(repository: Path) -> None:
     failures: list[str] = []
 
     for artifact, expected in ARTIFACTS.items():
-        root = read_pom(repository, artifact)
+        root = read_pom(repository, artifact, version)
         actual_group = child_text(root, "groupId", ns)
         actual_artifact = child_text(root, "artifactId", ns)
         actual_version = child_text(root, "version", ns)
-        if (actual_group, actual_artifact, actual_version) != (GROUP, artifact, VERSION):
+        if (actual_group, actual_artifact, actual_version) != (GROUP, artifact, version):
             failures.append(
                 f"{artifact}: coordinates are {actual_group}:{actual_artifact}:{actual_version}, "
-                f"expected {GROUP}:{artifact}:{VERSION}"
+                f"expected {GROUP}:{artifact}:{version}"
             )
 
         dependencies_node = root.find("m:dependencies", ns)
@@ -101,16 +101,16 @@ def audit(repository: Path) -> None:
             for dependency in dependencies_node.findall("m:dependency", ns):
                 group = child_text(dependency, "groupId", ns)
                 name = child_text(dependency, "artifactId", ns)
-                version = child_text(dependency, "version", ns)
+                dependency_version = child_text(dependency, "version", ns)
                 scope = child_text(dependency, "scope", ns) or "compile"
                 coordinate = (group, name)
                 if coordinate in actual:
                     failures.append(f"{artifact}: duplicate dependency {group}:{name}")
                 actual[coordinate] = scope
-                if not version:
+                if not dependency_version:
                     failures.append(f"{artifact}: dependency {group}:{name} has no pinned version")
-                elif any(token in version for token in ("+", "latest", "release", "[", "]", "(", ")")):
-                    failures.append(f"{artifact}: dependency {group}:{name} uses non-reproducible version {version}")
+                elif any(token in dependency_version for token in ("+", "latest", "release", "[", "]", "(", ")")):
+                    failures.append(f"{artifact}: dependency {group}:{name} uses non-reproducible version {dependency_version}")
                 if name in PRODUCT_ARTIFACTS:
                     failures.append(f"{artifact}: leaks Finance product artifact {group}:{name}")
 
@@ -133,6 +133,6 @@ def audit(repository: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: verify-framework-maven-dependencies.py <maven-repository>")
-    audit(Path(sys.argv[1]))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("Usage: verify-framework-maven-dependencies.py <maven-repository> [version]")
+    audit(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) == 3 else VERSION)

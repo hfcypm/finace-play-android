@@ -158,3 +158,164 @@ gradle.projectsEvaluated {
         }
     }
 }
+
+
+// Resolve both compile and runtime graphs for every published Framework module.
+// The POM allowlist above checks direct Maven metadata; this task audits the
+// actual Gradle-selected transitive graph and rejects Finance product leakage.
+tasks.register('verifyFrameworkResolvedDependencies') {
+    notCompatibleWithConfigurationCache('Audits resolved Gradle configuration graphs and must inspect project configurations at execution time.')
+    group = 'verification'
+    description = 'Audits resolved compile/runtime dependency graphs for all published Framework modules.'
+
+    doLast {
+        final Map<String, List<String>> configurationsByModule = [
+            ':core:config': ['compileClasspath', 'runtimeClasspath'],
+            ':core:kernel': ['compileClasspath', 'runtimeClasspath'],
+            ':core:store': ['compileClasspath', 'runtimeClasspath'],
+            ':core:runtime': ['releaseCompileClasspath', 'releaseRuntimeClasspath'],
+            ':core:uikit': ['releaseCompileClasspath', 'releaseRuntimeClasspath'],
+            ':core:network-core': ['compileClasspath', 'runtimeClasspath'],
+            ':core:network-okhttp': ['compileClasspath', 'runtimeClasspath'],
+            ':core:router-annotations': ['compileClasspath', 'runtimeClasspath'],
+            ':core:router-compiler': ['compileClasspath', 'runtimeClasspath'],
+            ':core:router-api': ['releaseCompileClasspath', 'releaseRuntimeClasspath', 'debugAnnotationProcessorClasspath', 'releaseAnnotationProcessorClasspath']
+        ]
+        final Set<String> allowedFrameworkArtifacts = [
+            'core-config', 'core-kernel', 'core-store', 'core-runtime', 'core-uikit',
+            'core-network-core', 'core-network-okhttp', 'core-router-annotations',
+            'core-router-compiler', 'core-router-api'
+        ] as Set
+        final Set<String> forbiddenProductArtifacts = [
+            'core-common', 'core-model', 'core-network', 'core-data', 'core-datastore',
+            'core-designsystem', 'core-ui'
+        ] as Set
+        final List<String> failures = []
+        final List<String> reportLines = []
+
+        configurationsByModule.each { modulePath, configurationNames ->
+            Project module = rootProject.project(modulePath)
+            configurationNames.each { configurationName ->
+                def configuration = module.configurations.findByName(configurationName)
+                if (configuration == null) {
+                    failures.add("${modulePath}: required configuration ${configurationName} does not exist")
+                } else {
+                    try {
+                        def result = configuration.incoming.resolutionResult
+                        result.allComponents.each { component ->
+                            def id = component.id
+                            if (id.class.simpleName.contains('ModuleComponentIdentifier')) {
+                                String group = id.group.toString()
+                                String artifact = id.module.toString()
+                                String version = id.version.toString()
+                                reportLines.add("${modulePath}\t${configurationName}\t${group}:${artifact}:${version}")
+                                if (group == 'io.github.hfcypm.finaceplay' && forbiddenProductArtifacts.contains(artifact)) {
+                                    failures.add("${modulePath} [${configurationName}] resolves Finance product artifact ${group}:${artifact}")
+                                }
+                                if (group == 'io.github.hfcypm.finaceplay' && !allowedFrameworkArtifacts.contains(artifact) && !forbiddenProductArtifacts.contains(artifact)) {
+                                    failures.add("${modulePath} [${configurationName}] resolves unknown internal artifact ${group}:${artifact}")
+                                }
+                            } else if (id.class.simpleName.contains('ProjectComponentIdentifier')) {
+                                String targetPath = id.projectPath.toString()
+                                reportLines.add("${modulePath}\t${configurationName}\tproject:${targetPath}")
+                                if (!reusableFrameworkModules.contains(targetPath)) {
+                                    failures.add("${modulePath} [${configurationName}] resolves non-Framework project ${targetPath}")
+                                }
+                            }
+
+                            component.dependencies.each { dependency ->
+                                if (dependency.class.simpleName.contains('UnresolvedDependencyResult')) {
+                                    failures.add("${modulePath} [${configurationName}] has unresolved dependency ${dependency.requested.displayName}: ${dependency.failure.message}")
+                                } else {
+                                    def requested = dependency.requested
+                                    if (requested.class.simpleName.contains('ModuleComponentSelector')) {
+                                        String selector = requested.version.toString()
+                                        if (selector.contains('+') || selector.toLowerCase().contains('latest') ||
+                                                selector.contains('[') || selector.contains(']') ||
+                                                selector.contains('(') || selector.contains(')')) {
+                                            failures.add("${modulePath} [${configurationName}] uses dynamic/ranged dependency selector ${requested.displayName}")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception failure) {
+                        failures.add("${modulePath} [${configurationName}] resolution failed: ${failure.message}")
+                    }
+                }
+            }
+        }
+
+        File report = rootProject.layout.buildDirectory.file('reports/framework-resolved-dependencies.tsv').get().asFile
+        report.parentFile.mkdirs()
+        report.setText(reportLines.unique().sort().join('\n') + '\n', 'UTF-8')
+        if (!failures.isEmpty()) {
+            throw new GradleException('Resolved Framework dependency graph violations:\n - ' + failures.unique().sort().join('\n - '))
+        }
+        logger.lifecycle("Verified resolved compile/runtime dependency graphs for ${configurationsByModule.size()} Framework modules.")
+        logger.lifecycle("Dependency graph report: ${report}")
+    }
+}
+
+
+tasks.register('verifyFrameworkRemotePublicationConfiguration') {
+    notCompatibleWithConfigurationCache('Validates environment-provided Maven credentials and dynamically registered publication tasks.')
+    group = 'verification'
+    description = 'Checks remote Maven credentials and all ten publication tasks before any artifact is uploaded.'
+}
+
+tasks.register('publishFrameworkToRemoteRepository') {
+    notCompatibleWithConfigurationCache('Publishes dynamically registered remote Maven publication tasks.')
+    group = 'publishing'
+    description = 'Publishes all Framework modules to the authenticated repository configured by FRAMEWORK_MAVEN_* environment variables.'
+}
+
+gradle.projectsEvaluated {
+    def remotePublicationTaskPaths = rootProject.subprojects.collectMany { module ->
+        module.tasks.names.findAll { taskName ->
+            taskName.startsWith('publish') &&
+                taskName.contains('FrameworkRemoteRepository') &&
+                !taskName.startsWith('publishAllPublications')
+        }.collect { taskName -> "${module.path}:${taskName}" }
+    }.sort()
+
+    tasks.named('verifyFrameworkRemotePublicationConfiguration').configure {
+        doLast {
+            if (!System.getenv('FRAMEWORK_MAVEN_URL') ||
+                    !System.getenv('FRAMEWORK_MAVEN_USERNAME') ||
+                    !System.getenv('FRAMEWORK_MAVEN_PASSWORD')) {
+                throw new GradleException(
+                    'Remote publication requires FRAMEWORK_MAVEN_URL, FRAMEWORK_MAVEN_USERNAME and FRAMEWORK_MAVEN_PASSWORD.'
+                )
+            }
+            def licenseName = rootProject.findProperty('frameworkLicenseName') ?: System.getenv('FRAMEWORK_LICENSE_NAME')
+            def licenseUrl = rootProject.findProperty('frameworkLicenseUrl') ?: System.getenv('FRAMEWORK_LICENSE_URL')
+            if (!rootProject.file('LICENSE').isFile() || !licenseName || !licenseUrl) {
+                throw new GradleException(
+                    'Remote publication requires a root LICENSE file plus frameworkLicenseName/frameworkLicenseUrl Gradle properties (or FRAMEWORK_LICENSE_NAME/FRAMEWORK_LICENSE_URL environment variables).'
+                )
+            }
+            if (remotePublicationTaskPaths.size() != 10) {
+                throw new GradleException(
+                    "Expected 10 remote Framework publication tasks, found ${remotePublicationTaskPaths.size()}: " +
+                    remotePublicationTaskPaths.join(', ')
+                )
+            }
+            logger.lifecycle('Remote Maven publication preflight passed for all ten Framework modules.')
+        }
+    }
+
+    remotePublicationTaskPaths.each { taskPath ->
+        rootProject.tasks.getByPath(taskPath).dependsOn(
+            rootProject.tasks.named('verifyFrameworkRemotePublicationConfiguration')
+        )
+    }
+
+    tasks.named('publishFrameworkToRemoteRepository').configure {
+        dependsOn('verifyFrameworkRemotePublicationConfiguration')
+        dependsOn(remotePublicationTaskPaths)
+        doLast {
+            logger.lifecycle("Published all ten Framework modules to the configured remote Maven repository.")
+        }
+    }
+}
