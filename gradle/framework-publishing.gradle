@@ -52,6 +52,21 @@ afterEvaluate {
                 name = 'frameworkBuildRepository'
                 url = rootProject.layout.buildDirectory.dir('framework-repository')
             }
+            // Remote publication is opt-in and only configured when all credentials exist.
+            // Local/CI verification never requires or receives publishing secrets.
+            def remoteUrl = System.getenv('FRAMEWORK_MAVEN_URL')
+            def remoteUser = System.getenv('FRAMEWORK_MAVEN_USERNAME')
+            def remotePassword = System.getenv('FRAMEWORK_MAVEN_PASSWORD')
+            if (remoteUrl && remoteUser && remotePassword) {
+                maven {
+                    name = 'frameworkRemoteRepository'
+                    url = uri(remoteUrl)
+                    credentials {
+                        username = remoteUser
+                        password = remotePassword
+                    }
+                }
+            }
         }
     }
 }
