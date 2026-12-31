@@ -108,6 +108,15 @@ jobs:
           grep -q '<artifactId>core-uikit</artifactId>' "$uikit_pom"
           grep -q '<artifactId>core-router-api</artifactId>' "$router_api_pom"
           grep -q 'Apache License, Version 2.0' "$router_api_pom"
+          router_api_aar="$(find "$router_api_dir" -maxdepth 1 -type f -name 'core-router-api-*.aar' -print -quit)"
+          if ! unzip -p "$router_api_aar" proguard.txt | grep -q 'io.navcore.router.routes'; then
+            echo "::error title=Missing NavCore consumer rules::Published core-router-api AAR does not contain its generated-route keep rules."
+            exit 1
+          fi
+          if ! unzip -p "$router_api_aar" proguard.txt | grep -q 'io.navcore.router.facade.template.ISyringe'; then
+            echo "::error title=Missing injector consumer rules::Published core-router-api AAR does not contain its generated-injector keep rules."
+            exit 1
+          fi
           python3 scripts/verify-framework-maven-dependencies.py "$repo_root"
 
       - name: Verify resolved Framework dependency graphs
