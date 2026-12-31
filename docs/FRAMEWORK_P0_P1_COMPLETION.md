@@ -1,7 +1,8 @@
 # P0/P1 Framework Hardening
 
-> Status: implementation complete in branch `framework/p0-p1-complete-hardening`; combined CI and public API validation are pending.
-> Baseline: `main` commit `fbc19f9faffe3b5399db0f796c75349042e1cecc`.
+> Status: merged to `main` through PR #34. The combined CI and public API compatibility gate passed in Run #266.
+> Merge commit: `aad67584318925235519900921f6b54ed4eec4a2`.
+> Implementation branch baseline: `fbc19f9faffe3b5399db0f796c75349042e1cecc`.
 
 ## Scope delivered
 
@@ -62,14 +63,15 @@ This is an additive semantic separation, not a destructive package move. Removin
 - No public legacy type is removed or renamed.
 - This change does not claim the Framework is release-ready. P2 work remains: one-module-only adoption proof, minified external consumer, toolchain matrix, API/release governance and a complete external-host lifecycle smoke test.
 
-## Validation expected from CI
+## Validation completed
 
-The combined pull request must pass:
+PR #34 was merged after GitHub Actions Run #266 completed successfully (35/35 steps):
 
-1. Public API compatibility check.
-2. Architecture boundary verification.
-3. Published Maven consumer builds, including the minimal independent host.
-4. All JVM unit tests, including the existing Finance LiveStore suite.
-5. Android Lint and Debug APK assembly.
+1. Public API compatibility check passed.
+2. Architecture boundary verification passed.
+3. Framework Maven publication checks passed.
+4. Both independent Maven consumers (`published-host` and `minimal-host`) built successfully.
+5. JVM unit tests passed, including the Finance LiveStore suite.
+6. Android Lint and Debug APK assembly passed; Debug APK artifacts were uploaded.
 
-No local Gradle execution is claimed for this branch; CI is the source of truth.
+The CI run is the validation evidence; no local Gradle execution is claimed.
