@@ -1,0 +1,162 @@
+descriptor: ()I
+descriptor: ()J
+descriptor: ()Lcom/finaceplay/android/core/common/ApiError;
+descriptor: ()Lcom/finaceplay/android/core/kernel/diagnostics/DiagnosticLogger;
+descriptor: ()Lcom/finaceplay/android/core/network/RequestBudget;
+descriptor: ()Ljava/lang/String;
+descriptor: ()V
+descriptor: ()Z
+descriptor: ()[Lcom/finaceplay/android/core/common/ApiError$Kind;
+descriptor: ()[Lcom/finaceplay/android/core/common/LiveState$Status;
+descriptor: ()[Lcom/finaceplay/android/core/kernel/state/DataState$Status;
+descriptor: (I)Ljava/lang/Exception;
+descriptor: (I)Ljava/util/List;
+descriptor: (I)V
+descriptor: (IJILcom/finaceplay/android/core/kernel/network/RequestLimiter$TimeSource;Lcom/finaceplay/android/core/kernel/network/RequestLimiter$FailureFactory;)V
+descriptor: (ILcom/finaceplay/android/core/network/RequestBudget$ErrorFactory;)V
+descriptor: (ILjava/time/ZoneId;Ljava/util/function/LongSupplier;)V
+descriptor: (JLjava/lang/String;Ljava/lang/String;)V
+descriptor: (Lcom/finaceplay/android/core/common/ApiError$Kind;Ljava/lang/String;)V
+descriptor: (Lcom/finaceplay/android/core/common/ApiError$Kind;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)V
+descriptor: (Lcom/finaceplay/android/core/common/LiveState;)V
+descriptor: (Lcom/finaceplay/android/core/kernel/state/DataState;)V
+descriptor: (Ljava/lang/Integer;Ljava/lang/String;)Lcom/finaceplay/android/core/common/ApiError;
+descriptor: (Ljava/lang/Integer;Ljava/lang/String;)Ljava/lang/String;
+descriptor: (Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/String;)Lcom/finaceplay/android/core/common/ApiError;
+descriptor: (Ljava/lang/Object;)Lcom/finaceplay/android/core/common/LiveState;
+descriptor: (Ljava/lang/Object;)Lcom/finaceplay/android/core/kernel/state/DataState;
+descriptor: (Ljava/lang/Object;J)Lcom/finaceplay/android/core/common/LiveState;
+descriptor: (Ljava/lang/Object;J)Lcom/finaceplay/android/core/kernel/state/DataState;
+descriptor: (Ljava/lang/Object;Lcom/finaceplay/android/core/common/ApiError;)Lcom/finaceplay/android/core/common/LiveState;
+descriptor: (Ljava/lang/Object;Lcom/finaceplay/android/core/common/ApiError;Ljava/lang/Long;)Lcom/finaceplay/android/core/common/LiveState;
+descriptor: (Ljava/lang/Object;Lcom/finaceplay/android/core/common/LiveState$Status;Ljava/lang/String;Lcom/finaceplay/android/core/common/ApiError;ZLjava/lang/Long;)V
+descriptor: (Ljava/lang/Object;Lcom/finaceplay/android/core/common/LiveState$Status;Ljava/lang/String;ZLjava/lang/Long;)V
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;)Lcom/finaceplay/android/core/kernel/state/DataState;
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Long;)Lcom/finaceplay/android/core/kernel/state/DataState;
+descriptor: (Ljava/lang/String;)Lcom/finaceplay/android/core/common/ApiError$Kind;
+descriptor: (Ljava/lang/String;)Lcom/finaceplay/android/core/common/LiveState$Status;
+descriptor: (Ljava/lang/String;)Lcom/finaceplay/android/core/kernel/state/DataState$Status;
+descriptor: (Ljava/lang/String;)Ljava/lang/String;
+descriptor: (Ljava/lang/String;)V
+descriptor: (Ljava/lang/String;IJ)Ljava/lang/Exception;
+descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+descriptor: (Z)Lcom/finaceplay/android/core/common/LiveState;
+descriptor: (Z)Lcom/finaceplay/android/core/kernel/state/DataState;
+descriptor: J
+descriptor: Lcom/finaceplay/android/core/common/ApiError$Kind;
+descriptor: Lcom/finaceplay/android/core/common/ApiError;
+descriptor: Lcom/finaceplay/android/core/common/EventLogger;
+descriptor: Lcom/finaceplay/android/core/common/LiveState$Status;
+descriptor: Lcom/finaceplay/android/core/kernel/state/DataState$Status;
+descriptor: Ljava/lang/Integer;
+descriptor: Ljava/lang/Long;
+descriptor: Ljava/lang/Object;
+descriptor: Ljava/lang/String;
+descriptor: Z
+public abstract E capacityExceeded(int);
+public abstract E rateLimited(java.lang.String, int, long);
+public abstract com.finaceplay.android.core.common.ApiError budgetExhausted();
+public abstract com.finaceplay.android.core.common.ApiError rateLimited();
+public abstract long nowMillis();
+public abstract void log(java.lang.String, java.lang.String);
+public abstract void onResult(com.finaceplay.android.core.common.LiveState<T>);
+public abstract void onResult(com.finaceplay.android.core.kernel.state.DataState<T, E>);
+public boolean isRetryable();
+public class com.finaceplay.android.core.common.ApiError extends java.lang.Exception {
+public com.finaceplay.android.core.common.ApiError(com.finaceplay.android.core.common.ApiError$Kind, java.lang.String);
+public com.finaceplay.android.core.common.ApiError(com.finaceplay.android.core.common.ApiError$Kind, java.lang.String, java.lang.Integer, java.lang.String);
+public com.finaceplay.android.core.common.EventLogger$Event(long, java.lang.String, java.lang.String);
+public com.finaceplay.android.core.common.EventLogger();
+public com.finaceplay.android.core.common.EventLogger(int, java.time.ZoneId, java.util.function.LongSupplier);
+public com.finaceplay.android.core.common.LiveState(T, com.finaceplay.android.core.common.LiveState$Status, java.lang.String, boolean, java.lang.Long);
+public com.finaceplay.android.core.common.LiveState(T, com.finaceplay.android.core.common.LiveState$Status, java.lang.String, com.finaceplay.android.core.common.ApiError, boolean, java.lang.Long);
+public com.finaceplay.android.core.common.LiveState<T> withLoading(boolean);
+public com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger asDiagnosticLogger();
+public com.finaceplay.android.core.kernel.network.RequestLimiter(int, long, int, com.finaceplay.android.core.kernel.network.RequestLimiter$TimeSource, com.finaceplay.android.core.kernel.network.RequestLimiter$FailureFactory<E>);
+public com.finaceplay.android.core.kernel.state.DataState<T, E> withLoading(boolean);
+public com.finaceplay.android.core.network.RequestBudget(int);
+public com.finaceplay.android.core.network.RequestBudget(int, com.finaceplay.android.core.network.RequestBudget$ErrorFactory);
+public final E failure;
+public final T data;
+public final boolean fresh;
+public final boolean loading;
+public final class com.finaceplay.android.core.common.ApiError$Kind extends java.lang.Enum<com.finaceplay.android.core.common.ApiError$Kind> {
+public final class com.finaceplay.android.core.common.EventLogger {
+public final class com.finaceplay.android.core.common.EventLogger$Event {
+public final class com.finaceplay.android.core.common.LiveState$Status extends java.lang.Enum<com.finaceplay.android.core.common.LiveState$Status> {
+public final class com.finaceplay.android.core.common.LiveState<T> {
+public final class com.finaceplay.android.core.kernel.network.RequestLimiter<E extends java.lang.Exception> {
+public final class com.finaceplay.android.core.kernel.state.DataState$Status extends java.lang.Enum<com.finaceplay.android.core.kernel.state.DataState$Status> {
+public final class com.finaceplay.android.core.kernel.state.DataState<T, E> {
+public final class com.finaceplay.android.core.network.RequestBudget {
+public final com.finaceplay.android.core.common.ApiError apiError;
+public final com.finaceplay.android.core.common.ApiError$Kind kind;
+public final com.finaceplay.android.core.common.LiveState$Status status;
+public final com.finaceplay.android.core.kernel.state.DataState$Status status;
+public final java.lang.Integer code;
+public final java.lang.Long updatedAt;
+public final java.lang.String detail;
+public final java.lang.String error;
+public final java.lang.String requestId;
+public final java.lang.String type;
+public final long atMs;
+public int size();
+public interface com.finaceplay.android.core.common.LiveState$Callback<T> {
+public interface com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger {
+public interface com.finaceplay.android.core.kernel.network.RequestLimiter$FailureFactory<E extends java.lang.Exception> {
+public interface com.finaceplay.android.core.kernel.network.RequestLimiter$TimeSource {
+public interface com.finaceplay.android.core.kernel.state.DataState$Callback<T, E> {
+public interface com.finaceplay.android.core.network.RequestBudget$ErrorFactory {
+public java.lang.String toString();
+public java.util.List<com.finaceplay.android.core.common.EventLogger$Event> recent(int);
+public static <T, E> com.finaceplay.android.core.kernel.state.DataState<T, E> error(T, E);
+public static <T, E> com.finaceplay.android.core.kernel.state.DataState<T, E> idle(T);
+public static <T, E> com.finaceplay.android.core.kernel.state.DataState<T, E> loading(T);
+public static <T, E> com.finaceplay.android.core.kernel.state.DataState<T, E> stale(T, E, java.lang.Long);
+public static <T, E> com.finaceplay.android.core.kernel.state.DataState<T, E> success(T, long);
+public static <T> com.finaceplay.android.core.common.LiveState<T> error(T, com.finaceplay.android.core.common.ApiError);
+public static <T> com.finaceplay.android.core.common.LiveState<T> idle(T);
+public static <T> com.finaceplay.android.core.common.LiveState<T> live(T, long);
+public static <T> com.finaceplay.android.core.common.LiveState<T> loading(T);
+public static <T> com.finaceplay.android.core.common.LiveState<T> stale(T, com.finaceplay.android.core.common.ApiError, java.lang.Long);
+public static com.finaceplay.android.core.common.ApiError classify(java.lang.Integer, java.lang.String);
+public static com.finaceplay.android.core.common.ApiError classify(java.lang.Integer, java.lang.String, int, java.lang.String);
+public static com.finaceplay.android.core.common.ApiError$Kind valueOf(java.lang.String);
+public static com.finaceplay.android.core.common.ApiError$Kind[] values();
+public static com.finaceplay.android.core.common.LiveState$Status valueOf(java.lang.String);
+public static com.finaceplay.android.core.common.LiveState$Status[] values();
+public static com.finaceplay.android.core.kernel.diagnostics.DiagnosticLogger noop();
+public static com.finaceplay.android.core.kernel.state.DataState$Status valueOf(java.lang.String);
+public static com.finaceplay.android.core.kernel.state.DataState$Status[] values();
+public static com.finaceplay.android.core.network.RequestBudget fromEnvironment();
+public static final com.finaceplay.android.core.common.ApiError$Kind CONTRACT;
+public static final com.finaceplay.android.core.common.ApiError$Kind CREDENTIALS;
+public static final com.finaceplay.android.core.common.ApiError$Kind NETWORK;
+public static final com.finaceplay.android.core.common.ApiError$Kind QUOTA;
+public static final com.finaceplay.android.core.common.ApiError$Kind RATE;
+public static final com.finaceplay.android.core.common.ApiError$Kind REQUEST;
+public static final com.finaceplay.android.core.common.ApiError$Kind RESTRICTED;
+public static final com.finaceplay.android.core.common.ApiError$Kind TIMEOUT;
+public static final com.finaceplay.android.core.common.EventLogger NOOP;
+public static final com.finaceplay.android.core.common.LiveState$Status ERROR;
+public static final com.finaceplay.android.core.common.LiveState$Status IDLE;
+public static final com.finaceplay.android.core.common.LiveState$Status LIVE;
+public static final com.finaceplay.android.core.common.LiveState$Status LOADING;
+public static final com.finaceplay.android.core.common.LiveState$Status RESTRICTED;
+public static final com.finaceplay.android.core.common.LiveState$Status STALE;
+public static final com.finaceplay.android.core.kernel.state.DataState$Status ERROR;
+public static final com.finaceplay.android.core.kernel.state.DataState$Status IDLE;
+public static final com.finaceplay.android.core.kernel.state.DataState$Status LOADING;
+public static final com.finaceplay.android.core.kernel.state.DataState$Status STALE;
+public static final com.finaceplay.android.core.kernel.state.DataState$Status SUCCESS;
+public static java.lang.String friendly(java.lang.Integer, java.lang.String);
+public static java.lang.String shortHash(java.lang.String);
+public synchronized int limit();
+public synchronized int trackedScopes();
+public synchronized void clear();
+public synchronized void setLimit(int);
+public synchronized void take(java.lang.String) throws E;
+public synchronized void take(java.lang.String) throws com.finaceplay.android.core.common.ApiError;
+public void clear();
+public void log(java.lang.String, java.lang.String);
+public void setLimit(int);
