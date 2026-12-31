@@ -175,7 +175,7 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 
 - [ ] First authenticated remote publication remains gated on the owner-selected root license and FRAMEWORK_MAVEN_* repository secrets; the guarded release workflow and aggregate publish task are implemented.
 - [x] Define SemVer, release notes, deprecation/migration policy and a manual main-only release workflow in `FRAMEWORK_RELEASE_POLICY.md`.
-- [x] Add weekly Gradle/GitHub Actions Dependabot updates, PR dependency review and scheduled Gradle dependency-graph submission. Repository-level Dependency Graph/Dependabot alerts must also be enabled in GitHub settings.
+- [x] Add weekly Gradle/GitHub Actions Dependabot updates and OSV Scanner scans of the ten generated Maven POM dependency trees on PRs, main updates and a weekly schedule. GitHub-native dependency review/submission is optional and activates only after Dependency Graph is enabled and `ENABLE_GITHUB_DEPENDENCY_GRAPH=true`.
 - [ ] Track performance budgets for startup, memory, thread count and UI rendering.
 - [ ] Add a minified Maven consumer instrumentation test and Android emulator API 26/35 matrix; mark complete only after both matrix jobs pass.
 - [x] Add CycloneDX SBOM generation and Maven SHA-256 checksums to the release workflow. A complete license inventory still requires the owner license decision and dependency-license review.
