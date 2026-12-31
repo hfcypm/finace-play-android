@@ -329,14 +329,14 @@ jobs:
           if-no-files-found: error
 
   framework-device-smoke:
-    name: Framework minified consumer smoke (API ${{ matrix.api-level }})
+    name: Framework minified consumer smoke (API ${{ matrix.api_level }})
     needs: build-and-test
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 35]
+        api_level: [26, 35]
     permissions:
       contents: read
     steps:
@@ -361,7 +361,7 @@ jobs:
       - name: Run minified Release consumer on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api-level }}
+          api-level: ${{ matrix.api_level }}
           target: google_apis
           arch: x86_64
           profile: pixel_2
