@@ -144,7 +144,7 @@ The public API compatibility workflow now combines immediate PR-base comparison 
 
 The checker inventories public/protected JVM declarations from the generated Maven JAR/AAR artifacts using `javap -protected -s -constants`. CI keeps the immediate PR-base comparison and adds a comparison against `api-baseline/*.api`, so an accidental API removal cannot become silently accepted after merge.
 
-The bootstrap snapshot was generated from the published artifacts, uploaded by CI Run #52869294909, reviewed for all ten expected module files, and committed under `api-baseline/`. CI now has the durable files required to execute the baseline comparison instead of taking the bootstrap-skip path. This is a binary JVM signature guardrail; it does not replace Kotlin metadata/nullability review, Android resource/manifest checks, R8 rules, or behavioral compatibility tests.
+The bootstrap snapshot was generated from the published artifacts, uploaded by CI Run #52869294909, reviewed for all ten expected module files, and committed under `api-baseline/`. The post-merge main CI Run #281 has already executed the committed baseline check successfully; the remainder of that run and this branch's expanded gates still require their own final CI evidence. This is a binary JVM signature guardrail; it does not replace Kotlin metadata/nullability review, Android resource/manifest checks, R8 rules, or behavioral compatibility tests.
 
 Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBILITY.md).
 
@@ -153,32 +153,32 @@ Policy and limitations: [FRAMEWORK_API_COMPATIBILITY.md](FRAMEWORK_API_COMPATIBI
 ### P0 — contract and artifact correctness
 
 - [x] Commit an API baseline for every published module and fail CI on unintended public API changes. Ten generated module inventories are committed by PR #37; the first post-merge CI run must still confirm the durable check executes successfully.
-- [ ] Review all public types for nullability, mutability, threading, lifecycle ownership, cancellation and error semantics.
+- [x] Review and document the public API contracts for mutability, threading, lifecycle ownership, cancellation and error semantics in `FRAMEWORK_PUBLIC_API_REVIEW.md` and the ten module guides. Java nullability is documented at the module boundary; a complete machine-readable annotation contract remains open.
 - [x] Add neutral state, request-limiting and diagnostics contracts; keep Finance `ApiError`, `LiveState`, `EventLogger` and `RequestBudget` as documented compatibility types/adapters. Finance `LiveStore` now delegates to `DataStore`; see [P0/P1 completion](FRAMEWORK_P0_P1_COMPLETION.md). Removing legacy public types remains a future breaking-version decision.
-- [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. Full resolved transitive-graph review remains open.
+- [x] Enforce the direct dependency coordinates and Maven scopes in all ten generated POMs with `scripts/verify-framework-maven-dependencies.py`; see `docs/FRAMEWORK_MAVEN_DEPENDENCY_POLICY.md`. The new `verifyFrameworkResolvedDependencies` task audits resolved compile/runtime graphs for all ten modules and uploads a report; its first PR CI run is the acceptance evidence.
 - [x] Verify the published consumer with R8/minification enabled, not only Debug (`sample/published-host` Release build in CI).
-- [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points.
-- [ ] Define the supported Android/AGP/Gradle/JDK compatibility matrix from actual CI builds.
+- [ ] Verify consumer ProGuard/R8 rules for annotation-generated router classes and reflective entry points with the new minified Release instrumentation test; pending CI matrix evidence.
+- [ ] Confirm the documented Android API 26/35 and AGP 8.9.0 / Gradle 8.13 / JDK 17 compatibility matrix after the new emulator CI matrix passes.
 - [ ] Decide the original Framework license; do not infer it from third-party NavCore source notices.
 
 ### P1 — real consumer experience
 
 - [x] Add a second independent consumer with a different integration profile and host-owned HTTP transport; the minimal Maven consumer is built independently in CI. Its current sample uses platform `HttpURLConnection`; a second existing DI framework is not part of this sample.
 - [x] Demonstrate one-module-only adoption and verify no unrelated Framework artifacts are pulled in (`sample/config-only-host`, enforced by `verifySingleFrameworkModule`).
-- [ ] Add copy-paste minimal examples for each public module.
-- [ ] Document router annotation processor setup separately from runtime dependency setup.
+- [x] Add module-level Java/Maven adoption guides for all ten published modules under `core/<module>/README.md`.
+- [x] Document NavCore annotation processor and runtime dependency setup separately in `core/router-compiler/README.md` and `core/router-api/README.md`.
 - [x] Verify cancellation propagation from the optional OkHttp transport to the host-facing `NetworkCall` handle, including cancellation state and failure callback delivery. Host-provided transport implementations still require their own contract tests.
 - [x] Add deterministic tests for same-key request coalescing, in-flight invalidation semantics, LRU access-order eviction, and rejected work.
-- [x] Add widget-neutral clock callbacks and deterministic lifecycle scheduler tests for stop, restart, destroy, cancellation and clock scheduling. Full Activity/Fragment/device configuration-change smoke coverage remains open.
+- [x] Add widget-neutral clock callbacks and deterministic lifecycle scheduler tests for stop, restart, destroy, cancellation and clock scheduling. A minified published Maven consumer instrumentation test now exercises Activity CREATED/RESUMED transitions and route discovery; API 26/35 emulator CI is added and awaits its first successful run.
 
 ### P2 — long-term engineering maturity
 
-- [ ] Publish versioned artifacts to a controlled remote Maven repository only after the release checklist is satisfied.
-- [ ] Adopt semantic versioning, release notes, deprecation windows and migration guides.
-- [ ] Add dependency vulnerability scanning and a scheduled dependency update workflow.
+- [ ] First authenticated remote publication remains gated on the owner-selected root license and FRAMEWORK_MAVEN_* repository secrets; the guarded release workflow and aggregate publish task are implemented.
+- [x] Define SemVer, release notes, deprecation/migration policy and a manual main-only release workflow in `FRAMEWORK_RELEASE_POLICY.md`.
+- [x] Add weekly Gradle/GitHub Actions Dependabot updates, PR dependency review and scheduled Gradle dependency-graph submission. Repository-level Dependency Graph/Dependabot alerts must also be enabled in GitHub settings.
 - [ ] Track performance budgets for startup, memory, thread count and UI rendering.
-- [ ] Add sample app smoke tests and a small device/API-level matrix.
-- [ ] Maintain an SBOM and third-party license inventory for each release.
+- [ ] Add a minified Maven consumer instrumentation test and Android emulator API 26/35 matrix; mark complete only after both matrix jobs pass.
+- [x] Add CycloneDX SBOM generation and Maven SHA-256 checksums to the release workflow. A complete license inventory still requires the owner license decision and dependency-license review.
 
 ## 5. Independent consumer acceptance matrix
 
@@ -192,10 +192,11 @@ A release candidate should pass all applicable rows:
 | OkHttp adapter | Adapter resolves OkHttp transitively and cancellation is observable; delayed-response cancellation is covered by a MockWebServer test |
 | UI Kit adoption | Host supplies its own model, colors and formatted values |
 | Router adoption | Annotation processing generates routes and runtime resolves them |
-| Shrunk release | R8/minified consumer builds and route registration still works |
+| Shrunk release | R8/minified consumer builds and route registration still works under instrumentation on API 26 and 35 |
 | Version upgrade | Previous supported consumer compiles against the candidate version |
 | Partial adoption | Unused modules are absent from the consumer dependency graph |
 | Removal | Removing a module does not require cleanup of hidden global state or manifests |
+| Lifecycle | Real Activity transitions do not leave stale scheduled work or crash on restart |
 
 ## 6. Release checklist
 
@@ -222,6 +223,6 @@ PR #34 merged the P0/P1 implementation into `main` at `aad6758431892523551990092
 
 PR #35 adds a third standalone `sample/config-only-host` consumer that declares only `core-config`. GitHub Actions Run #269 passed its Debug build, minified/resource-shrunk Release build, lint checks and resolved release runtime-classpath assertion. This demonstrates one-module dependency selection at build time, not device runtime compatibility.
 
-It does **not** yet establish a 10/10 production-ready Framework. In particular, committed API compatibility baselines, complete publication metadata review, formal license/release governance, dependency vulnerability automation, measured performance budgets, and full external-host lifecycle/device smoke coverage remain acceptance work.
+It does **not** yet establish a 10/10 production-ready Framework. The remaining acceptance gates are the first successful run of the new resolved dependency and emulator matrix checks, a machine-readable nullability policy, owner selection of the original Framework license, repository-level Dependabot alert enablement, and the first authenticated remote Maven publication. Physical-device/OEM coverage and measured performance budgets remain separate operational validation.
 
 The correct goal is not to maximize abstraction. It is to make each capability independently understandable, adoptable, testable, upgradeable and removable.
