@@ -19,7 +19,7 @@ The baseline is generated from the Maven-published artifacts, not directly from 
 
 Each `<artifact>.api` file contains normalized `javap -protected -s -constants` declarations for public and protected classes and members. JVM descriptors are included so changes to erased method/field signatures are visible.
 
-The initial snapshot is seeded from the published Framework artifacts at main commit `7a18b2eafcfb2d17fc0651070ddf7859301905dc`. The baseline does not authorize a breaking change; it records the current compatibility line.
+The initial snapshot was generated from the published Framework artifacts by CI run [#52869294909](https://github.com/hfcypm/finace-play-android/actions/runs/52869294909), using PR head commit `ad7a15201a2f5948903bf3daf69fff69bd01da48` (the PR was subsequently merged as main commit `19f08cdf4eee74d585df311395b5d2f560223bc9`). The downloaded artifact contained all ten expected module inventories (79,976 bytes total). Its artifact SHA-256 is `c157b80dad76472839f3768e0e878cc45ac784e666452995930acd1121d3cf56`. The baseline does not authorize a breaking change; it records the current compatibility line.
 
 ## CI behavior
 
