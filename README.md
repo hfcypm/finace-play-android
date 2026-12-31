@@ -30,6 +30,9 @@ Pure **Java 17 + XML/ViewBinding** — no Kotlin, no Hilt, no Room — mirroring
 |---|---|
 | `:app` | Application, launcher shell, manifest (all activities registered here) |
 | `:core:config` | Immutable pure-JVM host configuration (logger, time source, debug mode) |
+| `:core:kernel` | Neutral state, request limiter and diagnostics contracts (legacy Finance compatibility types retained) |
+| `:core:store` | Host-configured bounded DataStore, TTL, request coalescing and invalidation |
+| `:core:router-*` | Optional NavCore annotations, compiler and Android runtime |
 | `:core:runtime` | Lifecycle-aware scheduling primitives with host-injected policies |
 | `:core:uikit` | Domain-neutral rows and chart Views (RecyclerView, line, candle, sparkline, donut) |
 | `:core:network-core` | Backend-neutral HTTP request/response, transport and cancellation contracts |
@@ -67,6 +70,9 @@ This repository is being evolved into a reusable Android foundation. The product
 - Module reuse tiers and integration guidance: [core/REUSE.md](core/REUSE.md)
 - Detailed new-project migration and integration guide: [core/NEW_PROJECT_INTEGRATION.md](core/NEW_PROJECT_INTEGRATION.md)
 - Independent consumer sample: [sample/README.md](sample/README.md)
+- Public API review: [docs/FRAMEWORK_PUBLIC_API_REVIEW.md](docs/FRAMEWORK_PUBLIC_API_REVIEW.md)
+- Release, SemVer, SBOM and dependency security policy: [docs/FRAMEWORK_RELEASE_POLICY.md](docs/FRAMEWORK_RELEASE_POLICY.md)
+- Maven publication and release workflow: [docs/FRAMEWORK_PUBLISHING.md](docs/FRAMEWORK_PUBLISHING.md)
 
 The independent host sample depends only on `:core:config`, `:core:runtime`, and `:core:uikit`; it does not depend on finance repositories, endpoint catalogs, business models, or feature modules.
 
@@ -88,8 +94,7 @@ Requires JDK 17 and Android SDK 35 (compile/target), minSdk 26.
 ./gradlew :app:lintDebug
 ```
 
-CI (`.github/workflows/ci.yml`) runs architecture verification, unit tests, lint and
-`assembleDebug` on every push/PR.
+CI (`.github/workflows/ci.yml`) verifies architecture boundaries, all ten Maven publications, direct and resolved dependency graphs, the committed public API baseline, three independent Maven consumers, JVM tests, Android Lint, Debug APKs and a minified Release consumer instrumentation smoke test on Android emulator API 26 and 35.
 
 All builds sign with the fixed debug keystore committed at `keystore/debug.keystore`
 (public debug-only key, passwords `android`) so CI artifacts always carry the same
