@@ -27,7 +27,7 @@ public com.finaceplay.android.core.runtime.PollingController$TaskHandle schedule
 public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, android.os.Handler);
 public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, android.os.Handler, com.finaceplay.android.core.runtime.PollingController$IntervalPolicy, com.finaceplay.android.core.runtime.PollingController$ClockFormatter);
 public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, com.finaceplay.android.core.runtime.PollingController$Scheduler);
-public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, com.finaceplay.android.core.runtime.PollingController$Scheduler, com.finaceplay.android.core.runtime.PollingController$IntervalPolicy, com.finaceplay.android.core.runtime.PollingController$ClockFormatter, com.finaceplay/android/core/runtime/PollingController$TimeSource);
+public com.finaceplay.android.core.runtime.PollingController(androidx.lifecycle.LifecycleOwner, com.finaceplay.android.core.runtime.PollingController$Scheduler, com.finaceplay.android.core.runtime.PollingController$IntervalPolicy, com.finaceplay.android.core.runtime.PollingController$ClockFormatter, com.finaceplay.android/core/runtime/PollingController$TimeSource);
 public final class com.finaceplay.android.core.runtime.PollingController {
 public interface com.finaceplay.android.core.runtime.PollingController$ClockFormatter {
 public interface com.finaceplay.android.core.runtime.PollingController$IntervalPolicy {
