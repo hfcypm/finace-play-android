@@ -1,0 +1,59 @@
+# Framework Release and Versioning Policy
+
+## Version format
+
+Use Semantic Versioning: MAJOR.MINOR.PATCH, with optional pre-release/build metadata.
+
+- MAJOR: incompatible public API or behavioral contract change; publish migration notes and a deprecation/removal plan.
+- MINOR: backward-compatible public capability or API addition.
+- PATCH: backward-compatible bug fix or documentation/build correction.
+- Pre-release identifiers (for example 1.1.0-rc.1) are allowed for validation. Do not publish a SNAPSHOT as a stable release.
+
+The default local development version remains 0.1.0-SNAPSHOT. Release builds pass an explicit version:
+`./gradlew publishFrameworkToBuildRepository -PframeworkVersion=1.0.0`.
+Standalone Maven consumers accept the same frameworkVersion property so the release candidate can be tested before remote publication.
+
+## Release gates
+
+A release must be created from a green main commit and pass:
+1. Architecture/source isolation and resolved dependency graph checks.
+2. Ten Maven publication/POM checks and committed public API baseline comparison.
+3. JVM tests, Android lint, and independent Maven consumer builds.
+4. Minified Release consumer instrumentation smoke tests on Android API 26 and 35.
+5. Review of transitive dependency graph, consumer R8 rules, license inventory, SBOM and vulnerability status.
+6. Release notes, checksums, source artifacts and immutable artifact version.
+
+## Remote Maven publication
+
+Remote publication is opt-in. Configure repository secrets in GitHub Actions:
+- FRAMEWORK_MAVEN_URL
+- FRAMEWORK_MAVEN_USERNAME
+- FRAMEWORK_MAVEN_PASSWORD
+
+The manual Framework Release workflow requires a non-SNAPSHOT semantic version and a main-branch run. It runs the release gates, publishes the ten artifacts to the configured authenticated Maven repository, generates a CycloneDX SBOM and checksums, and creates a GitHub release with generated notes.
+
+No repository URL or credential is committed to source. Maven Central publication is not implied: Central additionally requires its current namespace, signing, metadata and portal requirements to be configured and verified.
+
+## License gate
+
+The original Framework code license is not selected by this repository. NavCore's retained Apache-2.0 notices apply to the derived router modules only. The release workflow intentionally refuses remote publication until a repository-level LICENSE file is present. The repository owner must choose the license before the first public release.
+
+## Dependency security
+
+- Dependabot checks Gradle and GitHub Actions dependencies weekly.
+- Dependency Review blocks pull requests introducing high/critical vulnerable dependencies.
+- The dependency-submission workflow publishes the resolved Gradle dependency graph to GitHub so repository Dependabot alerts can evaluate it.
+- Repository settings must have Dependency graph and Dependabot alerts enabled. These are GitHub repository controls and cannot be enabled by a workflow file.
+- Review every Dependabot PR, especially Android Gradle Plugin, Gradle Wrapper, AndroidX and router compiler updates; do not auto-merge major toolchain changes.
+
+## Release notes and migration
+
+Each release should state:
+- version and source commit;
+- added/changed/deprecated/removed public APIs;
+- minimum Android/toolchain compatibility;
+- dependency and R8/consumer-rule changes;
+- migration steps and known limitations;
+- SBOM and checksum artifact references.
+
+Use the GitHub-generated PR notes as a starting point, then edit the release description to include compatibility and migration details.
