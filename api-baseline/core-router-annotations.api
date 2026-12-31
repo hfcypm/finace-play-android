@@ -41,6 +41,10 @@ public final class io.navcore.router.facade.enums.TypeKind extends java.lang.Enu
 public int getExtra();
 public int getId();
 public int getPriority();
+public interface io.navcore.router.facade.annotation.Autowired extends java.lang.annotation.Annotation {
+public interface io.navcore.router.facade.annotation.Interceptor extends java.lang.annotation.Annotation {
+public interface io.navcore.router.facade.annotation.Param extends java.lang.annotation.Annotation {
+public interface io.navcore.router.facade.annotation.Route extends java.lang.annotation.Annotation {
 public io.navcore.router.facade.enums.RouteType getType();
 public io.navcore.router.facade.enums.RouteType setClassName(java.lang.String);
 public io.navcore.router.facade.enums.RouteType setId(int);
