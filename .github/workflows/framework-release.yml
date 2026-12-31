@@ -7,6 +7,10 @@ on:
         description: "Semantic version to publish (for example 1.0.0 or 1.0.0-rc.1)"
         required: true
         type: string
+      device_acceptance_evidence:
+        description: "HTTPS link to the completed physical-device acceptance record"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -26,6 +30,7 @@ jobs:
       - name: Validate release version and repository license
         env:
           FRAMEWORK_VERSION: ${{ inputs.version }}
+          DEVICE_ACCEPTANCE_EVIDENCE: ${{ inputs.device_acceptance_evidence }}
           FRAMEWORK_LICENSE_NAME: ${{ vars.FRAMEWORK_LICENSE_NAME }}
           FRAMEWORK_LICENSE_URL: ${{ vars.FRAMEWORK_LICENSE_URL }}
         shell: bash
@@ -45,6 +50,10 @@ jobs:
           fi
           if [[ -z "$FRAMEWORK_LICENSE_NAME" || -z "$FRAMEWORK_LICENSE_URL" ]]; then
             echo "::error title=License metadata missing::Set repository variables FRAMEWORK_LICENSE_NAME and FRAMEWORK_LICENSE_URL to match the root LICENSE."
+            exit 1
+          fi
+          if [[ ! "$DEVICE_ACCEPTANCE_EVIDENCE" =~ ^https://[^[:space:]]+$ ]]; then
+            echo "::error title=Device acceptance evidence required::Provide an HTTPS link to the completed physical-device acceptance record."
             exit 1
           fi
 
@@ -98,17 +107,13 @@ jobs:
           ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease verifyMinimalFrameworkDependencyGraph -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
           ./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
 
-      - name: Verify minified release on Android API 35
-        uses: reactivecircus/android-emulator-runner@v2
+      - name: Record physical-device acceptance evidence
         env:
-          FRAMEWORK_VERSION: ${{ inputs.version }}
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          DEVICE_ACCEPTANCE_EVIDENCE: ${{ inputs.device_acceptance_evidence }}
+        run: |
+          set -euo pipefail
+          echo "::notice title=Physical-device acceptance::Release operator supplied the acceptance record: $DEVICE_ACCEPTANCE_EVIDENCE"
+          echo "The workflow validates that evidence was supplied; the release owner is responsible for reviewing its contents and confirming the tested commit/version."
 
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@v0

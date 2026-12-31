@@ -67,7 +67,7 @@ GitHub Actions 是 GitHub 提供的自动化执行平台。Workflow 可以在 Gi
 - **Job**：工作流中的一个任务，运行在指定 Runner 上。
 - **Step**：Job 中按顺序执行的步骤。
 
-本项目当前是一个名为 Android CI 的 Workflow，包含一个主要 Job：build-and-test。这个 Job 依次执行拉取代码、准备 JDK、架构检查、Maven 发布验证、独立 Consumer 构建、测试、Lint 和 APK 打包等步骤。
+本项目当前的 Android CI Workflow 包含一个主要 Job：build-and-test。它依次执行架构检查、Maven 发布与依赖图验证、PR/API baseline 检查、三个独立 Maven Consumer、JVM 测试、Lint、Release 检查和 APK 构建。GitHub Hosted Runner 不承担 Android Emulator 启动任务；真实设备验收在 Mac 本地执行。
 
 ~~~text
 Workflow: Android CI
@@ -77,7 +77,9 @@ Workflow: Android CI
        ├── Setup Gradle cache
        ├── Verify architecture boundaries
        ├── Verify framework Maven publications
-       ├── Build isolated Maven consumer
+       ├── Verify resolved Framework dependency graphs
+       ├── Verify PR API compatibility / committed API baseline
+       ├── Build published / minimal / one-module Maven consumers
        ├── Run JVM unit tests
        ├── Run Android Lint
        ├── Assemble Release / Release Lint
@@ -106,7 +108,7 @@ YAML 使用缩进表达层级。缩进错误可能导致配置无法解析，编
 
 ~~~yaml
 - name: Checkout repository
-  uses: actions/checkout@v4
+  uses: actions/checkout@v7
 
 - name: Run unit tests
   run: ./gradlew testDebugUnitTest
@@ -139,7 +141,7 @@ on:
 
 ~~~yaml
 - name: Set up JDK 17
-  uses: actions/setup-java@v5
+  uses: actions/setup-java@v6
   with:
     distribution: temurin
     java-version: 17
@@ -151,7 +153,7 @@ Android Gradle Plugin 和 Gradle 都依赖 Java 运行环境。固定 JDK 版本
 
 ~~~yaml
 - name: Setup Gradle cache
-  uses: gradle/actions/setup-gradle@v4
+  uses: gradle/actions/setup-gradle@v6
 ~~~
 
 缓存可以减少重复下载 Gradle 依赖、提高后续构建速度，但缓存不是正确性的保证。依赖变化、缓存失效时仍可能重新下载。
@@ -164,7 +166,7 @@ Android Gradle Plugin 和 Gradle 都依赖 Java 运行环境。固定 JDK 版本
 
 ~~~yaml
 - name: Checkout repository
-  uses: actions/checkout@v4
+  uses: actions/checkout@v7
 ~~~
 
 把触发本次 CI 的仓库代码检出到 Runner 工作目录。没有代码，后续 Gradle 命令就没有项目可以构建。
@@ -207,7 +209,7 @@ SNAPSHOT 发布文件可能带时间戳，不能假定文件名永远是固定�
 ### 5.4 独立 Maven Consumer
 
 ~~~bash
-./gradlew -p sample/published-host assembleDebug lintDebug
+./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease verifyPublishedFrameworkDependencyGraph
 ~~~
 
 这里的 -p 指定 Gradle 工程目录。命令进入 sample/published-host 这个独立 Gradle build 执行任务。
@@ -222,6 +224,29 @@ SNAPSHOT 发布文件可能带时间戳，不能假定文件名永远是固定�
 独立 Consumer 不会自动继承主工程的 gradle.properties。它必须拥有自己的 AndroidX、Java、Desugaring 等构建配置。具体要求应根据 AAR metadata、AGP、minSdk 和依赖版本判断，不能盲目复制配置。
 
 这一步是 Framework 架构的关键验收：模块在原仓库能编译，不代表发布后一定能被外部工程使用。
+
+### 5.5 解析后的依赖图与 API Baseline
+
+CI 不只检查源码能否编译，还要检查发布出去的依赖契约：
+
+- `verifyFrameworkResolvedDependencies`：检查十个 Framework Maven 模块在实际解析后的 compile/runtime 依赖图，防止 POM 声明与真实依赖不一致。
+- 三个独立 Consumer 分别验证完整能力组合、最小能力组合和只接入 `core-config` 的单模块组合。
+- PR 会把当前分支发布产物与 PR base 的公开 API 对比；所有分支还会检查 `api-baseline/*.api` 已提交基线。
+- CI 上传解析依赖报告和 API baseline snapshot，便于审查，不应把上传成功误认为设备运行成功。
+
+### 5.6 Android 真机验收不在 GitHub Hosted CI 执行
+
+当前 GitHub Hosted Runner 不作为 Android Emulator 的运行环境。此前 Emulator Job 曾因启动超时而失败，因此已从主 CI 和正式发布 Workflow 移除；不会通过增加等待或重试来掩盖 Runner 能力限制。
+
+主 CI 仍执行发布 AAR/JAR、R8 minified Release Consumer 构建、JVM tests、Lint、API baseline 和依赖图检查。设备运行时验证由开发者在 Mac 上连接真实 Android 设备执行：
+
+```bash
+./gradlew publishFrameworkToBuildRepository
+./gradlew -p sample/published-host connectedReleaseAndroidTest --stacktrace
+```
+
+正式 Framework Release workflow 要求提交一个 HTTPS 真机验收记录链接。这个输入只证明发布操作人提供了证据地址；Workflow 不会自动读取或认证证据内容，发布负责人仍必须审阅设备、系统版本、commit、测试结果。详细步骤见 [ANDROID_DEVICE_ACCEPTANCE.md](ANDROID_DEVICE_ACCEPTANCE.md)。
+
 
 ### 5.5 单元测试
 
@@ -292,7 +317,7 @@ CI 从 GitHub Secrets 读取 Release 签名相关值，例如：
 
 ~~~yaml
 - name: Upload Debug APK artifacts
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: android-debug-apks
     path: |
@@ -305,7 +330,7 @@ Artifact 是本次 Workflow 运行所保存的构建文件。上传后可以在 
 
 if-no-files-found: error 表示预期文件缺失时让步骤失败，避免 CI 显示成功却没有生成应有 APK。
 
-## 6. Shell：读懂 CI 中的命令
+## 7. Shell：读懂 CI 中的命令
 
 CI 的 run 通常通过 Shell 执行。我们的配置使用了若干 Bash 机制。
 
@@ -347,7 +372,7 @@ echo "::error title=Gradle Test Failure::测试失败"
 
 不要只截取一条错误行。Gradle 根因经常出现在 What went wrong、Caused by 附近，排查时应查看上下文和完整任务日志。
 
-## 7. CI 失败时如何排查？
+## 8. CI 失败时如何排查？
 
 进入仓库 **Actions → Android CI → 对应运行记录**：
 
@@ -378,13 +403,14 @@ echo "::error title=Gradle Test Failure::测试失败"
 1. **Maven 发布任务找不到**：要验证 Gradle 任务是否实际注册，不能只确认脚本文件存在。
 2. **SNAPSHOT 文件名带时间戳**：按目录和模式查找，不要硬编码固定文件名。
 3. **独立 Consumer 缺少 AndroidX 配置**：独立 build 不会继承主工程的 Gradle 属性。
-4. **AAR 要求 Core Library Desugaring**：根据 AAR metadata 和宿主工具链配置。
+4. **AAR 要求 Core Library Desugaring**：根据 AAR metadata 和宿主工具链配置。2026-12-31 的 main CI 曾因 Framework AAR 要求 `desugar_jdk_libs >= 2.1.5`，而独立 `sample/published-host` 仍使用 2.1.4，导致 `:checkDebugAarMetadata` 失败；修复是让 Consumer 的 desugaring 版本满足已发布 AAR 的最低要求，而不是关闭 AAR metadata 检查。
+5. **依赖版本超过当前 Android 工具链能力**：PR #64 首轮 CI 发现 `androidx.core:core(-ktx):1.20.0` 和 `okhttp-android:5.5.1` 要求 AGP 9.1.0 / compileSdk 37，而当前独立宿主是 AGP 8.9.0 / compileSdk 35。修复应先回退到与现有工具链兼容的 AndroidX Core 1.15.0 和 OkHttp 4.12.0，并在 Dependabot 中暂时阻止自动重新引入这些不兼容版本；未来升级时单独验证 AGP、Gradle Wrapper、compileSdk 和 Consumer。不要通过关闭 AAR metadata 检查绕过问题。
 5. **AGP 8 下 BuildConfig 可能未生成**：模块确实需要时，明确开启 buildFeatures { buildConfig = true }。
 6. **Lint 失败**：修复实际代码问题，不要通过关闭检查掩盖问题。
 7. **Gradle task path 不匹配**：先确认工程结构和真实 project path。独立根工程应用不一定存在 :app 子项目。
 8. **日志上下文不足**：筛选错误时保留前后文，必要时查看完整 Job 日志。
 
-## 8. 如何审查 AI 写的 CI？
+## 9. 如何审查 AI 写的 CI？
 
 AI 可以帮助编写 YAML 和 Shell，但不能代替你判断 CI 是否正确。推荐流程：
 
@@ -441,7 +467,7 @@ AI 可以帮助编写 YAML 和 Shell，但不能代替你判断 CI 是否正确�
 10. 只有看到对应运行记录 conclusion=success，才能报告该次 CI 通过。
 ~~~
 
-## 9. 动手练习
+## 10. 动手练习
 
 先观察，不急着改配置。打开 .github/workflows/ci.yml，完成下面问题：
 
@@ -472,7 +498,7 @@ AI 可以帮助编写 YAML 和 Shell，但不能代替你判断 CI 是否正确�
 2. Finance APK 和 Sample Framework APK 分别验证什么？
 3. Framework 真正的发布产物是什么？
 
-## 10. 建议学习路线
+## 11. 建议学习路线
 
 | 阶段 | 内容 | 达成目标 |
 |---|---|---|
@@ -523,6 +549,7 @@ AI 可以帮助编写 YAML 和 Shell，但不能代替你判断 CI 是否正确�
 - Maven AAR/JAR 和 POM 正确生成；
 - 独立宿主能通过 Maven 坐标消费发布产物；
 - 测试、Lint 和 APK 构建通过；
+- 真机验收需要独立记录，不能把未执行的 Emulator / instrumentation 检查算作 CI 通过；
 - 密钥与发布权限得到妥善管理。
 
 这才是这套 CI 的核心价值。

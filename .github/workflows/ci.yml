@@ -133,13 +133,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload local Framework Maven repository for device tests
-        uses: actions/upload-artifact@v7
-        with:
-          name: framework-maven-repository
-          path: build/framework-repository/
-          if-no-files-found: error
-          retention-days: 1
 
       - name: Verify Framework public API compatibility
         if: github.event_name == 'pull_request'
@@ -328,42 +321,3 @@ jobs:
             sample/host/build/outputs/apk/debug/host-debug.apk
           if-no-files-found: error
 
-  framework-device-smoke:
-    name: Framework minified consumer smoke (API ${{ matrix.api_level }})
-    needs: build-and-test
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        api_level: [26, 35]
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v6
-
-      - name: Download published Framework Maven repository
-        uses: actions/download-artifact@v8
-        with:
-          name: framework-maven-repository
-          path: build/framework-repository
-
-      - name: Run minified Release consumer on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api_level }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: ./gradlew -p sample/published-host connectedReleaseAndroidTest --stacktrace
