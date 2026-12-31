@@ -40,7 +40,7 @@ the resolved release runtime classpath so no other Framework artifact can enter 
 
 ```bash
 ./gradlew publishFrameworkToBuildRepository
-./gradlew -p sample/config-only-host :app:assembleDebug :app:assembleRelease :app:lintDebug :app:lintRelease :app:verifySingleFrameworkModule
+./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule
 ```
 
 This proves one-module dependency selection at build time; it is not a device/API-level
