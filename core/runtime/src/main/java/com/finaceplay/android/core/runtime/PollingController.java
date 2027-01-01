@@ -4,6 +4,7 @@ import android.os.Handler;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import org.jspecify.annotations.Nullable;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
@@ -37,7 +38,7 @@ public final class PollingController {
     /** 计算任务下一次延迟时间；结果不大于零时暂停该任务，直到后续恢复。 */
     public interface IntervalPolicy {
         /** 返回零或负数以暂停此任务。 */
-        long resolveInterval(String key, long requestedMs, long nowMs);
+        long resolveInterval(@Nullable String key, long requestedMs, long nowMs);
     }
 
     /** 将时间戳转换为可由宿主展示的时钟文本。 */
@@ -117,7 +118,7 @@ public final class PollingController {
 
     /** 使用基于 Handler 的调度器以及宿主定义的间隔和时钟策略创建控制器。 */
     public PollingController(LifecycleOwner owner, Handler handler,
-                             IntervalPolicy intervalPolicy, ClockFormatter clockFormatter) {
+                             @Nullable IntervalPolicy intervalPolicy, @Nullable ClockFormatter clockFormatter) {
         this(owner, new HandlerScheduler(handler), intervalPolicy, clockFormatter, SYSTEM_TIME);
     }
 
@@ -128,8 +129,8 @@ public final class PollingController {
 
     /** 面向确定性测试和非 Handler 宿主调度器的公共注入入口。 */
     public PollingController(LifecycleOwner owner, Scheduler scheduler,
-                             IntervalPolicy intervalPolicy, ClockFormatter clockFormatter,
-                             TimeSource timeSource) {
+                             @Nullable IntervalPolicy intervalPolicy, @Nullable ClockFormatter clockFormatter,
+                             @Nullable TimeSource timeSource) {
         if (owner == null) throw new IllegalArgumentException("LifecycleOwner is required");
         if (scheduler == null) throw new IllegalArgumentException("Scheduler is required");
         this.scheduler = scheduler;
@@ -160,12 +161,12 @@ public final class PollingController {
     }
 
     /** 兼容 API。调用方需要显式取消时请使用 schedule()。 */
-    public void start(Runnable action, long intervalMs, String key) {
+    public void start(@Nullable Runnable action, long intervalMs, @Nullable String key) {
         schedule(action, intervalMs, key);
     }
 
     /** 注册重复任务并返回可随时取消该任务的句柄。 */
-    public TaskHandle schedule(Runnable action, long intervalMs, String key) {
+    public TaskHandle schedule(@Nullable Runnable action, long intervalMs, @Nullable String key) {
         if (action == null || intervalMs <= 0 || destroyed) return CancelledHandle.INSTANCE;
         Task task = new Task(action, intervalMs, key, false);
         tasks.add(task);
@@ -177,12 +178,12 @@ public final class PollingController {
      * Schedules a formatted clock tick without depending on any UI widget.
      * The callback runs on the injected Scheduler's execution context.
      */
-    public TaskHandle scheduleClock(Consumer<String> onTick) {
+    public TaskHandle scheduleClock(@Nullable Consumer<String> onTick) {
         return scheduleClock(onTick, 1000L);
     }
 
     /** Schedules a host-formatted clock callback at the requested positive interval. */
-    public TaskHandle scheduleClock(Consumer<String> onTick, long intervalMs) {
+    public TaskHandle scheduleClock(@Nullable Consumer<String> onTick, long intervalMs) {
         if (onTick == null || intervalMs <= 0 || destroyed) return CancelledHandle.INSTANCE;
         Task task = new Task(
                 () -> onTick.accept(clockFormatter.format(timeSource.nowMillis())),
@@ -197,7 +198,7 @@ public final class PollingController {
      * and decide themselves how to render the formatted value.
      */
     @Deprecated
-    public void startClock(TextView textView) {
+    public void startClock(@Nullable TextView textView) {
         if (textView == null) return;
         scheduleClock(textView::setText, 1000L);
     }

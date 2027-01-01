@@ -76,6 +76,7 @@ jobs:
             -PframeworkLicenseName="$FRAMEWORK_LICENSE_NAME" \
             -PframeworkLicenseUrl="$FRAMEWORK_LICENSE_URL" --stacktrace
           python3 scripts/verify-framework-maven-dependencies.py build/framework-repository "$FRAMEWORK_VERSION"
+          python3 scripts/verify-framework-nullability.py
           for artifact in core-config core-kernel core-store core-runtime core-uikit core-network-core core-network-okhttp core-router-annotations core-router-compiler core-router-api; do
             pom="$(find build/framework-repository -type f -path "*/$artifact/$FRAMEWORK_VERSION/$artifact-*.pom" -print -quit)"
             grep -Fq "<name>$FRAMEWORK_LICENSE_NAME</name>" "$pom"
@@ -106,6 +107,14 @@ jobs:
           ./gradlew -p sample/published-host assembleDebug assembleRelease lintDebug lintRelease verifyPublishedFrameworkDependencyGraph -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
           ./gradlew -p sample/minimal-host assembleDebug assembleRelease lintDebug lintRelease verifyMinimalFrameworkDependencyGraph -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
           ./gradlew -p sample/config-only-host assembleDebug assembleRelease lintDebug lintRelease verifySingleFrameworkModule -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+
+      - name: Validate strict Kotlin Maven consumer and performance baseline
+        env:
+          FRAMEWORK_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew -p sample/kotlin-host compileDebugKotlin -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
+          ./gradlew -p benchmarks jmh -PframeworkVersion="$FRAMEWORK_VERSION" --stacktrace
 
       - name: Record physical-device acceptance evidence
         env:
@@ -152,6 +161,7 @@ jobs:
             framework-sbom.cdx.json
             framework-maven-repository.sha256
             build/reports/framework-resolved-dependencies.tsv
+            benchmarks/build/reports/jmh/results.json
           if-no-files-found: error
           retention-days: 90
 

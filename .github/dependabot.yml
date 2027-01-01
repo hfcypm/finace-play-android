@@ -7,9 +7,6 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 10
-    labels:
-      - dependencies
-      - android-framework
     # Hold upgrades that require a newer Android toolchain until a dedicated
     # AGP / Gradle / compileSdk compatibility change is validated.
     ignore:
@@ -37,9 +34,6 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 10
-    labels:
-      - dependencies
-      - ci
     groups:
       github-actions:
         patterns:

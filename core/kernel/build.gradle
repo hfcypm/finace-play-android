@@ -4,6 +4,7 @@ plugins {
 
 // Tier-0 可复用内核；在当前主版本周期内保持包兼容性。
 dependencies {
+    api libs.jspecify
 }
 
 apply from: rootProject.file('gradle/framework-publishing.gradle')

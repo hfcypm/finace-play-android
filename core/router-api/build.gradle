@@ -14,6 +14,7 @@ android {
 }
 
 dependencies {
+    api libs.jspecify
     annotationProcessor project(":core:router-compiler")
     api project(":core:router-annotations")
     api libs.androidx.core

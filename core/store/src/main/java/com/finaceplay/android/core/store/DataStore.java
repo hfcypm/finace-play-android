@@ -1,6 +1,7 @@
 package com.finaceplay.android.core.store;
 
 import com.finaceplay.android.core.kernel.state.DataState;
+import org.jspecify.annotations.Nullable;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public final class DataStore<K, T, E> {
 
     /** A blocking data operation executed on the host-provided IO executor. */
     public interface Fetcher<T> {
-        T fetch() throws Exception;
+        @Nullable T fetch() throws Exception;
     }
 
     /** Converts a fetch or executor failure into the host's error representation. */
@@ -79,7 +80,7 @@ public final class DataStore<K, T, E> {
      */
     public interface CachePolicy<T> {
         /** Whether a successful value should remain reusable in the cache. */
-        boolean shouldCache(T value);
+        boolean shouldCache(@Nullable T value);
 
         /** Whether a cached value is fresh at the supplied time. */
         boolean isFresh(long nowMillis, long updatedAtMillis, long ttlMillis);
@@ -112,7 +113,7 @@ public final class DataStore<K, T, E> {
      * may preserve a legacy first-subscriber policy.
      */
     public interface FallbackPolicy<T> {
-        T select(T firstSubscriberFallback, T currentSubscriberFallback);
+        @Nullable T select(@Nullable T firstSubscriberFallback, @Nullable T currentSubscriberFallback);
 
         static <T> FallbackPolicy<T> perSubscriber() {
             return (first, current) -> current;
@@ -168,7 +169,7 @@ public final class DataStore<K, T, E> {
             TimeSource timeSource,
             int maxEntries,
             ErrorMapper<E> errorMapper,
-            Diagnostics<K> diagnostics) {
+            @Nullable Diagnostics<K> diagnostics) {
         this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
                 CachePolicy.defaults(), FallbackPolicy.perSubscriber());
     }
@@ -233,7 +234,7 @@ public final class DataStore<K, T, E> {
      */
     public void load(
             K key,
-            T fallback,
+            @Nullable T fallback,
             long ttlMillis,
             Fetcher<T> fetcher,
             boolean force,
@@ -286,7 +287,7 @@ public final class DataStore<K, T, E> {
     /**
      * Executes a one-shot fetch without reading or changing the keyed cache.
      */
-    public void fetchOnce(T fallback, Fetcher<T> fetcher, DataState.Callback<T, E> callback) {
+    public void fetchOnce(@Nullable T fallback, Fetcher<T> fetcher, DataState.Callback<T, E> callback) {
         Objects.requireNonNull(fetcher, "fetcher");
         Objects.requireNonNull(callback, "callback");
         try {

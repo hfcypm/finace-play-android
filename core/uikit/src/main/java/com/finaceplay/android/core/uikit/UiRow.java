@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.uikit;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 供 {@link UiRowAdapter} 使用的不可变展示行。
  *
@@ -16,10 +18,10 @@ public final class UiRow {
     public final String value;
     public final String description;
     public final Tone tone;
-    public final Object payload;
+    public final @Nullable Object payload;
 
     /** 为没有独立稳定标识的简单列表提供向后兼容的构造函数。 */
-    public UiRow(String title, String subtitle, String value, String description, Tone tone, Object payload) {
+    public UiRow(String title, String subtitle, String value, String description, Tone tone, @Nullable Object payload) {
         this("", title, subtitle, value, description, tone, payload);
     }
 

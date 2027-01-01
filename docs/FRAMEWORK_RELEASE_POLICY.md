@@ -18,10 +18,11 @@ Standalone Maven consumers accept the same frameworkVersion property so the rele
 A release must be created from a green main commit and pass:
 1. Architecture/source isolation and resolved dependency graph checks.
 2. Ten Maven publication/POM checks and committed public API baseline comparison.
-3. JVM tests, Android lint, and independent Maven consumer builds.
-4. Minified Release consumer build and R8 rule checks in GitHub CI; run the published consumer instrumentation smoke test on a physical Android device and attach the completed [device acceptance record](ANDROID_DEVICE_ACCEPTANCE.md).
-5. Review of transitive dependency graph, consumer R8 rules, license inventory, SBOM and vulnerability status.
-6. Release notes, checksums, source artifacts and immutable artifact version.
+3. JVM tests, Android lint, strict Kotlin/JSpecify consumer compilation, and independent Maven consumer builds.
+4. JMH hot-path benchmark report review from the exact published artifact version; the report is evidence, not a noisy absolute CI threshold.
+5. Minified Release consumer build and R8 rule checks in GitHub CI; run the published consumer instrumentation smoke test on a physical Android device and attach the completed [device acceptance record](ANDROID_DEVICE_ACCEPTANCE.md).
+6. Review of transitive dependency graph, consumer R8 rules, license inventory, SBOM and vulnerability status.
+7. Release notes, checksums, source artifacts and immutable artifact version.
 
 ## Remote Maven publication
 
@@ -41,6 +42,10 @@ No repository URL or credential is committed to source. Maven Central publicatio
 ## License gate
 
 The original Framework code license is not selected by this repository. NavCore's retained Apache-2.0 notices apply to the derived router modules only. The release workflow intentionally refuses remote publication until a repository-level LICENSE file and matching FRAMEWORK_LICENSE_NAME / FRAMEWORK_LICENSE_URL variables are present. The owner-selected license is written into all ten Maven POMs; router POMs additionally retain Apache-2.0 metadata for NavCore-derived source.
+
+## Performance evidence
+
+The JMH project consumes the generated Maven repository and records configuration creation, DataState creation, NetworkRequest construction and DataStore cache-hit measurements. Run it with `./gradlew -p benchmarks jmh -PframeworkVersion=<candidate>`. Review results from a comparable runner; no fixed absolute timing threshold is enforced. Device startup, memory and UI profiling remain part of physical-device validation.
 
 ## Dependency security
 

@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.network.core;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,7 +12,7 @@ public final class NetworkResponse {
     private final Map<String, String> headers;
     private final byte[] body;
 
-    public NetworkResponse(int statusCode, Map<String, String> headers, byte[] body) {
+    public NetworkResponse(int statusCode, @Nullable Map<String, String> headers, @Nullable byte[] body) {
         if (statusCode < 0) throw new IllegalArgumentException("statusCode cannot be negative");
         this.statusCode = statusCode;
         this.headers = Collections.unmodifiableMap(

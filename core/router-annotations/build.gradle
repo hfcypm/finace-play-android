@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    api libs.jspecify
 }
 
 apply from: rootProject.file('gradle/framework-publishing.gradle')

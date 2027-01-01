@@ -118,6 +118,7 @@ jobs:
             exit 1
           fi
           python3 scripts/verify-framework-maven-dependencies.py "$repo_root" "$version"
+          python3 scripts/verify-framework-nullability.py
 
       - name: Verify resolved Framework dependency graphs
         shell: bash
@@ -221,6 +222,26 @@ jobs:
             done
             exit 1
           }
+
+      - name: Compile strict Kotlin Maven consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -p sample/kotlin-host compileDebugKotlin --stacktrace
+
+      - name: Run Framework JMH baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew -p benchmarks jmh --stacktrace
+
+      - name: Upload Framework JMH results
+        uses: actions/upload-artifact@v7
+        with:
+          name: framework-jmh-${{ github.sha }}
+          path: benchmarks/build/reports/jmh/results.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Run JVM unit tests
         shell: bash

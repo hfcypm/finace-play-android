@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Build;
 
 import io.navcore.router.facade.Postcard;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 页面级模型参数的统一读写点（框架通用机制，不含任何业务类型）：
@@ -22,7 +23,7 @@ public final class PageParams {
     }
 
     /** 写入导航卡（null 安全）。 */
-    public static Postcard write(Postcard postcard, PageParam param) {
+    public static @Nullable Postcard write(@Nullable Postcard postcard, @Nullable PageParam param) {
         if (postcard != null && param != null) {
             postcard.withParcelable(KEY, param);
         }
@@ -30,7 +31,7 @@ public final class PageParams {
     }
 
     /** 写入 Intent（回退路径或非 NavCore 发起时使用，null 安全）。 */
-    public static Intent write(Intent intent, PageParam param) {
+    public static @Nullable Intent write(@Nullable Intent intent, @Nullable PageParam param) {
         if (intent != null && param != null) {
             intent.putExtra(KEY, param);
         }
@@ -42,7 +43,7 @@ public final class PageParams {
      * 调用方据此回退到常规 extras（深链等外部入口天然只有 extras）。
      */
     @SuppressWarnings("deprecation")
-    public static <T extends PageParam> T read(Intent intent, Class<T> type) {
+    public static <T extends PageParam> @Nullable T read(@Nullable Intent intent, @Nullable Class<T> type) {
         if (intent == null || type == null) return null;
         try {
             if (Build.VERSION.SDK_INT >= 33) {

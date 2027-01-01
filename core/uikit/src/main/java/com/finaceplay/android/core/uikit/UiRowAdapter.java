@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import org.jspecify.annotations.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -28,7 +29,7 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         void onClick(UiRow row, int position);
     }
 
-    private OnRowClick listener;
+    private @Nullable OnRowClick listener;
     private int positiveColor = Color.rgb(30, 150, 90);
     private int negativeColor = Color.rgb(210, 65, 65);
     private int neutralColor = Color.DKGRAY;
@@ -52,7 +53,7 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         });
     }
 
-    public void setOnRowClickListener(OnRowClick listener) {
+    public void setOnRowClickListener(@Nullable OnRowClick listener) {
         this.listener = listener;
     }
 
@@ -64,7 +65,7 @@ public final class UiRowAdapter extends ListAdapter<UiRow, UiRowAdapter.Holder> 
         if (getItemCount() > 0) notifyItemRangeChanged(0, getItemCount());
     }
 
-    public void submitRows(List<UiRow> rows) {
+    public void submitRows(@Nullable List<UiRow> rows) {
         submitList(rows == null ? List.of() : new ArrayList<>(rows));
     }
 
