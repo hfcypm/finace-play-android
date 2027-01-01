@@ -60,7 +60,7 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
         });
         target.getTasks().withType(Test.class).configureEach(test -> {
             if (testSources.isEmpty()) {
-                test.setFailOnNoDiscoveredTests(false);
+                test.getFailOnNoDiscoveredTests().set(false);
             }
         });
 
