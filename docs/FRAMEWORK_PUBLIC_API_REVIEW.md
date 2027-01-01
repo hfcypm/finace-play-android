@@ -10,7 +10,7 @@ The module-level adoption guides under core/*/README.md document construction, o
 
 | Area | Current contract / review note |
 |---|---|
-| Nullability | Java APIs do not yet have a complete machine-readable nullability annotation contract. Required constructor inputs are validated where implemented; optional values and nullable data/failure fields are documented per module. Do not infer Kotlin nullability from the binary baseline. |
+| Nullability | JSpecify 1.0.0 is exposed as an API dependency by all ten publications. New host-neutral packages are `@NullMarked`; legacy Finance compatibility and NavCore-derived packages are explicitly `@NullUnmarked` until their nullable behavior is fully audited. See [Framework nullability contract](FRAMEWORK_NULLABILITY.md). |
 | Mutability | FrameworkConfig and DataState are immutable value snapshots. NetworkRequest/NetworkResponse copy mutable byte arrays and expose unmodifiable header maps. UiRow fields are final, but payload is an opaque host-owned reference and is not deep-copied. |
 | Threading | DataStore fetch and callback executors are host supplied. Network callback threads are transport-specific. PollingController public methods are main-thread confined; injected Scheduler controls task execution context. Android View/adapter mutation is main-thread work. |
 | Lifecycle | Framework does not own Application or Activity. PollingController observes the supplied LifecycleOwner; hosts should use viewLifecycleOwner for view-bound work. DataStore and network transports do not automatically bind to lifecycle. |
@@ -18,6 +18,10 @@ The module-level adoption guides under core/*/README.md document construction, o
 | Errors | Kernel-neutral DataState<T,E> and DataStore<K,T,E> leave error meaning to the host. Network transport exceptions and HTTP response status are separate outcomes. Router failures use NavigationCallback. |
 | Ownership | Executors, clients, loggers, time sources, schedulers, navigation bootstrap, data mapping, credentials and error presentation belong to the host. |
 | R8 | core-router-api ships consumer rules for generated route roots and reflectively loaded injectors. The published-host Release variant enables minification/resource shrinking in CI. Its instrumentation smoke test remains available for execution on connected physical devices; GitHub-hosted CI does not run Android Emulator jobs, so API 26/35 runtime evidence must be recorded separately. |
+
+## Nullability verification
+
+CI verifies the package-policy inventory, nullable declarations, JSpecify POM metadata and packaged `package-info.class` entries. A strict Kotlin consumer compiles against the generated Maven artifacts. The three NavCore-derived publications and legacy Finance compatibility packages remain explicit migration exceptions; they are not represented as fully null-marked.
 
 ## Compatibility classification
 

@@ -7,7 +7,7 @@ import android.graphics.Path;
 import android.util.AttributeSet;
 import android.view.View;
 
-import androidx.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +49,7 @@ public final class SparklineView extends View {
         invalidate();
     }
 
-    public void setValues(List<Double> source) {
+    public void setValues(@Nullable List<Double> source) {
         values.clear();
         if (source != null) for (Double value : source)
             if (value != null && Double.isFinite(value)) values.add(value);

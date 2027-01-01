@@ -13,6 +13,7 @@ import io.navcore.router.facade.model.RouteMeta;
 import io.navcore.router.facade.template.ILogger;
 import io.navcore.router.facade.template.IRouteGroup;
 import io.navcore.router.utils.Consts;
+import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -202,7 +203,7 @@ public final class NavCore {
      * @param requestCode Set for startActivityForResult
      * @param callback    cb
      */
-    public Object navigation(Context mContext, Postcard postcard, int requestCode, NavigationCallback callback) {
+    public @Nullable Object navigation(Context mContext, Postcard postcard, int requestCode, NavigationCallback callback) {
         return _NavCore.getInstance().navigation(mContext, postcard, requestCode, callback);
     }
 
@@ -215,7 +216,7 @@ public final class NavCore {
      * @param callback navigation lifecycle callback
      * @return provider or fragment instance for non-activity routes; otherwise {@code null}
      */
-    public Object navigation(Context mContext, Postcard postcard, NavigationLauncher launcher,
+    public @Nullable Object navigation(Context mContext, Postcard postcard, NavigationLauncher launcher,
                              NavigationCallback callback) {
         return _NavCore.getInstance().navigation(mContext, postcard, -1, launcher, callback);
     }

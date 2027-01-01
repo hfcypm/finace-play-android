@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.network.core;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -15,7 +17,7 @@ public final class NetworkRequest {
     private final String method;
     private final String url;
     private final Map<String, String> headers;
-    private final byte[] body;
+    private final byte @Nullable [] body;
     private final long timeoutMillis;
 
     private NetworkRequest(Builder builder) {
@@ -38,7 +40,7 @@ public final class NetworkRequest {
     /** 返回不可变的请求头快照。 */
     public Map<String, String> headers() { return headers; }
     /** 返回请求体的防御性副本；请求没有请求体时返回 null。 */
-    public byte[] body() { return body == null ? null : body.clone(); }
+    public byte @Nullable [] body() { return body == null ? null : body.clone(); }
     /** 返回此请求的超时时间，单位为毫秒。 */
     public long timeoutMillis() { return timeoutMillis; }
 
@@ -46,7 +48,7 @@ public final class NetworkRequest {
         private final String method;
         private final String url;
         private final Map<String, String> headers = new LinkedHashMap<>();
-        private byte[] body;
+        private byte @Nullable [] body;
         private long timeoutMillis = 30_000L;
 
         private Builder(String method, String url) {
@@ -64,13 +66,13 @@ public final class NetworkRequest {
         }
 
         /** 使用与 {@link #header(String, String)} 相同的校验规则添加所有给定请求头。 */
-        public Builder headers(Map<String, String> values) {
+        public Builder headers(@Nullable Map<String, String> values) {
             if (values != null) values.forEach(this::header);
             return this;
         }
 
         /** 设置可选请求体的防御性副本。 */
-        public Builder body(byte[] value) {
+        public Builder body(byte @Nullable [] value) {
             body = value == null ? null : value.clone();
             return this;
         }

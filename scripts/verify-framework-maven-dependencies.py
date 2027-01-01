@@ -51,6 +51,11 @@ ARTIFACTS = {
         ("androidx.annotation", "annotation"): "compile",
     },
 }
+
+# JSpecify annotations are part of every published module's public API metadata.
+for expected_dependencies in ARTIFACTS.values():
+    expected_dependencies[("org.jspecify", "jspecify")] = "compile"
+
 PRODUCT_ARTIFACTS = {
     "core-common", "core-model", "core-network", "core-data",
     "core-datastore", "core-designsystem", "core-ui",

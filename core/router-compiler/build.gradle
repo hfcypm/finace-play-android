@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    api libs.jspecify
     implementation project(":core:router-annotations")
     implementation libs.javapoet
     implementation libs.gson

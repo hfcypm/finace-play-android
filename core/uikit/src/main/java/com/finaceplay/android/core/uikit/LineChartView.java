@@ -34,7 +34,7 @@ public final class LineChartView extends View {
         public final int color;
         public final List<Point> points;
 
-        public Series(String label, int color, List<Point> points) {
+        public Series(@Nullable String label, int color, @Nullable List<Point> points) {
             this.label = label == null ? "" : label;
             this.color = color;
             this.points = points == null ? List.of() : new ArrayList<>(points);
@@ -72,12 +72,12 @@ public final class LineChartView extends View {
         invalidate();
     }
 
-    public void setEmptyText(String text) {
+    public void setEmptyText(@Nullable String text) {
         emptyText = text == null ? "" : text;
         invalidate();
     }
 
-    public void setSeries(List<Series> input) {
+    public void setSeries(@Nullable List<Series> input) {
         series.clear();
         if (input != null) series.addAll(input);
         setContentDescription("Line chart, " + series.size() + " series");

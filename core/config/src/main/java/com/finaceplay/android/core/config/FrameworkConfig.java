@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.config;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Objects;
 
 /**
@@ -22,7 +24,7 @@ public final class FrameworkConfig {
      */
     public interface Logger {
         /** 以指定严重级别写入诊断事件。 */
-        void log(LogLevel level, String tag, String message, Throwable error);
+        void log(LogLevel level, String tag, String message, @Nullable Throwable error);
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.kernel.state;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Objects;
 
 /**
@@ -26,24 +28,24 @@ public final class DataState<T, E> {
     }
 
     /** Current or last-known data, including fallback data supplied by the host. */
-    public final T data;
+    public final @Nullable T data;
 
     /** Current state of the data request. */
     public final Status status;
 
     /** Host-defined failure value; null when no failure is associated with the state. */
-    public final E failure;
+    public final @Nullable E failure;
 
     /** Whether a request is currently in progress. */
     public final boolean loading;
 
     /** Time of the last successful data update, in milliseconds since the epoch. */
-    public final Long updatedAt;
+    public final @Nullable Long updatedAt;
 
     /** True only when the state represents a successful, non-stale value. */
     public final boolean fresh;
 
-    private DataState(T data, Status status, E failure, boolean loading, Long updatedAt) {
+    private DataState(@Nullable T data, Status status, @Nullable E failure, boolean loading, @Nullable Long updatedAt) {
         this.data = data;
         this.status = Objects.requireNonNull(status, "status");
         this.failure = failure;
@@ -53,27 +55,27 @@ public final class DataState<T, E> {
     }
 
     /** Creates an initial state with optional host-provided fallback data. */
-    public static <T, E> DataState<T, E> idle(T fallback) {
+    public static <T, E> DataState<T, E> idle(@Nullable T fallback) {
         return new DataState<>(fallback, Status.IDLE, null, false, null);
     }
 
     /** Creates a loading state while retaining optional host-provided fallback data. */
-    public static <T, E> DataState<T, E> loading(T fallback) {
+    public static <T, E> DataState<T, E> loading(@Nullable T fallback) {
         return new DataState<>(fallback, Status.LOADING, null, true, null);
     }
 
     /** Creates a successful state and records the time at which the value was updated. */
-    public static <T, E> DataState<T, E> success(T data, long updatedAt) {
+    public static <T, E> DataState<T, E> success(@Nullable T data, long updatedAt) {
         return new DataState<>(data, Status.SUCCESS, null, false, updatedAt);
     }
 
     /** Creates an error state without imposing a message or error taxonomy. */
-    public static <T, E> DataState<T, E> error(T fallback, E failure) {
+    public static <T, E> DataState<T, E> error(@Nullable T fallback, E failure) {
         return new DataState<>(fallback, Status.ERROR, failure, false, null);
     }
 
     /** Creates a stale state that retains the last successful data after a failed refresh. */
-    public static <T, E> DataState<T, E> stale(T data, E failure, Long updatedAt) {
+    public static <T, E> DataState<T, E> stale(@Nullable T data, E failure, @Nullable Long updatedAt) {
         return new DataState<>(data, Status.STALE, failure, false, updatedAt);
     }
 

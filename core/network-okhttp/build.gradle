@@ -8,6 +8,7 @@ java {
 }
 
 dependencies {
+    api libs.jspecify
     api project(":core:network-core")
     implementation libs.okhttp
     testImplementation libs.junit4
