@@ -70,8 +70,8 @@ CONTRACTS = {
         "@Nullable Exception failure,",
     ],
     "core/network-core/src/main/java/com/finaceplay/android/core/network/core/NetworkRequest.java": [
-        "private final @Nullable byte[] body;", "private @Nullable byte[] body;",
-        "public @Nullable byte[] body()", "public Builder body(@Nullable byte[] value)",
+        "private final byte @Nullable [] body;", "private byte @Nullable [] body;",
+        "public byte @Nullable [] body()", "public Builder body(byte @Nullable [] value)",
         "public Builder headers(@Nullable Map<String, String> values)",
     ],
     "core/network-core/src/main/java/com/finaceplay/android/core/network/core/NetworkResponse.java": [
