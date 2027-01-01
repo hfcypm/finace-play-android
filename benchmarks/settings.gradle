@@ -11,6 +11,7 @@ dependencyResolutionManagement {
         maven {
             url = uri("../build/framework-repository")
         }
+        google()
         mavenCentral()
     }
 }
