@@ -17,7 +17,7 @@ The module-level adoption guides under core/*/README.md document construction, o
 | Cancellation | NetworkCall cancellation is best effort and may race with callbacks. PollingController TaskHandle cancels scheduled future work but cannot interrupt an action already running. DataStore invalidation detaches cache entries but does not cancel already-submitted fetch work. |
 | Errors | Kernel-neutral DataState<T,E> and DataStore<K,T,E> leave error meaning to the host. Network transport exceptions and HTTP response status are separate outcomes. Router failures use NavigationCallback. |
 | Ownership | Executors, clients, loggers, time sources, schedulers, navigation bootstrap, data mapping, credentials and error presentation belong to the host. |
-| R8 | core-router-api ships consumer rules for generated route roots and reflectively loaded injectors. The published-host Release variant enables minification/resource shrinking and an instrumentation smoke test launches that minified artifact on Android API 26 and 35. |
+| R8 | core-router-api ships consumer rules for generated route roots and reflectively loaded injectors. The published-host Release variant enables minification/resource shrinking in CI. Its instrumentation smoke test remains available for execution on connected physical devices; GitHub-hosted CI does not run Android Emulator jobs, so API 26/35 runtime evidence must be recorded separately. |
 
 ## Compatibility classification
 
