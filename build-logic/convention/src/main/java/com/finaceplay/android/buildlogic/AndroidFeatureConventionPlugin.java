@@ -6,7 +6,6 @@ import com.android.build.api.dsl.LibraryExtension;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.VersionCatalog;
-import org.gradle.api.tasks.testing.Test;
 
 /**
  * Feature modules (mirror of android-play-java {@code playhm.android.feature}):
@@ -47,22 +46,6 @@ public class AndroidFeatureConventionPlugin implements Plugin<Project> {
         }
 
         deps.add("testImplementation", libs.findLibrary("junit4").orElseThrow());
-
-        // Gradle 9 fails a Test task when its configured test source roots exist
-        // but no tests are discovered. Some feature modules intentionally have
-        // no unit-test source files yet. Permit an empty suite only in that case;
-        // as soon as a Java/Kotlin test source is added, Gradle's default
-        // failOnNoDiscoveredTests=true remains in force and catches bad runners,
-        // naming, or test-framework configuration.
-        var testSources = target.fileTree("src").matching(patterns -> {
-            patterns.include("**/test*/**/*.java");
-            patterns.include("**/test*/**/*.kt");
-        });
-        target.getTasks().withType(Test.class).configureEach(test -> {
-            if (testSources.isEmpty()) {
-                test.getFailOnNoDiscoveredTests().set(false);
-            }
-        });
 
         // Vendored NavCore compiler (source-level integration): every feature module
         // runs the route processor; module name = project name feeds the generated
