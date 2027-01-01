@@ -127,6 +127,10 @@ def fail(message):
     sys.exit(1)
 
 def main():
+    if len(sys.argv) > 2:
+        fail("Usage: verify-framework-nullability.py [framework-version]")
+    version = sys.argv[1] if len(sys.argv) == 2 else "0.1.0-SNAPSHOT"
+
     for module, expected in POLICY.items():
         source_root = ROOT / "core" / module / "src" / "main" / "java"
         if not source_root.is_dir():
@@ -171,7 +175,7 @@ def main():
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     for module, artifact in ARTIFACTS.items():
         poms = [p for p in repository.rglob(artifact + "-*.pom")
-                if p.parent.name == "0.1.0-SNAPSHOT"]
+                if p.parent.name == version]
         if not poms:
             fail("Missing POM for " + artifact)
         pom = poms[0]
@@ -205,7 +209,7 @@ def main():
                 fail(artifact + " binary missing " + class_path)
 
     total = sum(len(packages) for packages in POLICY.values())
-    print("Verified " + str(total) + " package policies across ten publications, nullable declarations, JSpecify POM metadata and packaged package-info classes.")
+    print("Verified " + str(total) + " package policies for " + version + " across ten publications, nullable declarations, JSpecify POM metadata and packaged package-info classes.")
 
 if __name__ == "__main__":
     main()
