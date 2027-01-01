@@ -202,7 +202,7 @@ public final class DataStore<K, T, E> {
             TimeSource timeSource,
             int maxEntries,
             ErrorMapper<E> errorMapper,
-            Diagnostics<K> diagnostics,
+            @Nullable Diagnostics<K> diagnostics,
             CachePolicy<? super T> cachePolicy,
             FallbackPolicy<T> fallbackPolicy) {
         this.ioExecutor = Objects.requireNonNull(ioExecutor, "ioExecutor");

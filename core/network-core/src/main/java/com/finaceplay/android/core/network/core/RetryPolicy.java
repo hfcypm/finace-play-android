@@ -10,5 +10,5 @@ import org.jspecify.annotations.Nullable;
  */
 public interface RetryPolicy {
     boolean shouldRetry(int completedAttempts, @Nullable NetworkResponse response, @Nullable Throwable failure);
-    long delayMillis(int completedAttempts, NetworkResponse response, Throwable failure);
+    long delayMillis(int completedAttempts, @Nullable NetworkResponse response, @Nullable Throwable failure);
 }

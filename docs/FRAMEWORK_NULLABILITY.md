@@ -27,7 +27,8 @@ Existing AndroidX nullability annotations in NavCore are retained. New/modified 
 
 - `DataState.data`, `failure`, and `updatedAt` can be null; idle/loading states can carry a null fallback and DataStore intentionally supports successful null values.
 - `NetworkRequest.body()` can return null; request builder body and header-map inputs accept null as documented.
-- `NetworkResponse` normalizes null headers/body to empty values.
+- `NetworkResponse` normalizes null headers/body to empty values. `RetryPolicy` permits a null response on transport failure and a null throwable when a response is available.
+- UI Kit normalizes nullable row text and chart labels; optional chart datasets, text, callbacks and payloads are explicitly nullable.
 - `PollingController` treats optional policies, callback/action inputs, keys and legacy TextView input as nullable; invalid task inputs return a cancelled handle or are ignored as documented.
 - `UiRow.payload` is an opaque optional host-owned object.
 - `PageParams.read` can return null when extras are missing, mismatched or unsupported.

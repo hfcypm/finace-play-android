@@ -25,8 +25,8 @@ public final class UiRow {
         this("", title, subtitle, value, description, tone, payload);
     }
 
-    public UiRow(String id, String title, String subtitle, String value,
-                 String description, Tone tone, Object payload) {
+    public UiRow(@Nullable String id, @Nullable String title, @Nullable String subtitle, @Nullable String value,
+                 @Nullable String description, @Nullable Tone tone, @Nullable Object payload) {
         this.id = safe(id);
         this.title = safe(title);
         this.subtitle = safe(subtitle);

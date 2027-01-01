@@ -79,6 +79,7 @@ CONTRACTS = {
     ],
     "core/network-core/src/main/java/com/finaceplay/android/core/network/core/RetryPolicy.java": [
         "@Nullable NetworkResponse response, @Nullable Throwable failure",
+        "long delayMillis(int completedAttempts, @Nullable NetworkResponse response",
     ],
     "core/runtime/src/main/java/com/finaceplay/android/core/runtime/PollingController.java": [
         "long resolveInterval(@Nullable String key", "final @Nullable String key;",
@@ -149,6 +150,14 @@ def main():
                 fail("Missing package-info: " + str(package_file.relative_to(ROOT)))
             if "org.jspecify.annotations." + annotation not in package_file.read_text(encoding="utf-8"):
                 fail(package + " must declare @" + annotation)
+
+    datastore_source = (ROOT / "core/store/src/main/java/com/finaceplay/android/core/store/DataStore.java").read_text(encoding="utf-8")
+    if datastore_source.count("@Nullable Diagnostics<K> diagnostics,") != 2:
+        fail("All DataStore overloads with optional diagnostics must mark the argument nullable")
+
+    retry_source = (ROOT / "core/network-core/src/main/java/com/finaceplay/android/core/network/core/RetryPolicy.java").read_text(encoding="utf-8")
+    if retry_source.count("@Nullable NetworkResponse response, @Nullable Throwable failure") != 2:
+        fail("Both RetryPolicy methods must expose nullable response/failure positions")
 
     for relative, declarations in CONTRACTS.items():
         source = (ROOT / relative).read_text(encoding="utf-8")
