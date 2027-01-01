@@ -17,7 +17,7 @@ public final class NetworkRequest {
     private final String method;
     private final String url;
     private final Map<String, String> headers;
-    private final @Nullable byte[] body;
+    private final byte @Nullable [] body;
     private final long timeoutMillis;
 
     private NetworkRequest(Builder builder) {
@@ -40,7 +40,7 @@ public final class NetworkRequest {
     /** 返回不可变的请求头快照。 */
     public Map<String, String> headers() { return headers; }
     /** 返回请求体的防御性副本；请求没有请求体时返回 null。 */
-    public @Nullable byte[] body() { return body == null ? null : body.clone(); }
+    public byte @Nullable [] body() { return body == null ? null : body.clone(); }
     /** 返回此请求的超时时间，单位为毫秒。 */
     public long timeoutMillis() { return timeoutMillis; }
 
@@ -48,7 +48,7 @@ public final class NetworkRequest {
         private final String method;
         private final String url;
         private final Map<String, String> headers = new LinkedHashMap<>();
-        private @Nullable byte[] body;
+        private byte @Nullable [] body;
         private long timeoutMillis = 30_000L;
 
         private Builder(String method, String url) {
@@ -72,7 +72,7 @@ public final class NetworkRequest {
         }
 
         /** 设置可选请求体的防御性副本。 */
-        public Builder body(@Nullable byte[] value) {
+        public Builder body(byte @Nullable [] value) {
             body = value == null ? null : value.clone();
             return this;
         }
