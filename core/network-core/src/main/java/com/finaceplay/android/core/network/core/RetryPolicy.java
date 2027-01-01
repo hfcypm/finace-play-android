@@ -1,5 +1,7 @@
 package com.finaceplay.android.core.network.core;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * 由宿主定义失败请求是否可以重试以及如何重试。
  *
@@ -7,6 +9,6 @@ package com.finaceplay.android.core.network.core;
  * 尝试次数上限和退避策略，再次提交请求前完成这些判断。
  */
 public interface RetryPolicy {
-    boolean shouldRetry(int completedAttempts, NetworkResponse response, Throwable failure);
+    boolean shouldRetry(int completedAttempts, @Nullable NetworkResponse response, @Nullable Throwable failure);
     long delayMillis(int completedAttempts, NetworkResponse response, Throwable failure);
 }

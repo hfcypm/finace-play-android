@@ -48,7 +48,7 @@ public final class NetworkRequest {
         private final String method;
         private final String url;
         private final Map<String, String> headers = new LinkedHashMap<>();
-        private byte[] body;
+        private @Nullable byte[] body;
         private long timeoutMillis = 30_000L;
 
         private Builder(String method, String url) {

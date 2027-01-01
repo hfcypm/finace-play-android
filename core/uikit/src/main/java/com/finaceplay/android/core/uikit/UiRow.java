@@ -21,7 +21,7 @@ public final class UiRow {
     public final @Nullable Object payload;
 
     /** 为没有独立稳定标识的简单列表提供向后兼容的构造函数。 */
-    public UiRow(String title, String subtitle, String value, String description, Tone tone, @Nullable Object payload) {
+    public UiRow(@Nullable String title, @Nullable String subtitle, @Nullable String value, @Nullable String description, @Nullable Tone tone, @Nullable Object payload) {
         this("", title, subtitle, value, description, tone, payload);
     }
 
@@ -36,7 +36,7 @@ public final class UiRow {
         this.payload = payload;
     }
 
-    private static String safe(String value) {
+    private static String safe(@Nullable String value) {
         return value == null ? "" : value;
     }
 }

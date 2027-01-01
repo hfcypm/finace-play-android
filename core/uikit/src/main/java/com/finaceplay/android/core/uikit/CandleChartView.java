@@ -7,7 +7,7 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
-import androidx.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,7 @@ public final class CandleChartView extends View {
     private int selected = -1;
     private int selectedColor = 0xff888888;
     private int upColor = 0xffd64b4b, downColor = 0xff269b67;
-    private OnCandleSelected listener;
+    private @Nullable OnCandleSelected listener;
 
     public CandleChartView(Context c) {
         super(c);
@@ -76,11 +76,11 @@ public final class CandleChartView extends View {
         invalidate();
     }
 
-    public void setOnCandleSelectedListener(OnCandleSelected value) {
+    public void setOnCandleSelectedListener(@Nullable OnCandleSelected value) {
         listener = value;
     }
 
-    public void setCandles(List<Candle> input) {
+    public void setCandles(@Nullable List<Candle> input) {
         candles.clear();
         if (input != null) candles.addAll(input);
         selected = candles.isEmpty() ? -1 : candles.size() - 1;

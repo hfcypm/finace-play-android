@@ -80,13 +80,13 @@ public final class PollingController {
     private final class Task implements TaskHandle {
         final Runnable action;
         final long requestedIntervalMs;
-        final String key;
+        final @Nullable String key;
         final boolean immediate;
         final Runnable scheduled;
         boolean pending;
         boolean cancelled;
 
-        Task(Runnable action, long intervalMs, String key, boolean immediate) {
+        Task(Runnable action, long intervalMs, @Nullable String key, boolean immediate) {
             this.action = action;
             this.requestedIntervalMs = intervalMs;
             this.key = key;

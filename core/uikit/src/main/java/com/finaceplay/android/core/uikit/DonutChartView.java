@@ -7,7 +7,7 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
-import androidx.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +23,7 @@ public final class DonutChartView extends View {
         public final double value;
         public final int color;
 
-        public Segment(String label, double value, int color) {
+        public Segment(@Nullable String label, double value, int color) {
             this.label = label == null ? "" : label;
             this.value = value;
             this.color = color;
@@ -58,12 +58,12 @@ public final class DonutChartView extends View {
         text.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     }
 
-    public void setCenterText(String value) {
+    public void setCenterText(@Nullable String value) {
         centerText = value == null ? "" : value;
         invalidate();
     }
 
-    public void setSegments(List<Segment> values) {
+    public void setSegments(@Nullable List<Segment> values) {
         segments.clear();
         if (values != null) segments.addAll(values);
         setContentDescription("Donut chart, " + segments.size() + " segments");

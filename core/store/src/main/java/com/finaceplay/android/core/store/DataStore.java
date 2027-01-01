@@ -96,7 +96,7 @@ public final class DataStore<K, T, E> {
         /** Default policy: every successful value (including null) is reusable. */
         static <T> CachePolicy<T> defaults() {
             return new CachePolicy<T>() {
-                @Override public boolean shouldCache(T value) {
+                @Override public boolean shouldCache(@Nullable T value) {
                     return true;
                 }
 
@@ -121,20 +121,20 @@ public final class DataStore<K, T, E> {
     }
 
     private static final class Subscriber<T, E> {
-        final T fallback;
+        final @Nullable T fallback;
         final DataState.Callback<T, E> callback;
 
-        Subscriber(T fallback, DataState.Callback<T, E> callback) {
+        Subscriber(@Nullable T fallback, DataState.Callback<T, E> callback) {
             this.fallback = fallback;
             this.callback = callback;
         }
     }
 
     private static final class Entry<T, E> {
-        T data;
+        @Nullable T data;
         boolean hasData;
         long updatedAt;
-        E failure;
+        @Nullable E failure;
         boolean hasFailure;
         boolean pending;
         final List<Subscriber<T, E>> subscribers = new ArrayList<>();
@@ -186,7 +186,7 @@ public final class DataStore<K, T, E> {
             TimeSource timeSource,
             int maxEntries,
             ErrorMapper<E> errorMapper,
-            Diagnostics<K> diagnostics,
+            @Nullable Diagnostics<K> diagnostics,
             CachePolicy<? super T> cachePolicy) {
         this(ioExecutor, callbackExecutor, timeSource, maxEntries, errorMapper, diagnostics,
                 cachePolicy, FallbackPolicy.perSubscriber());
@@ -383,7 +383,7 @@ public final class DataStore<K, T, E> {
         }
     }
 
-    private void submit(K key, Entry<T, E> entry, T fallback, Fetcher<T> fetcher) {
+    private void submit(K key, Entry<T, E> entry, @Nullable T fallback, Fetcher<T> fetcher) {
         try {
             ioExecutor.execute(() -> {
                 long startedAt = timeSource.nowMillis();
@@ -405,9 +405,9 @@ public final class DataStore<K, T, E> {
     private void complete(
             K key,
             Entry<T, E> entry,
-            T fallback,
-            T value,
-            Exception failure,
+            @Nullable T fallback,
+            @Nullable T value,
+            @Nullable Exception failure,
             long durationMillis) {
         List<Subscriber<T, E>> subscribers;
         DataState<T, E> state;

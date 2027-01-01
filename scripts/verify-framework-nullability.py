@@ -62,26 +62,55 @@ CONTRACTS = {
         "public final @Nullable Long updatedAt;", "success(@Nullable T data",
     ],
     "core/store/src/main/java/com/finaceplay/android/core/store/DataStore.java": [
-        "@Nullable T fetch() throws Exception;", "@Nullable Diagnostics<K> diagnostics",
-        "@Nullable T fallback",
+        "@Nullable T fetch() throws Exception;", "boolean shouldCache(@Nullable T value);",
+        "@Nullable T select(@Nullable T firstSubscriberFallback",
+        "final @Nullable T fallback;", "@Nullable E failure;",
+        "@Nullable Diagnostics<K> diagnostics,", "@Nullable T fallback,",
+        "private void submit(K key, Entry<T, E> entry, @Nullable T fallback",
+        "@Nullable Exception failure,",
     ],
     "core/network-core/src/main/java/com/finaceplay/android/core/network/core/NetworkRequest.java": [
+        "private final @Nullable byte[] body;", "private @Nullable byte[] body;",
         "public @Nullable byte[] body()", "public Builder body(@Nullable byte[] value)",
         "public Builder headers(@Nullable Map<String, String> values)",
     ],
     "core/network-core/src/main/java/com/finaceplay/android/core/network/core/NetworkResponse.java": [
         "@Nullable Map<String, String> headers, @Nullable byte[] body",
     ],
+    "core/network-core/src/main/java/com/finaceplay/android/core/network/core/RetryPolicy.java": [
+        "@Nullable NetworkResponse response, @Nullable Throwable failure",
+    ],
     "core/runtime/src/main/java/com/finaceplay/android/core/runtime/PollingController.java": [
+        "long resolveInterval(@Nullable String key", "final @Nullable String key;",
+        "Task(Runnable action, long intervalMs, @Nullable String key",
         "public TaskHandle schedule(@Nullable Runnable action",
         "public void startClock(@Nullable TextView textView)",
     ],
     "core/uikit/src/main/java/com/finaceplay/android/core/uikit/UiRow.java": [
         "public final @Nullable Object payload;", "@Nullable Object payload)",
+        "public UiRow(@Nullable String title", "public UiRow(@Nullable String id",
+        "private static String safe(@Nullable String value)",
     ],
     "core/uikit/src/main/java/com/finaceplay/android/core/uikit/UiRowAdapter.java": [
+        "private @Nullable OnRowClick listener;",
         "setOnRowClickListener(@Nullable OnRowClick listener)",
         "submitRows(@Nullable List<UiRow> rows)",
+    ],
+    "core/uikit/src/main/java/com/finaceplay/android/core/uikit/LineChartView.java": [
+        "Series(@Nullable String label, int color, @Nullable List<Point> points)",
+        "setEmptyText(@Nullable String text)", "setSeries(@Nullable List<Series> input)",
+    ],
+    "core/uikit/src/main/java/com/finaceplay/android/core/uikit/SparklineView.java": [
+        "setValues(@Nullable List<Double> source)",
+    ],
+    "core/uikit/src/main/java/com/finaceplay/android/core/uikit/DonutChartView.java": [
+        "Segment(@Nullable String label, double value, int color)",
+        "setCenterText(@Nullable String value)", "setSegments(@Nullable List<Segment> values)",
+    ],
+    "core/uikit/src/main/java/com/finaceplay/android/core/uikit/CandleChartView.java": [
+        "private @Nullable OnCandleSelected listener;",
+        "setOnCandleSelectedListener(@Nullable OnCandleSelected value)",
+        "setCandles(@Nullable List<Candle> input)",
     ],
     "core/router-api/src/main/java/io/navcore/router/PageParams.java": [
         "write(@Nullable Postcard postcard, @Nullable PageParam param)",
