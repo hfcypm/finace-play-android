@@ -4,6 +4,7 @@
 from pathlib import Path
 import io
 import sys
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -172,6 +173,52 @@ def main():
     repository = ROOT / "build" / "framework-repository"
     if not repository.is_dir():
         fail("Generated Maven repository missing; publish Framework artifacts first.")
+    catalog = (ROOT / "gradle/libs.versions.toml").read_text(encoding="utf-8")
+    match = re.search(r'(?m)^jspecify\\s*=\\s*"([^"]+)"\\s*
+        poms = [p for p in repository.rglob(artifact + "-*.pom")
+                if p.parent.name == version]
+        if not poms:
+            fail("Missing POM for " + artifact)
+        pom = poms[0]
+        root = ET.parse(pom).getroot()
+        dependencies = root.findall("./m:dependencies/m:dependency", ns)
+        if not any(
+            dep.findtext("m:groupId", default="", namespaces=ns) == "org.jspecify"
+            and dep.findtext("m:artifactId", default="", namespaces=ns) == "jspecify"
+            and dep.findtext("m:version", default="", namespaces=ns) == jspecify_version
+            for dep in dependencies
+        ):
+            fail(artifact + " POM does not expose org.jspecify:jspecify:" + jspecify_version)
+
+        binaries = [p for p in pom.parent.glob(artifact + "-*.jar")
+                    if not p.name.endswith("-sources.jar")]
+        binaries += list(pom.parent.glob(artifact + "-*.aar"))
+        if not binaries:
+            fail("Missing binary artifact for " + artifact)
+        binary = binaries[0]
+        for package in POLICY[module]:
+            class_path = package.replace(".", "/") + "/package-info.class"
+            if binary.suffix == ".aar":
+                with zipfile.ZipFile(binary) as aar:
+                    classes = aar.read("classes.jar")
+                with zipfile.ZipFile(io.BytesIO(classes)) as jar:
+                    present = class_path in jar.namelist()
+            else:
+                with zipfile.ZipFile(binary) as jar:
+                    present = class_path in jar.namelist()
+            if not present:
+                fail(artifact + " binary missing " + class_path)
+
+    total = sum(len(packages) for packages in POLICY.values())
+    print("Verified " + str(total) + " package policies for " + version + " across ten publications, nullable declarations, JSpecify POM metadata and packaged package-info classes.")
+
+if __name__ == "__main__":
+    main()
+, catalog)
+    if match is None:
+        fail("Version catalog is missing the jspecify version")
+    jspecify_version = match.group(1)
+
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     for module, artifact in ARTIFACTS.items():
         poms = [p for p in repository.rglob(artifact + "-*.pom")
