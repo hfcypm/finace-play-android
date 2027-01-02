@@ -4,6 +4,7 @@
 from pathlib import Path
 import io
 import sys
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -172,6 +173,12 @@ def main():
     repository = ROOT / "build" / "framework-repository"
     if not repository.is_dir():
         fail("Generated Maven repository missing; publish Framework artifacts first.")
+    catalog = (ROOT / "gradle/libs.versions.toml").read_text(encoding="utf-8")
+    match = re.search(r'(?m)^jspecify\s*=\s*"([^"]+)"\s*$', catalog)
+    if match is None:
+        fail("Version catalog is missing the jspecify version")
+    jspecify_version = match.group(1)
+
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     for module, artifact in ARTIFACTS.items():
         poms = [p for p in repository.rglob(artifact + "-*.pom")
@@ -184,10 +191,10 @@ def main():
         if not any(
             dep.findtext("m:groupId", default="", namespaces=ns) == "org.jspecify"
             and dep.findtext("m:artifactId", default="", namespaces=ns) == "jspecify"
-            and dep.findtext("m:version", default="", namespaces=ns) == "1.0.0"
+            and dep.findtext("m:version", default="", namespaces=ns) == jspecify_version
             for dep in dependencies
         ):
-            fail(artifact + " POM does not expose org.jspecify:jspecify:1.0.0")
+            fail(artifact + " POM does not expose org.jspecify:jspecify:" + jspecify_version)
 
         binaries = [p for p in pom.parent.glob(artifact + "-*.jar")
                     if not p.name.endswith("-sources.jar")]
